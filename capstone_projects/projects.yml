@@ -9,6 +9,7 @@
   description: "Previsão de curto prazo da cota do rio Taquari (Muçum e Encantado) com dados da ANA e chuva de satélite IMERG."
   categories: [Hidrologia, Séries Temporais, Sensoriamento Remoto]
   site: "https://ftl-capstone.beckmannisadora.workers.dev/"
+  github: "https://github.com/isabeckmann/ftl-capstone"
 
 - title: "GeoDetective Brasil"
   author: "Luiz Augusto de Almeida"
@@ -42,6 +43,7 @@
   description: "Aplicação Streamlit para consultar dados de segurança pública de São Paulo (Infosiga, SSP e notícias) a partir de uma região desenhada no mapa, com conversa via Gemini."
   categories: [IA Generativa, RAG, Mapas Interativos]
   repo: "https://github.com/caiochf/FTL_map_chat"
+  site: "https://github.com/caiochf/FTL_map_chat"
 
 - title: "Telemetria de ônibus: baixa velocidade observada"
   author: "Lilian Retori"
@@ -55,12 +57,6 @@
   categories: [Mapeamento, Astronomia, Deep Learning]
   repo: "https://github.com/jjullimayanne/moonIA"
   site: "https://jjullimayanne.github.io/moonIA/"
-
-- title: "Z Visão Computacional para Detecção de Ferrugem"
-  author: "Antônio Teixeira"
-  description: "Visão Computacional aplicada a detecção da fitose Ferrugem em lavouras de café."
-  categories: ["Visão Computacional","Deep Learning","Drone"]
-  repo: "https://github.com/tonin/coffee-rust-detection"
 
 - title: "SuscetiRMR: Modelagem da Suscetibilidade a Deslizamentos com Random Forest e XGBoost, Interpretabilidade por SHAP e Visualização"
   author: "Carla Cristina Marques de Santana"
@@ -76,82 +72,69 @@
   repo: "https://github.com/danfioramonte/geoprocessamento-cbers4a"
   site: "https://danfioramonte.github.io/geoprocessamento-cbers4a/"
 
-- title: "z GeoUrban RS"
+- title: "GeoUrban RS"
   author: "Eduardo Neves de Souza"
   description: "Como a expansão urbana transformou coberturas não urbanas no Rio Grande do Sul entre 1985 e 2025?"
   categories: ["Urbanismo","Análises Espaciais","LULC"]
   repo: "https://github.com/eduardo-souza-1/GeoUrbanRS"
-  site: ""
+  site: "https://github.com/eduardo-souza-1/GeoUrbanRS"
 
-- title: "z Distância da população de Salvador até a UBS ou USF mais próxima"
+- title: "Distância da população de Salvador até a UBS ou USF mais próxima"
   author: "Emanuel Brito"
   description: "O estudo estima a distância da população de Salvador até a Unidade Básica de Saúde (UBS) ou Unidade de Saúde da Família (USF) mais próxima, considerando percursos modelados na rede de pedestres do OpenStreetMap. A análise começou com um piloto em Centro/Brotas e foi ampliada para as dez Prefeituras-Bairro de Salvador."
   categories: ["Análises Espaciais","Urbanismo","Analise Territorial"]
   repo: "https://github.com/Emanuelbrit96/ftl-projeto-final"
-  site: "https://emanuelbrit96.github.io/ftl-projeto-final/"
+  site: "https://emanuelbrit96.github.io/ftl-projeto-final/mapa/"
 
-- title: "z Assinatures de recuperação pós fogo por meio de séries temporais no Ceará"
-  author: "Flavia Souza"
-  description: "Identificar e caracterizar padrões temporais do Índice de Vegetação por Diferença Normalizada (NDVI) observados em áreas associadas a eventos de fogo registrados em 2017 no Ceará, utilizando dados geoespaciais de sensoriamento remoto"
-  categories: ["Queimada","Sensoriamento Remoto","Séries Temporais"]
-  repo: "https://github.com/Flavinha-Souza?tab=repositories"
-  site: ""
-
-- title: "z Mapeamento de áreas de desertificação com Sentinel-2 e Random Forest"
+- title: "Mapeamento de áreas de desertificação com Sentinel-2 e Random Forest"
   author: "Franqueline Monback Noschang"
   description: "Mapear as áreas de arenização (areais) existentes em 2025 na ottobacia Miracatu-Taquari (código 682636, entre Manoel Viana e São Francisco de Assis, sudoeste do RS)"
   categories: ["Machine Learning","Desertificação","Sensoriamento Remoto"]
   repo: "https://github.com/Franquinoschang/arenizacao-pampa"
   site: "https://franquinoschang.github.io/arenizacao-pampa/"
 
-- title: "z Atlas Climático do Brasil"
+- title: "Atlas Climático do Brasil"
   author: "Gabriel Henrique Angelo"
   description: "WebGIS interativo para consultar e comparar a distribuição espacial das classificações Köppen-Geiger no Brasil em diferentes períodos"
   categories: ["Clima","Séries Temporais","Análise Espacial"]
   repo: "https://github.com/ghangelo/Atlas-Climatico-do-Brasil"
-  site: ""
+  site: "https://ghangelo.github.io/Atlas-Climatico-do-Brasil/"
 
-- title: "z 48-hour PM2.5 forecasting in Porto Velho"
+- title: "48-hour PM2.5 forecasting in Porto Velho"
   author: "Giullia de Souza Santos"
   description: "Every dry season (July to October), smoke from fires fills the air of Porto Velho, in the Brazilian Amazon. This project builds and tests a neural network that forecasts the hourly PM2.5 curve for the next 48 hours at low-cost sensor sites in the city, with an uncertainty band"
   categories: ["Queimadas","Previsão","Machine-Learning"]
   repo: "https://github.com/giujjia/pm25-forecast-pvh"
-  site: ""
+  site: "https://giujjia.github.io/pm25-forecast-pvh/"
 
-- title: "z Cidade verde para quem? Calor, vegetação e renda nos setores censitários de Goiânia"
+- title: "Cidade verde para quem? Calor, vegetação e renda nos setores censitários de Goiânia"
   author: "Hannah Grecco Moraes"
   description: "Goiânia é uma das capitais mais arborizadas do país: segundo o Censo 2022, 89,6% dos moradores vivem em áreas com árvores nas calçadas.  cruzar dados de satélite (NDVI e banda térmica do Landsat) com a renda do Censo 2022, por setor censitário, para investigar a distribuição desigual de vegetação e calor e a associação entre ambos"
   categories: ["ilhas de Calor","Urbanismo","Análise Espacial"]
   repo: "https://github.com/HannahGrecco/goiania-thermal-justice"
-  site:
+  site: "https://hannahgrecco.github.io/goiania-thermal-justice/"
 
-- title: "z Estimativa por aprendizado de máquina da perda de mobilidade urbana causada por alagamentos pluviais em Porto Alegre"
+- title: "Mapeamento de Áreas de Inundação em Porto Alegre"
   author: "Helena de Oliveira Valanera"
   description: "modelo de aprendizado de máquina que estime o quanto a mobilidade urbana de Porto Alegre, a pé, de ônibus e de carro, é reduzida em cenários de chuva com acumulado em 24 horas entre o menor valor associado a bloqueios documentados e 45 mm (teto de escopo, não limiar hidrológico), a partir de atributos de relevo, drenagem e rede viária, e que possa ser reajustado quando dados atualizados estiverem disponíveis"
   categories: ["Machine Learning","Inundações","Análise Espacial"]
   repo: "https://github.com/helenavalanera/flooding-mapping-capstone"
-  site: 
+  site: "https://flooding-mapping-capstone.pages.dev/inicio/"
 
-- title: "z QBilings - Monitoramento Espacial de Mananciais e Otimização Quântica de Patrulhamento Ambiental em São Bernardo do Campo"
+- title: "QBilings - Monitoramento Espacial de Mananciais e Otimização Quântica de Patrulhamento Ambiental em São Bernardo do Campo"
   author: "João Henrique Pereira da Penha"
   description: "Sistema de apoio ao monitoramento e patrulhamento ambiental desenvolvido para a região do pós-balsa e entorno da Represa Billings, no município de São Bernardo do Campo (SP). O projeto estrutura um pipeline ponta a ponta, reprodutível e auditável para apoiar equipes de fiscalização e guarda ambiental na identificação de focos de degradação e no planejamento de rotas terrestres"
   categories: ["Análise Espacial","Deep Learning","Otimização de Rota"]
-  repo: "https://github.com/joaohppenha/qbillings/tree/main"
-  site:
+  repo: "https://github.com/joaohppenha/qbillings"
+  site: "https://joaohppenha.github.io/qbillings/"
 
-- title: "z GeoFlood Alto Iguaçu - Curitiba"
-  author: "Kênimedes Czarnik Kologe dos Santos"
-  description: "Modelo preditivo de suscetibilidade a inundações na Sub-bacia do RioPalmital e calha do Alto Iguaçu, abrangendo os municípios de Pinhais, Colombo e a porção leste de Curitiba (Região Metropolitana de Curitiba - RMC)"
-  categories: ["Machine Learning","Inundações","Análise de Risco"]
-  repo: "https://github.com/KeniSantos/GeoFlood-Alto-Iguacu"
-  site:
 
-- title: "z MWHceara"
-  author: "Kvin Luiza Cordeiro"
+- title: "MWHceara"
+  author: "Kevin Luiza Cordeiro"
   description: "Pacote em Python para detectar e caracterizar ondas de calor marinhas (MHW) e avaliar a resposta da clorofila-a a esses eventos, a partir de dados públicos de satélite. O estudo de caso é o litoral do Ceará, dividido em três trechos (oeste, central e leste"
   categories: ["Python Package","Ondas de Calor","Clorofila"]
   repo: "https://github.com/kevinoodlee/mhwceara"
-  site:
+  site: "https://kevinoodlee.github.io/mhwceara/"
 
 - title: "Detecção de Mudanças e Construções em Niterói"
   author: "Laíne Reis de Moura"
@@ -160,33 +143,12 @@
   repo: "https://github.com/lainermoura/deteccao-mudancas-construcoes"
   site: "https://lainermoura.github.io/deteccao-mudancas-construcoes/"
 
-- title: "z StratoBSB - Previsão probabilística de trajetória e de zonas de pouso de balões estratosféricos"
-  author: "Liz Stella Cunha"
-  description: "Previsão probabilística de trajetória e de zonas de pouso de balões estratosféricos com ERA5, aprendizado de máquina e milhares de radiossondagens reais de Brasília"
-  categories: ["Machine Learning","Balões Estratosférico","Trajetória"]
-  repo: "https://github.com/lizestrela/strato-bsb"
-  site:
-
-- title: "z Mapeamento Automático do Uso do Solo e Identificação de Conflitos em Áreas de Preservação Permanente (APP) na Região de Toledo - PR"
-  author: "Luana Saori Muniz"
-  description: "desenvolver um pipeline automatizado que classifique o uso do solo (agricultura, área urbana, água, vegetação nativa) utilizando imagens de satélite e cruze essas informações com os limites legais das Áreas de Preservação Permanente (APPs) hidrológicas"
-  categories: ["LULC", "APP", "Machine Learning"]
-  repo: "https://github.com/luanasaori?tab=repositories"
-  site:
-
 - title: "Sampa Ar — Monitoramento Inteligente da Qualidade do Ar"
   author: "Nathália C. Melo de Farias"
   description: "Monitoramento Inteligente da Qualidade do Ar (MP2,5 e MP10) no Estado de São Paulo Estimativa horária para os 645 municípios paulistas via sensoriamento remoto GNSS (RBMC/IBGE), meteorologia operacional e redes neurais híbridas (CNN-LSTM)."
   categories: ["Qualidade do Ar", "Deep Learning", "Monitoramento"]
   repo: "https://github.com/nathaliafariasdev/qualidadedoar"
   site: "https://nathaliafariasdev.github.io/qualidadedoar/"
-
-- title: "z Aedes Breeding Detection"
-  author: "Rafael de Campos Fialhos"
-  description: "Detecção de criadouros do Aedes em ortomosaicos de alta resolução espacial por meio de Deep Learning"
-  categories: ["Saude Publica","Deep Learning", "Mosquito"]
-  repo: "https://github.com/FialhoTKL/aedes-breeding-detection"
-  site:
 
 - title: "AquaClima"
   author: "Randerson Souza de Sá"
@@ -199,35 +161,40 @@
   author: "Sabrina Lisboa"
   description: " Integrar dados de cobertura e uso da terra, limites territoriais e elevação para produzir mapas da Caatinga a fim de identificar áreas que sofreram com degradação de pastagem"
   categories: ["LULC","Sensoriamento Remoto","Pastagens","Series Temporais"]
-  repo: ""
-  site:
+  repo: "https://github.com/SabrinaScientist/ftl_capstone_restaura_caatinga"
+  site: "https://sabrinascientist.github.io/ftl_capstone_restaura_caatinga/"
 
-- title: "z Mapa Web das ilhas de calor de Sobral (CE)"
+- title: "Mapa Web das ilhas de calor de Sobral (CE)"
   author: "Samyle de Souza Araújo"
   description: " mapa web interativo que mostra a temperatura da superfície de Sobral (CE) ao longo do ano"
   categories: ["Ilhas de Calor", "Séries Temporais","Análise Espacial"]
   repo: "https://github.com/samylesousa/mapa-web-ilhas-calor/tree/master"
-  site:
+  site: "https://samylesousa.github.io/mapa-web-ilhas-calor/mapa/"
 
-- title: "z GreenAccess-JP"
-  author: "Sophia de Carvalho Beltrão"
-  description: "Medir e mapear o acesso da população urbana a praças e parques com área mínima de 500 m² em três dimensões"
-  categories: ["Análise Espacial","Urbanismo","Áreas Verdes"]
-  repo: "https://github.com/beltraosophia/GreenAccess-JP"
-  site:
-
-- title: "z Monitoramento de Ilhas de Calor"
+- title: "Monitoramento de Ilhas de Calor em São Caetano do Sul"
   author: "Victoria Calderón"
   description: "Monitoramento e modelagem preditiva de Ilhas de Calor Urbanas (UHI) e cobertura vegetal por meio de observação da Terra e Machine Learning"
   categories: ["Análise Espacial","Urbanismo","Ilhas de Calor"]
   repo: "https://github.com/vick-vx/Project-Future-Tech-Leaders"
-  site:
 
 - title: "Do pixel à trajetória: contexto espacial e CMAP na classificação de trajetórias de cobertura na Amazônia"
   author: "Vinicius D'Lucas Bezerra"
   description: "A sucessão de classes de cobertura da terra ao longo do tempo, também chamada de Trajetória de Cobertura, costuma ser obtida por comparação pós-classificação: cada imagem é classificada à parte e os resultados, empilhados. O classificador de Máximo a Posteriori Composto (CMAP), proposto por Reis et al. (2020), classifica a trajetória inteira: escolhe a sequência de classes que maximiza o produto das probabilidades condicionais de cada data pela probabilidade a priori da trajetória"
   categories: ["Sensoriamento Remoto","LULC","Tutorial","Deep Learning","Series Temporais"]
   repo: "https://github.com/vdlucas-queiroz/CMAP_FTL"
+  site: "https://vdlucas-queiroz.github.io/CMAP_FTL/apresentacao/"
+
+
+- title: "El Nino no Brasil em 2026"
+  author: "Trabalho em Grupo. Vide integrantes no projeto."
+  description: "O trabalho visa expor alguns dos impactos de eventos extremos que aconteceram no Brasil no ano de 2026 e que podem estar ligado com o grande fenômeno do El Nino. Esse storytelling é uma continuação do primeiro capitulo produzido por outros integrantes."
+  categories: ["Mudanças Climaticas","Storytelling","El Nino"]
+  repo: "https://github.com/ramosrodrigo-r/FTLprojeto"
   site:
 
-
+- title: "Sítios Arqueológicos de Minas Gerais"
+  author: "Melissa"
+  description: "WebGIS contendo os sítios arqueológicos de Minas Gerais, permitindo usuários filtrar os sítios e com correlações relacionado a altitude."
+  categories: ["Arqueologia","Analise-Espacial","webgis"]
+  repo: "https://github.com/melissafraym/registro-formal-sitios-arqueologicos-mg"
+  site: "https://melissafraym.github.io/registro-formal-sitios-arqueologicos-mg/"
