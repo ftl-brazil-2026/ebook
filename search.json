@@ -1308,190 +1308,21 @@
     ]
   },
   {
-    "objectID": "guest-sessions/index.html",
-    "href": "guest-sessions/index.html",
-    "title": "Sessões de Convidados",
+    "objectID": "capstone_projects/ongoing-projects.html",
+    "href": "capstone_projects/ongoing-projects.html",
+    "title": "",
     "section": "",
-    "text": "O FTL Brasil apresenta uma série de treinamento gratuitos e aberto para a comunidade.\nNa lista a seguir, você encontra sobre o tema de cada convidado, e o link para o repositório.\n\n14/09 às 19:30: “ETL Geoespacial na Nuvem: da chuva de satelite ao WebMap”. Apresentado por Pedro Luiz, cientista de dados geoespacial. Link para o repositório: FTL-GEE-WebMap - Link não disponibilizado\n01/10 às 19:30: “Do ETL ao OLAP - Analisando os dados de Bilhetagem do Rio de Janeiro com DuckDB”. Apresentado por Rodrigo Brust, Engenheiro de Dados Geoespacial. Link para o repositório: FTL-DuckDB - Link para a gravação da aula: Onedrive-Link Isso requirirá aprovação que pode levar algumas horas, caso não receba por favor encaminhe um email para: emanuel.goulart@undp.org\n22/10 às 19:30: “Panorama da Qualidade do Ar no Brasil e Ferramentas de Modelagem Atmosférica Open-Source”. Apresentado por Igor Vinicius, Doutorando e pesquisador adjunto do Laboratório de Qualidade do Ar (LCQAr) da Universidade Federal de Santa Catarina. FTL - Qualidade do Ar - PDF apresentação PDF - Link para a gravação da aula: Onedrive-Link Isso requirirá aprovação que pode levar algumas horas, caso não receba por favor encaminhe um email para: emanuel.goulart@undp.org\n29/10 às 19:30: “Aplicação de Aprendizado de Máquina ao monitoramento do desmatamento utilizando séries temporais de imagens de satélite”. Apresentado por Igor Perez, pesquisador do BiomasBR. Link para o repositório:  - Link da gravação em breve\n05/11 às 19:30h: Navegação e localização Autônoma em Robótica sem GPS. SLAM e seus casos de uso em biomimetismo.  Apresnetado por Cristóvão Cacombe, Future Tech Leaders - UNDP.\n02/11 às 19:30h: Visão Computacional, Modelos Fundacionais e aplicação prática com imagens de drones Apresentado por Emanuel Goulart - UNDP - SDG AI LAB. Github Repository - Recording",
-    "crumbs": [
-      "Sessões de Convidados",
-      "Sessões de Convidados"
-    ]
+    "text": "Code\n\n\n\n\n\ntitle: “z GeoFlood Alto Iguaçu - Curitiba” author: “Kênimedes Czarnik Kologe dos Santos” description: “Modelo preditivo de suscetibilidade a inundações na Sub-bacia do RioPalmital e calha do Alto Iguaçu, abrangendo os municípios de Pinhais, Colombo e a porção leste de Curitiba (Região Metropolitana de Curitiba - RMC)” categories: [“Machine Learning”,“Inundações”,“Análise de Risco”] repo: “https://github.com/KeniSantos/GeoFlood-Alto-Iguacu” site: “https://github.com/KeniSantos/GeoFlood-Alto-Iguacu”\n\ntitle: “z Assinatures de recuperação pós fogo por meio de séries temporais no Ceará” author: “Flavia Souza” description: “Identificar e caracterizar padrões temporais do Índice de Vegetação por Diferença Normalizada (NDVI) observados em áreas associadas a eventos de fogo registrados em 2017 no Ceará, utilizando dados geoespaciais de sensoriamento remoto” categories: [“Queimada”,“Sensoriamento Remoto”,“Séries Temporais”] repo: “https://github.com/Flavinha-Souza?tab=repositories” site: “”\ntitle: “Z Visão Computacional para Detecção de Ferrugem” author: “Antônio Teixeira” description: “Visão Computacional aplicada a detecção da fitose Ferrugem em lavouras de café.” categories: [“Visão Computacional”,“Deep Learning”,“Drone”] repo: “https://github.com/tonin/coffee-rust-detection”\n\ntitle: “z StratoBSB - Previsão probabilística de trajetória e de zonas de pouso de balões estratosféricos” author: “Liz Stella Cunha” description: “Previsão probabilística de trajetória e de zonas de pouso de balões estratosféricos com ERA5, aprendizado de máquina e milhares de radiossondagens reais de Brasília” categories: [“Machine Learning”,“Balões Estratosférico”,“Trajetória”] repo: “https://github.com/lizestrela/strato-bsb” site:\ntitle: “z Mapeamento Automático do Uso do Solo e Identificação de Conflitos em Áreas de Preservação Permanente (APP) na Região de Toledo - PR” author: “Luana Saori Muniz” description: “desenvolver um pipeline automatizado que classifique o uso do solo (agricultura, área urbana, água, vegetação nativa) utilizando imagens de satélite e cruze essas informações com os limites legais das Áreas de Preservação Permanente (APPs) hidrológicas” categories: [“LULC”, “APP”, “Machine Learning”] repo: “https://github.com/luanasaori?tab=repositories” site:\ntitle: “z Aedes Breeding Detection” author: “Rafael de Campos Fialhos” description: “Detecção de criadouros do Aedes em ortomosaicos de alta resolução espacial por meio de Deep Learning” categories: [“Saude Publica”,“Deep Learning”, “Mosquito”] repo: “https://github.com/FialhoTKL/aedes-breeding-detection” site:\ntitle: “z GreenAccess-JP” author: “Sophia de Carvalho Beltrão” description: “Medir e mapear o acesso da população urbana a praças e parques com área mínima de 500 m² em três dimensões” categories: [“Análise Espacial”,“Urbanismo”,“Áreas Verdes”] repo: “https://github.com/beltraosophia/GreenAccess-JP” site:"
   },
   {
-    "objectID": "course-info/setup.html",
-    "href": "course-info/setup.html",
-    "title": "Standard Set Up",
+    "objectID": "course-info/provedores.html",
+    "href": "course-info/provedores.html",
+    "title": "Provedores de Dados Geoespaciais",
     "section": "",
-    "text": "Verifique de seguir esse guia antes de começar a explorar o bootcamp. Aqui ajudamos a como fazer as configurações corretas do Python enviroment e reproduzir os resultados em seu próprio computador.",
+    "text": "Para cada um dos 19 temas que mais interessaram na turma, mapeamos alguns provedores de dados e uma bubble chart. Clique num tema para abrir e ver os provedores, depois, clique num provedor para ir direto ao site.\n\n\n\n\n\n\n\n\nTipQuer adicionar um provedor?\n\n\n\nOs dados desse diagrama vivem em data/provedores.json, editável por qualquer aluno. Veja o passo a passo em Como Contribuir.",
     "crumbs": [
       "Course Information",
-      "Standard Set Up"
-    ]
-  },
-  {
-    "objectID": "course-info/setup.html#pré-requisitos",
-    "href": "course-info/setup.html#pré-requisitos",
-    "title": "Standard Set Up",
-    "section": "1. Pré-requisitos",
-    "text": "1. Pré-requisitos\n\nGit — https://git-scm.com/downloads\nuv (Python package/version manager) — https://docs.astral.sh/uv/getting-started/installation/\nVS Code (recommended editor, with the Python + Jupyter extensions) — https://code.visualstudio.com/download\nQuarto — (optional, only if you want to preview the site itself, not just run notebooks) https://quarto.org/docs/get-started/\nPostgreSQL + PostGIS — (optional, only needed once we start working with a spatial database)\n\n\n\n\n\n\n\nLembre-se de usar uv sync para baixar as bibliotecas que utilizamos no decorrer de nossos encontros.",
-    "crumbs": [
-      "Course Information",
-      "Standard Set Up"
-    ]
-  },
-  {
-    "objectID": "course-info/setup.html#clone-the-repository",
-    "href": "course-info/setup.html#clone-the-repository",
-    "title": "Standard Set Up",
-    "section": "2. Clone the repository",
-    "text": "2. Clone the repository\ngit clone https://github.com/emanuel-gf/spacetech-gis-ebook.git\ncd spacetech-gis-ebook",
-    "crumbs": [
-      "Course Information",
-      "Standard Set Up"
-    ]
-  },
-  {
-    "objectID": "course-info/setup.html#create-your-own-branch",
-    "href": "course-info/setup.html#create-your-own-branch",
-    "title": "Standard Set Up",
-    "section": "3. Create your own branch",
-    "text": "3. Create your own branch\nEste repositório será atualizado semanalmente. Portanto, se você modificar os arquivos diretamente na branch main, você terá um pouco de problema/dificuldade para baixar os novos capítulos que serão disponibilizados (git pull). Dessa forma, sugerimos que você crie sua própria branch e altere seus arquivos nessa branch, deixando sempre a main limpa.\ngit checkout -b semana0\nOU\ngit checkout -b qualquer-nome-aqui\nDessa forma, sempre que o repositório for atualizado, você só precisa ir na branch main e dar um git pull.\ngit checkout main\ngit pull\ngit checkout my-work\ngit merge main\nIsto deixará a main limpa e isolada, evitando possiveis dores de cabeça num futuro não muito distante.",
-    "crumbs": [
-      "Course Information",
-      "Standard Set Up"
-    ]
-  },
-  {
-    "objectID": "course-info/setup.html#sync-as-bibliotecas-de-python",
-    "href": "course-info/setup.html#sync-as-bibliotecas-de-python",
-    "title": "Standard Set Up",
-    "section": "4. Sync as bibliotecas de python",
-    "text": "4. Sync as bibliotecas de python\nCertifique-se de antes ter um ambiente uv, através do uv venv e de que esse ambiente esteja Ativo.\nuv sync\nThis reads pyproject.toml / uv.lock and creates a local .venv with the exact package versions used in class (geopandas, cartopy, plotly, etc).",
-    "crumbs": [
-      "Course Information",
-      "Standard Set Up"
-    ]
-  },
-  {
-    "objectID": "course-info/setup.html#pronto",
-    "href": "course-info/setup.html#pronto",
-    "title": "Standard Set Up",
-    "section": "5. Pronto!",
-    "text": "5. Pronto!\nAgora você já pode rodar o notebook, clique nesse e selecione o kernel, tudo rodará feito magia.",
-    "crumbs": [
-      "Course Information",
-      "Standard Set Up"
-    ]
-  },
-  {
-    "objectID": "course-info/setup.html#re-construindo-o-website-com-quarto",
-    "href": "course-info/setup.html#re-construindo-o-website-com-quarto",
-    "title": "Standard Set Up",
-    "section": "6. Re-construindo o website com quarto",
-    "text": "6. Re-construindo o website com quarto\nEssa é para você que deseja explorar um pouco mais as funcionalidades do Quarto. Primeiro de uma lida na documentação. Depois, dentro do projeto, rode isso no terminal.\nuv run quarto preview\n\n\n\n\n\n\nWarning“Jupyter is not available” / Quarto can’t find your kernel\n\n\n\nQuarto sometimes finds a system Python instead of the one uv just created in .venv. If quarto check jupyter reports no Jupyter, point Quarto at the venv explicitly:\nexport QUARTO_PYTHON=$(pwd)/.venv/bin/python\nquarto check jupyter\n\n\n\n\n\n\n\n\nNoteEmpacou meu querido?\n\n\n\nPergunta lá no nosso canal do discord. Algum colega com toda a certeza conseguirá te ajudar. Noiz.",
-    "crumbs": [
-      "Course Information",
-      "Standard Set Up"
-    ]
-  },
-  {
-    "objectID": "course-info/how-to-contribute.html",
-    "href": "course-info/how-to-contribute.html",
-    "title": "Como Contribuir",
-    "section": "",
-    "text": "Esse ebook cresce com contribuição dos alunos. Por enquanto, tem duas formas diretas de contribuir, contudo o repositório visa ser uma contribução coletiva de muitas formas, então diversas outras maneiras aparecerão ao longo do bootcamp.\nAntes de editar qualquer coisa, crie sua própria branch! Veja o passo 3 da página de Setup. Isso evita conflito com atualizações futuras do repositório.",
-    "crumbs": [
-      "Course Information",
-      "Como Contribuir"
-    ]
-  },
-  {
-    "objectID": "course-info/how-to-contribute.html#contribuindo-com-o-awesome-geospatial",
-    "href": "course-info/how-to-contribute.html#contribuindo-com-o-awesome-geospatial",
-    "title": "Como Contribuir",
-    "section": "Contribuindo com o Awesome Geospatial",
-    "text": "Contribuindo com o Awesome Geospatial\nA página Awesome Geospatial é uma lista de ferramentas organizadas por plataforma (QGIS, Google Earth Engine, Machine Learning, AI, Databases, Cloud Computing).\nPara adicionar uma ferramenta, edite awesome-geospatial/index.md e inclua um item na lista, sob a seção da plataforma correspondente:\n- [**Nome**](https://link.com) — descrição curta do que é / para que serve.\nSe você não tem certeza que o link ou a descrição estão corretos/atualizados, adicione ⚠️ *verificar* no fim da linha — assim outra pessoa sabe que precisa conferir antes de confiar no item. Sem essa marcação, o item é considerado confiável.\nSe a plataforma que você quer ainda não tem uma seção, crie um novo ## Nome da Plataforma no fim do arquivo.",
-    "crumbs": [
-      "Course Information",
-      "Como Contribuir"
-    ]
-  },
-  {
-    "objectID": "course-info/how-to-contribute.html#contribuindo-com-o-diagrama-de-provedores-bubble-chart",
-    "href": "course-info/how-to-contribute.html#contribuindo-com-o-diagrama-de-provedores-bubble-chart",
-    "title": "Como Contribuir",
-    "section": "Contribuindo com o diagrama de provedores (bubble chart)",
-    "text": "Contribuindo com o diagrama de provedores (bubble chart)\nO diagrama de bolhas em Provedores de Dados Geoespaciais — temas de interesse ligados a provedores de dados geoespaciais — é gerado a partir de um único arquivo: course-info/data/provedores.json. Não existe cópia duplicada dos dados em nenhum outro lugar — editar esse arquivo é suficiente para atualizar o gráfico.\nPara adicionar um provedor a um tema já existente, inclua um novo objeto na lista provedores da categoria correspondente:\n{\n  \"nome\": \"Nome do provedor\",\n  \"escopo\": \"BR\",\n  \"url\": \"https://exemplo.gov.br/\",\n  \"dado\": \"Uma frase curta: qual dado, para qual uso\"\n}\nescopo é sempre \"BR\" ou \"GLOBAL\". Para criar um tema novo inteiro, adicione um objeto à lista categorias (nível raiz do JSON) com nome, votos (pode deixar 0 se não veio do questionário original) e sua própria lista de provedores.\nAntes de commitar, valide que o JSON continua válido:\npython3 -m json.tool course-info/data/provedores.json &gt; /dev/null\nSem erro impresso = JSON válido.",
-    "crumbs": [
-      "Course Information",
-      "Como Contribuir"
-    ]
-  },
-  {
-    "objectID": "course-info/how-to-contribute.html#adicionando-seu-capstone-project",
-    "href": "course-info/how-to-contribute.html#adicionando-seu-capstone-project",
-    "title": "Como Contribuir",
-    "section": "Adicionando seu Capstone Project",
-    "text": "Adicionando seu Capstone Project\nTodos os projetos finais ficam listados em um único arquivo: capstone_projects/projects.yml. Cada item vira um card na página Capstone Projects — não precisa editar mais nada.\nAdicione um item no fim do arquivo:\n- title: \"Nome do Projeto\"\n  author: \"Seu Nome\"\n  description: \"Uma ou duas frases: qual problema, quais dados, qual resultado.\"\n  categories: [Sensoriamento Remoto, Machine Learning]\n  site: \"https://seu-usuario.github.io/seu-projeto/\"   # opcional, se o projeto tiver uma página pública\n  repo: \"https://github.com/seu-usuario/seu-projeto\"   # opcional\n  # image: images/nome-do-projeto.png                  # opcional: screenshot para o card\nInforme pelo menos site ou repo. Com site, o card mostra uma prévia ao vivo da sua página; sem site, mostra um bloco com o link do repositório. Se o seu site for pesado (mapas grandes, muitos dados carregando ao vivo), salve um screenshot da página inicial em capstone_projects/images/ e use o campo image — o card passa a mostrar a imagem em vez da prévia.\n\n\n\n\n\n\nNoteDúvida?\n\n\n\nPergunta no canal do bootcamp antes de gastar muito tempo tentando resolver sozinho.",
-    "crumbs": [
-      "Course Information",
-      "Como Contribuir"
-    ]
-  },
-  {
-    "objectID": "course-info/general-info.html",
-    "href": "course-info/general-info.html",
-    "title": "Informações Gerais",
-    "section": "",
-    "text": "Nosso currículo é organizado em três grandes módulos, aos quais utilizamos uma abordagem transversal para lidar com problemas complexos no âmbito dos dados geoespaciais. No primeiro mês focamos na construção de um alicerce robusto referente a manipulação, análise e download dos dados geoespaciais, explorando diversas APIs e plataformas a fim de construir nossa amálgama de ferramentas que visa ser Agnóstica referente as plataformas, sem dependermos de um único provedor de dados ou linguagem de programação.\nAo decorrer do segundo módulo, avançaremos conceitos de Machine Learning para aprendizado supervisionado e não supervisionado, bem como técnicas de redução de dimensionalidade. Logo, mergulharemos no universo temático de aprendizado profundo (Deep Learning) para novamente construir uma base sólida as noções de gradiente, backpropagation, e demais conceitos essenciais para o módulo.\nPor fim, em nosso terceiro módulo, ilustraremos como o Deep-Learning vem sendo utilizado para abordar desafios complexos em nossa esfera territorial e social. Aplicaremos na prática tarefas como detecção de objetos (object detection), segmentação (segmentation), uso de Foundation Models e embeddings.\nAdemais, iremos explorar conceitos de cloud-computing como zarr e COG que estão sendo fundamentais para lidar com o massivo volume de dados geoespaciais produzidos.",
-    "crumbs": [
-      "Course Information",
-      "Informações Gerais"
-    ]
-  },
-  {
-    "objectID": "course-info/general-info.html#sobre-esse-módulo",
-    "href": "course-info/general-info.html#sobre-esse-módulo",
-    "title": "Informações Gerais",
-    "section": "",
-    "text": "Nosso currículo é organizado em três grandes módulos, aos quais utilizamos uma abordagem transversal para lidar com problemas complexos no âmbito dos dados geoespaciais. No primeiro mês focamos na construção de um alicerce robusto referente a manipulação, análise e download dos dados geoespaciais, explorando diversas APIs e plataformas a fim de construir nossa amálgama de ferramentas que visa ser Agnóstica referente as plataformas, sem dependermos de um único provedor de dados ou linguagem de programação.\nAo decorrer do segundo módulo, avançaremos conceitos de Machine Learning para aprendizado supervisionado e não supervisionado, bem como técnicas de redução de dimensionalidade. Logo, mergulharemos no universo temático de aprendizado profundo (Deep Learning) para novamente construir uma base sólida as noções de gradiente, backpropagation, e demais conceitos essenciais para o módulo.\nPor fim, em nosso terceiro módulo, ilustraremos como o Deep-Learning vem sendo utilizado para abordar desafios complexos em nossa esfera territorial e social. Aplicaremos na prática tarefas como detecção de objetos (object detection), segmentação (segmentation), uso de Foundation Models e embeddings.\nAdemais, iremos explorar conceitos de cloud-computing como zarr e COG que estão sendo fundamentais para lidar com o massivo volume de dados geoespaciais produzidos.",
-    "crumbs": [
-      "Course Information",
-      "Informações Gerais"
-    ]
-  },
-  {
-    "objectID": "course-info/general-info.html#estrutura-de-aulas-semanais",
-    "href": "course-info/general-info.html#estrutura-de-aulas-semanais",
-    "title": "Informações Gerais",
-    "section": "Estrutura de Aulas Semanais",
-    "text": "Estrutura de Aulas Semanais\n\nFundamentos em GIS e Sensoriamento Remoto\n\n\n\nWeek\nTopic\n\n\n\n\n0\nEcossistema de Dados Geoespaciais\n\n\n1\nFundamentos em Análises Espaciais para dados vetoriais.\n\n\n2\nFundamentos em Sensoriamento Remoto e dados raster.\n\n\n3\nExpandindo conhecimentos para análise dados geoespaciais.\n\n\n4\nCubo de Dados (Data Cubes)\n\n\n\n\n\nFundamentos em Machine Learning e Deep Learning\n\n\n\nWeek\nTopic\n\n\n\n\n5\nAnálise Não Supervisionada de Aprendizado de Máquina\n\n\n6\nAnálise Supervisionada de Aprendizado de Máquina\n\n\n7\nRedução de Dimensionalidade\n\n\n\n\n\nEstado da Arte (State-of-Art)\n\n\n\nWeek\nTopic\n\n\n\n\nTBD\nTBD\n\n\n\n\n\n\n\nlogoAEB",
-    "crumbs": [
-      "Course Information",
-      "Informações Gerais"
-    ]
-  },
-  {
-    "objectID": "course-info/reading.html",
-    "href": "course-info/reading.html",
-    "title": "Leituras",
-    "section": "",
-    "text": "Semanalmente, iremos recomendando leituras para ajudar a digerir o amplo e complexo sistema de dados geoespaciais.\n\nPebesma, E.; Bivand, R. (2023). Spatial Data Science: With Applications in R. Chapman and Hall/CRC.\nERA5 Family. ERA5 explicacao\nL. Gobatti et Al (2026). Thermal justice in urban climate change adaptation. Nature. Nature Article\nSaldanha Rafael. 2026. Sistemas de Informação em Saúde no Brasil\nProfessora Cristiane. Cartografia e Representação da Terra em um plano\nVisão Geral sobre Clustering SkLearn-Clustering\nCanal sobre matemática e Deep Learning 3blue1brown\nEbook de Deep Learning DL-EBOOK\nBiblia do Deep Learning Goodfellow Book\nDeep Learning Notes Notes and EBOOK\nMachine Learning Visualized ML-Visualized\nVisualizing and Understanding Convolutional Neurowk Visualizing Dense Layers in CNN\nStanford Article - Convolutional Neural Network Stanford cnn\nCheatsheet of CNN - Cheatsheet\nStanford Deep Learning - DL - Stanford\nCNN sendo treinada em seu browser. Karpathy CNN\n2D visualização de um CNN - [2D CNN](https://adamharley.com/nn_vis/cnn/2d.html\n2D CNN Explainer - CNN Explainer",
-    "crumbs": [
-      "Course Information",
-      "Leituras"
-    ]
-  },
-  {
-    "objectID": "course-info/reading.html#leituras-recomendadas",
-    "href": "course-info/reading.html#leituras-recomendadas",
-    "title": "Leituras",
-    "section": "",
-    "text": "Semanalmente, iremos recomendando leituras para ajudar a digerir o amplo e complexo sistema de dados geoespaciais.\n\nPebesma, E.; Bivand, R. (2023). Spatial Data Science: With Applications in R. Chapman and Hall/CRC.\nERA5 Family. ERA5 explicacao\nL. Gobatti et Al (2026). Thermal justice in urban climate change adaptation. Nature. Nature Article\nSaldanha Rafael. 2026. Sistemas de Informação em Saúde no Brasil\nProfessora Cristiane. Cartografia e Representação da Terra em um plano\nVisão Geral sobre Clustering SkLearn-Clustering\nCanal sobre matemática e Deep Learning 3blue1brown\nEbook de Deep Learning DL-EBOOK\nBiblia do Deep Learning Goodfellow Book\nDeep Learning Notes Notes and EBOOK\nMachine Learning Visualized ML-Visualized\nVisualizing and Understanding Convolutional Neurowk Visualizing Dense Layers in CNN\nStanford Article - Convolutional Neural Network Stanford cnn\nCheatsheet of CNN - Cheatsheet\nStanford Deep Learning - DL - Stanford\nCNN sendo treinada em seu browser. Karpathy CNN\n2D visualização de um CNN - [2D CNN](https://adamharley.com/nn_vis/cnn/2d.html\n2D CNN Explainer - CNN Explainer",
-    "crumbs": [
-      "Course Information",
-      "Leituras"
+      "Provedores de Dados Geoespaciais"
     ]
   },
   {
@@ -1572,14 +1403,190 @@
     ]
   },
   {
-    "objectID": "course-info/provedores.html",
-    "href": "course-info/provedores.html",
-    "title": "Provedores de Dados Geoespaciais",
+    "objectID": "course-info/reading.html",
+    "href": "course-info/reading.html",
+    "title": "Leituras",
     "section": "",
-    "text": "Para cada um dos 19 temas que mais interessaram na turma, mapeamos alguns provedores de dados e uma bubble chart. Clique num tema para abrir e ver os provedores, depois, clique num provedor para ir direto ao site.\n\n\n\n\n\n\n\n\nTipQuer adicionar um provedor?\n\n\n\nOs dados desse diagrama vivem em data/provedores.json, editável por qualquer aluno. Veja o passo a passo em Como Contribuir.",
+    "text": "Semanalmente, iremos recomendando leituras para ajudar a digerir o amplo e complexo sistema de dados geoespaciais.\n\nPebesma, E.; Bivand, R. (2023). Spatial Data Science: With Applications in R. Chapman and Hall/CRC.\nERA5 Family. ERA5 explicacao\nL. Gobatti et Al (2026). Thermal justice in urban climate change adaptation. Nature. Nature Article\nSaldanha Rafael. 2026. Sistemas de Informação em Saúde no Brasil\nProfessora Cristiane. Cartografia e Representação da Terra em um plano\nVisão Geral sobre Clustering SkLearn-Clustering\nCanal sobre matemática e Deep Learning 3blue1brown\nEbook de Deep Learning DL-EBOOK\nBiblia do Deep Learning Goodfellow Book\nDeep Learning Notes Notes and EBOOK\nMachine Learning Visualized ML-Visualized\nVisualizing and Understanding Convolutional Neurowk Visualizing Dense Layers in CNN\nStanford Article - Convolutional Neural Network Stanford cnn\nCheatsheet of CNN - Cheatsheet\nStanford Deep Learning - DL - Stanford\nCNN sendo treinada em seu browser. Karpathy CNN\n2D visualização de um CNN - [2D CNN](https://adamharley.com/nn_vis/cnn/2d.html\n2D CNN Explainer - CNN Explainer",
     "crumbs": [
       "Course Information",
-      "Provedores de Dados Geoespaciais"
+      "Leituras"
+    ]
+  },
+  {
+    "objectID": "course-info/reading.html#leituras-recomendadas",
+    "href": "course-info/reading.html#leituras-recomendadas",
+    "title": "Leituras",
+    "section": "",
+    "text": "Semanalmente, iremos recomendando leituras para ajudar a digerir o amplo e complexo sistema de dados geoespaciais.\n\nPebesma, E.; Bivand, R. (2023). Spatial Data Science: With Applications in R. Chapman and Hall/CRC.\nERA5 Family. ERA5 explicacao\nL. Gobatti et Al (2026). Thermal justice in urban climate change adaptation. Nature. Nature Article\nSaldanha Rafael. 2026. Sistemas de Informação em Saúde no Brasil\nProfessora Cristiane. Cartografia e Representação da Terra em um plano\nVisão Geral sobre Clustering SkLearn-Clustering\nCanal sobre matemática e Deep Learning 3blue1brown\nEbook de Deep Learning DL-EBOOK\nBiblia do Deep Learning Goodfellow Book\nDeep Learning Notes Notes and EBOOK\nMachine Learning Visualized ML-Visualized\nVisualizing and Understanding Convolutional Neurowk Visualizing Dense Layers in CNN\nStanford Article - Convolutional Neural Network Stanford cnn\nCheatsheet of CNN - Cheatsheet\nStanford Deep Learning - DL - Stanford\nCNN sendo treinada em seu browser. Karpathy CNN\n2D visualização de um CNN - [2D CNN](https://adamharley.com/nn_vis/cnn/2d.html\n2D CNN Explainer - CNN Explainer",
+    "crumbs": [
+      "Course Information",
+      "Leituras"
+    ]
+  },
+  {
+    "objectID": "course-info/general-info.html",
+    "href": "course-info/general-info.html",
+    "title": "Informações Gerais",
+    "section": "",
+    "text": "Nosso currículo é organizado em três grandes módulos, aos quais utilizamos uma abordagem transversal para lidar com problemas complexos no âmbito dos dados geoespaciais. No primeiro mês focamos na construção de um alicerce robusto referente a manipulação, análise e download dos dados geoespaciais, explorando diversas APIs e plataformas a fim de construir nossa amálgama de ferramentas que visa ser Agnóstica referente as plataformas, sem dependermos de um único provedor de dados ou linguagem de programação.\nAo decorrer do segundo módulo, avançaremos conceitos de Machine Learning para aprendizado supervisionado e não supervisionado, bem como técnicas de redução de dimensionalidade. Logo, mergulharemos no universo temático de aprendizado profundo (Deep Learning) para novamente construir uma base sólida as noções de gradiente, backpropagation, e demais conceitos essenciais para o módulo.\nPor fim, em nosso terceiro módulo, ilustraremos como o Deep-Learning vem sendo utilizado para abordar desafios complexos em nossa esfera territorial e social. Aplicaremos na prática tarefas como detecção de objetos (object detection), segmentação (segmentation), uso de Foundation Models e embeddings.\nAdemais, iremos explorar conceitos de cloud-computing como zarr e COG que estão sendo fundamentais para lidar com o massivo volume de dados geoespaciais produzidos.",
+    "crumbs": [
+      "Course Information",
+      "Informações Gerais"
+    ]
+  },
+  {
+    "objectID": "course-info/general-info.html#sobre-esse-módulo",
+    "href": "course-info/general-info.html#sobre-esse-módulo",
+    "title": "Informações Gerais",
+    "section": "",
+    "text": "Nosso currículo é organizado em três grandes módulos, aos quais utilizamos uma abordagem transversal para lidar com problemas complexos no âmbito dos dados geoespaciais. No primeiro mês focamos na construção de um alicerce robusto referente a manipulação, análise e download dos dados geoespaciais, explorando diversas APIs e plataformas a fim de construir nossa amálgama de ferramentas que visa ser Agnóstica referente as plataformas, sem dependermos de um único provedor de dados ou linguagem de programação.\nAo decorrer do segundo módulo, avançaremos conceitos de Machine Learning para aprendizado supervisionado e não supervisionado, bem como técnicas de redução de dimensionalidade. Logo, mergulharemos no universo temático de aprendizado profundo (Deep Learning) para novamente construir uma base sólida as noções de gradiente, backpropagation, e demais conceitos essenciais para o módulo.\nPor fim, em nosso terceiro módulo, ilustraremos como o Deep-Learning vem sendo utilizado para abordar desafios complexos em nossa esfera territorial e social. Aplicaremos na prática tarefas como detecção de objetos (object detection), segmentação (segmentation), uso de Foundation Models e embeddings.\nAdemais, iremos explorar conceitos de cloud-computing como zarr e COG que estão sendo fundamentais para lidar com o massivo volume de dados geoespaciais produzidos.",
+    "crumbs": [
+      "Course Information",
+      "Informações Gerais"
+    ]
+  },
+  {
+    "objectID": "course-info/general-info.html#estrutura-de-aulas-semanais",
+    "href": "course-info/general-info.html#estrutura-de-aulas-semanais",
+    "title": "Informações Gerais",
+    "section": "Estrutura de Aulas Semanais",
+    "text": "Estrutura de Aulas Semanais\n\nFundamentos em GIS e Sensoriamento Remoto\n\n\n\nWeek\nTopic\n\n\n\n\n0\nEcossistema de Dados Geoespaciais\n\n\n1\nFundamentos em Análises Espaciais para dados vetoriais.\n\n\n2\nFundamentos em Sensoriamento Remoto e dados raster.\n\n\n3\nExpandindo conhecimentos para análise dados geoespaciais.\n\n\n4\nCubo de Dados (Data Cubes)\n\n\n\n\n\nFundamentos em Machine Learning e Deep Learning\n\n\n\nWeek\nTopic\n\n\n\n\n5\nAnálise Não Supervisionada de Aprendizado de Máquina\n\n\n6\nAnálise Supervisionada de Aprendizado de Máquina\n\n\n7\nRedução de Dimensionalidade\n\n\n\n\n\nEstado da Arte (State-of-Art)\n\n\n\nWeek\nTopic\n\n\n\n\nTBD\nTBD\n\n\n\n\n\n\n\nlogoAEB",
+    "crumbs": [
+      "Course Information",
+      "Informações Gerais"
+    ]
+  },
+  {
+    "objectID": "course-info/how-to-contribute.html",
+    "href": "course-info/how-to-contribute.html",
+    "title": "Como Contribuir",
+    "section": "",
+    "text": "Esse ebook cresce com contribuição dos alunos. Por enquanto, tem duas formas diretas de contribuir, contudo o repositório visa ser uma contribução coletiva de muitas formas, então diversas outras maneiras aparecerão ao longo do bootcamp.\nAntes de editar qualquer coisa, crie sua própria branch! Veja o passo 3 da página de Setup. Isso evita conflito com atualizações futuras do repositório.",
+    "crumbs": [
+      "Course Information",
+      "Como Contribuir"
+    ]
+  },
+  {
+    "objectID": "course-info/how-to-contribute.html#contribuindo-com-o-awesome-geospatial",
+    "href": "course-info/how-to-contribute.html#contribuindo-com-o-awesome-geospatial",
+    "title": "Como Contribuir",
+    "section": "Contribuindo com o Awesome Geospatial",
+    "text": "Contribuindo com o Awesome Geospatial\nA página Awesome Geospatial é uma lista de ferramentas organizadas por plataforma (QGIS, Google Earth Engine, Machine Learning, AI, Databases, Cloud Computing).\nPara adicionar uma ferramenta, edite awesome-geospatial/index.md e inclua um item na lista, sob a seção da plataforma correspondente:\n- [**Nome**](https://link.com) — descrição curta do que é / para que serve.\nSe você não tem certeza que o link ou a descrição estão corretos/atualizados, adicione ⚠️ *verificar* no fim da linha — assim outra pessoa sabe que precisa conferir antes de confiar no item. Sem essa marcação, o item é considerado confiável.\nSe a plataforma que você quer ainda não tem uma seção, crie um novo ## Nome da Plataforma no fim do arquivo.",
+    "crumbs": [
+      "Course Information",
+      "Como Contribuir"
+    ]
+  },
+  {
+    "objectID": "course-info/how-to-contribute.html#contribuindo-com-o-diagrama-de-provedores-bubble-chart",
+    "href": "course-info/how-to-contribute.html#contribuindo-com-o-diagrama-de-provedores-bubble-chart",
+    "title": "Como Contribuir",
+    "section": "Contribuindo com o diagrama de provedores (bubble chart)",
+    "text": "Contribuindo com o diagrama de provedores (bubble chart)\nO diagrama de bolhas em Provedores de Dados Geoespaciais — temas de interesse ligados a provedores de dados geoespaciais — é gerado a partir de um único arquivo: course-info/data/provedores.json. Não existe cópia duplicada dos dados em nenhum outro lugar — editar esse arquivo é suficiente para atualizar o gráfico.\nPara adicionar um provedor a um tema já existente, inclua um novo objeto na lista provedores da categoria correspondente:\n{\n  \"nome\": \"Nome do provedor\",\n  \"escopo\": \"BR\",\n  \"url\": \"https://exemplo.gov.br/\",\n  \"dado\": \"Uma frase curta: qual dado, para qual uso\"\n}\nescopo é sempre \"BR\" ou \"GLOBAL\". Para criar um tema novo inteiro, adicione um objeto à lista categorias (nível raiz do JSON) com nome, votos (pode deixar 0 se não veio do questionário original) e sua própria lista de provedores.\nAntes de commitar, valide que o JSON continua válido:\npython3 -m json.tool course-info/data/provedores.json &gt; /dev/null\nSem erro impresso = JSON válido.",
+    "crumbs": [
+      "Course Information",
+      "Como Contribuir"
+    ]
+  },
+  {
+    "objectID": "course-info/how-to-contribute.html#adicionando-seu-capstone-project",
+    "href": "course-info/how-to-contribute.html#adicionando-seu-capstone-project",
+    "title": "Como Contribuir",
+    "section": "Adicionando seu Capstone Project",
+    "text": "Adicionando seu Capstone Project\nTodos os projetos finais ficam listados em um único arquivo: capstone_projects/projects.yml. Cada item vira um card na página Capstone Projects — não precisa editar mais nada.\nAdicione um item no fim do arquivo:\n- title: \"Nome do Projeto\"\n  author: \"Seu Nome\"\n  description: \"Uma ou duas frases: qual problema, quais dados, qual resultado.\"\n  categories: [Sensoriamento Remoto, Machine Learning]\n  site: \"https://seu-usuario.github.io/seu-projeto/\"   # opcional, se o projeto tiver uma página pública\n  repo: \"https://github.com/seu-usuario/seu-projeto\"   # opcional\n  # image: images/nome-do-projeto.png                  # opcional: screenshot para o card\nInforme pelo menos site ou repo. Com site, o card mostra uma prévia ao vivo da sua página; sem site, mostra um bloco com o link do repositório. Se o seu site for pesado (mapas grandes, muitos dados carregando ao vivo), salve um screenshot da página inicial em capstone_projects/images/ e use o campo image — o card passa a mostrar a imagem em vez da prévia.\n\n\n\n\n\n\nNoteDúvida?\n\n\n\nPergunta no canal do bootcamp antes de gastar muito tempo tentando resolver sozinho.",
+    "crumbs": [
+      "Course Information",
+      "Como Contribuir"
+    ]
+  },
+  {
+    "objectID": "course-info/setup.html",
+    "href": "course-info/setup.html",
+    "title": "Standard Set Up",
+    "section": "",
+    "text": "Verifique de seguir esse guia antes de começar a explorar o bootcamp. Aqui ajudamos a como fazer as configurações corretas do Python enviroment e reproduzir os resultados em seu próprio computador.",
+    "crumbs": [
+      "Course Information",
+      "Standard Set Up"
+    ]
+  },
+  {
+    "objectID": "course-info/setup.html#pré-requisitos",
+    "href": "course-info/setup.html#pré-requisitos",
+    "title": "Standard Set Up",
+    "section": "1. Pré-requisitos",
+    "text": "1. Pré-requisitos\n\nGit — https://git-scm.com/downloads\nuv (Python package/version manager) — https://docs.astral.sh/uv/getting-started/installation/\nVS Code (recommended editor, with the Python + Jupyter extensions) — https://code.visualstudio.com/download\nQuarto — (optional, only if you want to preview the site itself, not just run notebooks) https://quarto.org/docs/get-started/\nPostgreSQL + PostGIS — (optional, only needed once we start working with a spatial database)\n\n\n\n\n\n\n\nLembre-se de usar uv sync para baixar as bibliotecas que utilizamos no decorrer de nossos encontros.",
+    "crumbs": [
+      "Course Information",
+      "Standard Set Up"
+    ]
+  },
+  {
+    "objectID": "course-info/setup.html#clone-the-repository",
+    "href": "course-info/setup.html#clone-the-repository",
+    "title": "Standard Set Up",
+    "section": "2. Clone the repository",
+    "text": "2. Clone the repository\ngit clone https://github.com/emanuel-gf/spacetech-gis-ebook.git\ncd spacetech-gis-ebook",
+    "crumbs": [
+      "Course Information",
+      "Standard Set Up"
+    ]
+  },
+  {
+    "objectID": "course-info/setup.html#create-your-own-branch",
+    "href": "course-info/setup.html#create-your-own-branch",
+    "title": "Standard Set Up",
+    "section": "3. Create your own branch",
+    "text": "3. Create your own branch\nEste repositório será atualizado semanalmente. Portanto, se você modificar os arquivos diretamente na branch main, você terá um pouco de problema/dificuldade para baixar os novos capítulos que serão disponibilizados (git pull). Dessa forma, sugerimos que você crie sua própria branch e altere seus arquivos nessa branch, deixando sempre a main limpa.\ngit checkout -b semana0\nOU\ngit checkout -b qualquer-nome-aqui\nDessa forma, sempre que o repositório for atualizado, você só precisa ir na branch main e dar um git pull.\ngit checkout main\ngit pull\ngit checkout my-work\ngit merge main\nIsto deixará a main limpa e isolada, evitando possiveis dores de cabeça num futuro não muito distante.",
+    "crumbs": [
+      "Course Information",
+      "Standard Set Up"
+    ]
+  },
+  {
+    "objectID": "course-info/setup.html#sync-as-bibliotecas-de-python",
+    "href": "course-info/setup.html#sync-as-bibliotecas-de-python",
+    "title": "Standard Set Up",
+    "section": "4. Sync as bibliotecas de python",
+    "text": "4. Sync as bibliotecas de python\nCertifique-se de antes ter um ambiente uv, através do uv venv e de que esse ambiente esteja Ativo.\nuv sync\nThis reads pyproject.toml / uv.lock and creates a local .venv with the exact package versions used in class (geopandas, cartopy, plotly, etc).",
+    "crumbs": [
+      "Course Information",
+      "Standard Set Up"
+    ]
+  },
+  {
+    "objectID": "course-info/setup.html#pronto",
+    "href": "course-info/setup.html#pronto",
+    "title": "Standard Set Up",
+    "section": "5. Pronto!",
+    "text": "5. Pronto!\nAgora você já pode rodar o notebook, clique nesse e selecione o kernel, tudo rodará feito magia.",
+    "crumbs": [
+      "Course Information",
+      "Standard Set Up"
+    ]
+  },
+  {
+    "objectID": "course-info/setup.html#re-construindo-o-website-com-quarto",
+    "href": "course-info/setup.html#re-construindo-o-website-com-quarto",
+    "title": "Standard Set Up",
+    "section": "6. Re-construindo o website com quarto",
+    "text": "6. Re-construindo o website com quarto\nEssa é para você que deseja explorar um pouco mais as funcionalidades do Quarto. Primeiro de uma lida na documentação. Depois, dentro do projeto, rode isso no terminal.\nuv run quarto preview\n\n\n\n\n\n\nWarning“Jupyter is not available” / Quarto can’t find your kernel\n\n\n\nQuarto sometimes finds a system Python instead of the one uv just created in .venv. If quarto check jupyter reports no Jupyter, point Quarto at the venv explicitly:\nexport QUARTO_PYTHON=$(pwd)/.venv/bin/python\nquarto check jupyter\n\n\n\n\n\n\n\n\nNoteEmpacou meu querido?\n\n\n\nPergunta lá no nosso canal do discord. Algum colega com toda a certeza conseguirá te ajudar. Noiz.",
+    "crumbs": [
+      "Course Information",
+      "Standard Set Up"
+    ]
+  },
+  {
+    "objectID": "guest-sessions/index.html",
+    "href": "guest-sessions/index.html",
+    "title": "Sessões de Convidados",
+    "section": "",
+    "text": "O FTL Brasil apresenta uma série de treinamento gratuitos e aberto para a comunidade.\nNa lista a seguir, você encontra sobre o tema de cada convidado, e o link para o repositório.\n\n14/09 às 19:30: “ETL Geoespacial na Nuvem: da chuva de satelite ao WebMap”. Apresentado por Pedro Luiz, cientista de dados geoespacial. Link para o repositório: FTL-GEE-WebMap - Link não disponibilizado\n01/10 às 19:30: “Do ETL ao OLAP - Analisando os dados de Bilhetagem do Rio de Janeiro com DuckDB”. Apresentado por Rodrigo Brust, Engenheiro de Dados Geoespacial. Link para o repositório: FTL-DuckDB - Link para a gravação da aula: Onedrive-Link Isso requirirá aprovação que pode levar algumas horas, caso não receba por favor encaminhe um email para: emanuel.goulart@undp.org\n22/10 às 19:30: “Panorama da Qualidade do Ar no Brasil e Ferramentas de Modelagem Atmosférica Open-Source”. Apresentado por Igor Vinicius, Doutorando e pesquisador adjunto do Laboratório de Qualidade do Ar (LCQAr) da Universidade Federal de Santa Catarina. FTL - Qualidade do Ar - PDF apresentação PDF - Link para a gravação da aula: Onedrive-Link Isso requirirá aprovação que pode levar algumas horas, caso não receba por favor encaminhe um email para: emanuel.goulart@undp.org\n29/10 às 19:30: “Aplicação de Aprendizado de Máquina ao monitoramento do desmatamento utilizando séries temporais de imagens de satélite”. Apresentado por Igor Perez, pesquisador do BiomasBR. Link para o repositório:  - Link da gravação em breve\n05/11 às 19:30h: Navegação e localização Autônoma em Robótica sem GPS. SLAM e seus casos de uso em biomimetismo.  Apresnetado por Cristóvão Cacombe, Future Tech Leaders - UNDP.\n02/11 às 19:30h: Visão Computacional, Modelos Fundacionais e aplicação prática com imagens de drones Apresentado por Emanuel Goulart - UNDP - SDG AI LAB. Github Repository - Recording",
+    "crumbs": [
+      "Sessões de Convidados",
+      "Sessões de Convidados"
     ]
   },
   {
@@ -1587,7 +1594,7 @@
     "href": "capstone_projects/index.html",
     "title": "Capstone Projects",
     "section": "",
-    "text": "Durante o programa do Future Tech Leaders na formação “Space Tech Bootcamp”, os estudantes desenvolveram seus projetos finais de impacto para o setor geoespacial. Esta página é um guia e acervo dos projetos finais desenvolvidos durante o ano de 2026. Clique em um card para abrir o projeto em uma nova aba.\nTodos os projetos são open-source e podem ser replicados localmente. O FTL Brasil busca engajar na qualidade e contribuir para o ecossistema geoespacial Brasileiro.\n\n\n    \n      \n      \n    \n\n\n\n\n\n\n\n\n\n\n\n\nCheias do Taquari\nIsadora Beckmann\nPrevisão de curto prazo da cota do rio Taquari (Muçum e Encantado) com dados da ANA e chuva de satélite IMERG.\n\nHidrologiaSéries TemporaisSensoriamento Remoto\n\n\nAbrir site ↗\n\n\n\n\n\n\n\n\n\n\n\n\nEventos Extremos no Brasil em 2026\nTrabalho em Grupo. Ver integrantes no Github do projeto.\nStorytelling sobre o El Niño de 2026: anomalias de temperatura do Pacífico (NOAA OISST) e os eventos extremos mapeados pelo Brasil.\n\nClimaStorytellingMapas Interativos\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nGeoDetective Brasil\nLuiz Augusto de Almeida\nJogo interativo para estimar a mudança da vegetação nativa em pares reais de imagens Sentinel-2, com dados do MapBiomas.\n\nVegetaçãoSensoriamento RemotoJogo Educativo\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nGeoPass — Orbital Intelligence\nLuiz Gustavo de Barros e Silva Santos\nCartografia de passagens de satélites: calcula quando satélites passam sobre um local a partir de dados do CelesTrak, com rastreador ao vivo e integração com ESP32.\n\nSatélitesMapas InterativosHardware\n\n\nAbrir site ↗\n\n\n\n\n\n\n\n\n\n\n\n\nMoonAI - Explorando crateras lunares\nJulli \nAn interactive, scientifically grounded lunar exploration platform: a *Google Earth for the Moon*  built on real NASA/USGS data, with a deep-learning crater detector trained locally and running in your browser.\n\nMapeamentoAstronomiaDeep Learning\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\ncaiochf/FTL_map_chat\n\n\n\nRAG geoespacial - Atlas de São Paulo\nCaio Henrique\nAplicação Streamlit para consultar dados de segurança pública de São Paulo (Infosiga, SSP e notícias) a partir de uma região desenhada no mapa, com conversa via Gemini.\n\nIA GenerativaRAGMapas Interativos\n\n\n\nRepositório ↗\n\n\n\n\n\n\n\nlilian-retori/telemetria\n\n\n\nTelemetria de ônibus: baixa velocidade observada\nLilian Retori\nPipeline geoespacial que analisa registros de telemetria de ônibus para identificar áreas e horários com baixa velocidade recorrente, reportando cobertura e limitações dos dados.\n\nMobilidade UrbanaAnálise VetorialPython\n\n\n\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nÁrea queimada no PN Chapada das Mesas (2024)\nFernanda Carine Soares Mendes\nMapeamento mensal da área queimada no Parque Nacional da Chapada das Mesas (MA) em 2024 com Sentinel-2, NBR/dNBR e Google Earth Engine, validado com o MapBiomas Fogo.\n\nQueimadasSensoriamento RemotoGoogle Earth Engine\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\nNo matching items",
+    "text": "Durante o programa do Future Tech Leaders na formação “Space Tech Bootcamp”, os estudantes desenvolveram seus projetos finais de impacto para o setor geoespacial. Esta página é um guia e acervo dos projetos finais desenvolvidos durante o ano de 2026. Clique em um card para abrir o projeto em uma nova aba.\nTodos os projetos são open-source e podem ser replicados localmente. O FTL Brasil busca engajar na qualidade e contribuir para o ecossistema geoespacial Brasileiro.\n\n\n    \n      \n      \n    \n\n\n\n\n\n\n\n\n\n\n\n\n48-hour PM2.5 forecasting in Porto Velho\nGiullia de Souza Santos\nEvery dry season (July to October), smoke from fires fills the air of Porto Velho, in the Brazilian Amazon. This project builds and tests a neural network that forecasts the hourly PM2.5 curve for the next 48 hours at low-cost sensor sites in the city, with an uncertainty band\n\nQueimadasPrevisãoMachine-Learning\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nAquaClima\nRanderson Souza de Sá\nAquaClima propõe uma plataforma de inteligência geoespacial para acompanhar a evolução de áreas agrícolas irrigadas por pivôs centrais\n\nAgriculturaSeries TemporaisSensoriamento Remoto\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nAtlas Climático do Brasil\nGabriel Henrique Angelo\nWebGIS interativo para consultar e comparar a distribuição espacial das classificações Köppen-Geiger no Brasil em diferentes períodos\n\nClimaSéries TemporaisAnálise Espacial\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nCheias do Taquari\nIsadora Beckmann\nPrevisão de curto prazo da cota do rio Taquari (Muçum e Encantado) com dados da ANA e chuva de satélite IMERG.\n\nHidrologiaSéries TemporaisSensoriamento Remoto\n\n\nAbrir site ↗\n\n\n\n\n\n\n\n\n\n\n\n\nCidade verde para quem? Calor, vegetação e renda nos setores censitários de Goiânia\nHannah Grecco Moraes\nGoiânia é uma das capitais mais arborizadas do país: segundo o Censo 2022, 89,6% dos moradores vivem em áreas com árvores nas calçadas.  cruzar dados de satélite (NDVI e banda térmica do Landsat) com a renda do Censo 2022, por setor censitário, para investigar a distribuição desigual de vegetação e calor e a associação entre ambos\n\nilhas de CalorUrbanismoAnálise Espacial\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nDetecção de Mudanças e Construções em Niterói\nLaíne Reis de Moura\nIdentificar novas construções comparando duas imagens de satélite da mesma área em datas diferentes\n\nLULCDeep LearningUrbanismo\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nDistância da população de Salvador até a UBS ou USF mais próxima\nEmanuel Brito\nO estudo estima a distância da população de Salvador até a Unidade Básica de Saúde (UBS) ou Unidade de Saúde da Família (USF) mais próxima, considerando percursos modelados na rede de pedestres do OpenStreetMap. A análise começou com um piloto em Centro/Brotas e foi ampliada para as dez Prefeituras-Bairro de Salvador.\n\nAnálises EspaciaisUrbanismoAnalise Territorial\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nDo pixel à trajetória: contexto espacial e CMAP na classificação de trajetórias de cobertura na Amazônia\nVinicius D'Lucas Bezerra\nA sucessão de classes de cobertura da terra ao longo do tempo, também chamada de Trajetória de Cobertura, costuma ser obtida por comparação pós-classificação: cada imagem é classificada à parte e os resultados, empilhados. O classificador de Máximo a Posteriori Composto (CMAP), proposto por Reis et al. (2020), classifica a trajetória inteira: escolhe a sequência de classes que maximiza o produto das probabilidades condicionais de cada data pela probabilidade a priori da trajetória\n\nSensoriamento RemotoLULCTutorialDeep LearningSeries Temporais\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\nramosrodrigo-r/FTLprojeto\n\n\n\nEl Nino no Brasil em 2026\nTrabalho em Grupo. Vide integrantes no projeto.\nO trabalho visa expor alguns dos impactos de eventos extremos que aconteceram no Brasil no ano de 2026 e que podem estar ligado com o grande fenômeno do El Nino. Esse storytelling é uma continuação do primeiro capitulo produzido por outros integrantes.\n\nMudanças ClimaticasStorytellingEl Nino\n\n\n\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nEventos Extremos no Brasil em 2026\nTrabalho em Grupo. Ver integrantes no Github do projeto.\nStorytelling sobre o El Niño de 2026: anomalias de temperatura do Pacífico (NOAA OISST) e os eventos extremos mapeados pelo Brasil.\n\nClimaStorytellingMapas Interativos\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nExpandir sem Destruir\nSabrina Lisboa\n Integrar dados de cobertura e uso da terra, limites territoriais e elevação para produzir mapas da Caatinga a fim de identificar áreas que sofreram com degradação de pastagem\n\nLULCSensoriamento RemotoPastagensSeries Temporais\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nGeoDetective Brasil\nLuiz Augusto de Almeida\nJogo interativo para estimar a mudança da vegetação nativa em pares reais de imagens Sentinel-2, com dados do MapBiomas.\n\nVegetaçãoSensoriamento RemotoJogo Educativo\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nGeoPass — Orbital Intelligence\nLuiz Gustavo de Barros e Silva Santos\nCartografia de passagens de satélites: calcula quando satélites passam sobre um local a partir de dados do CelesTrak, com rastreador ao vivo e integração com ESP32.\n\nSatélitesMapas InterativosHardware\n\n\nAbrir site ↗\n\n\n\n\n\n\n\n\n\n\n\n\nGeoUrban RS\nEduardo Neves de Souza\nComo a expansão urbana transformou coberturas não urbanas no Rio Grande do Sul entre 1985 e 2025?\n\nUrbanismoAnálises EspaciaisLULC\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nGeoprocessamento com imagens CBERS-4A/WPM e Sentinel-2\nDanilo Roberto Fioramonte\nEste projeto é um tutorial de como realizar correções atmosféricas de imagens CBERS4, realizar a filtragem de nuvems através de modelos de DL e substituir os pixels contaminados por imagens de Sentinel-2.\n\nSensoriamento RemotoDeep LearningTutorial\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nMWHceara\nKevin Luiza Cordeiro\nPacote em Python para detectar e caracterizar ondas de calor marinhas (MHW) e avaliar a resposta da clorofila-a a esses eventos, a partir de dados públicos de satélite. O estudo de caso é o litoral do Ceará, dividido em três trechos (oeste, central e leste\n\nPython PackageOndas de CalorClorofila\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nMapa Web das ilhas de calor de Sobral (CE)\nSamyle de Souza Araújo\n mapa web interativo que mostra a temperatura da superfície de Sobral (CE) ao longo do ano\n\nIlhas de CalorSéries TemporaisAnálise Espacial\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nMapeamento de Áreas de Inundação em Porto Alegre\nHelena de Oliveira Valanera\nmodelo de aprendizado de máquina que estime o quanto a mobilidade urbana de Porto Alegre, a pé, de ônibus e de carro, é reduzida em cenários de chuva com acumulado em 24 horas entre o menor valor associado a bloqueios documentados e 45 mm (teto de escopo, não limiar hidrológico), a partir de atributos de relevo, drenagem e rede viária, e que possa ser reajustado quando dados atualizados estiverem disponíveis\n\nMachine LearningInundaçõesAnálise Espacial\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nMapeamento de áreas de desertificação com Sentinel-2 e Random Forest\nFranqueline Monback Noschang\nMapear as áreas de arenização (areais) existentes em 2025 na ottobacia Miracatu-Taquari (código 682636, entre Manoel Viana e São Francisco de Assis, sudoeste do RS)\n\nMachine LearningDesertificaçãoSensoriamento Remoto\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\nvick-vx/Project-Future-Tech-Leaders\n\n\n\nMonitoramento de Ilhas de Calor em São Caetano do Sul\nVictoria Calderón\nMonitoramento e modelagem preditiva de Ilhas de Calor Urbanas (UHI) e cobertura vegetal por meio de observação da Terra e Machine Learning\n\nAnálise EspacialUrbanismoIlhas de Calor\n\n\n\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nMoonAI - Explorando crateras lunares\nJulli \nAn interactive, scientifically grounded lunar exploration platform: a *Google Earth for the Moon*  built on real NASA/USGS data, with a deep-learning crater detector trained locally and running in your browser.\n\nMapeamentoAstronomiaDeep Learning\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nQBilings - Monitoramento Espacial de Mananciais e Otimização Quântica de Patrulhamento Ambiental em São Bernardo do Campo\nJoão Henrique Pereira da Penha\nSistema de apoio ao monitoramento e patrulhamento ambiental desenvolvido para a região do pós-balsa e entorno da Represa Billings, no município de São Bernardo do Campo (SP). O projeto estrutura um pipeline ponta a ponta, reprodutível e auditável para apoiar equipes de fiscalização e guarda ambiental na identificação de focos de degradação e no planejamento de rotas terrestres\n\nAnálise EspacialDeep LearningOtimização de Rota\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nRAG geoespacial - Atlas de São Paulo\nCaio Henrique\nAplicação Streamlit para consultar dados de segurança pública de São Paulo (Infosiga, SSP e notícias) a partir de uma região desenhada no mapa, com conversa via Gemini.\n\nIA GenerativaRAGMapas Interativos\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nSampa Ar — Monitoramento Inteligente da Qualidade do Ar\nNathália C. Melo de Farias\nMonitoramento Inteligente da Qualidade do Ar (MP2,5 e MP10) no Estado de São Paulo Estimativa horária para os 645 municípios paulistas via sensoriamento remoto GNSS (RBMC/IBGE), meteorologia operacional e redes neurais híbridas (CNN-LSTM).\n\nQualidade do ArDeep LearningMonitoramento\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nSuscetiRMR: Modelagem da Suscetibilidade a Deslizamentos com Random Forest e XGBoost, Interpretabilidade por SHAP e Visualização\nCarla Cristina Marques de Santana\nO projeto propõe desenvolver e comparar modelos de suscetibilidade a deslizamentos nos municípios de Recife e Jaboatão dos Guararapes, utilizando dados geoespaciais e técnicas de aprendizado de máquina supervisionado.\n\nAnálise de RiscoMachine-LearningDeslizamentos\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nSítios Arqueológicos de Minas Gerais\nMelissa\nWebGIS contendo os sítios arqueológicos de Minas Gerais, permitindo usuários filtrar os sítios e com correlações relacionado a altitude.\n\nArqueologiaAnalise-Espacialwebgis\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\nlilian-retori/telemetria\n\n\n\nTelemetria de ônibus: baixa velocidade observada\nLilian Retori\nPipeline geoespacial que analisa registros de telemetria de ônibus para identificar áreas e horários com baixa velocidade recorrente, reportando cobertura e limitações dos dados.\n\nMobilidade UrbanaAnálise VetorialPython\n\n\n\nRepositório ↗\n\n\n\n\n\n\n\n\n\n\n\nÁrea queimada no PN Chapada das Mesas (2024)\nFernanda Carine Soares Mendes\nMapeamento mensal da área queimada no Parque Nacional da Chapada das Mesas (MA) em 2024 com Sentinel-2, NBR/dNBR e Google Earth Engine, validado com o MapBiomas Fogo.\n\nQueimadasSensoriamento RemotoGoogle Earth Engine\n\n\nAbrir site ↗\nRepositório ↗\n\n\n\n\n\n\n\n\nNo matching items",
     "crumbs": [
       "Capstone Projects"
     ]
