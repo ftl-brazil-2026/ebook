@@ -1,9 +1,4 @@
-- title: "z GeoFlood Alto Iguaçu - Curitiba"
-  author: "Kênimedes Czarnik Kologe dos Santos"
-  description: "Modelo preditivo de suscetibilidade a inundações na Sub-bacia do RioPalmital e calha do Alto Iguaçu, abrangendo os municípios de Pinhais, Colombo e a porção leste de Curitiba (Região Metropolitana de Curitiba - RMC)"
-  categories: ["Machine Learning","Inundações","Análise de Risco"]
-  repo: "https://github.com/KeniSantos/GeoFlood-Alto-Iguacu"
-  site: "https://github.com/KeniSantos/GeoFlood-Alto-Iguacu"
+
 
 
   - title: "z Assinatures de recuperação pós fogo por meio de séries temporais no Ceará"

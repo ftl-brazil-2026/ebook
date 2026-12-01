@@ -77,7 +77,7 @@
   description: "Como a expansão urbana transformou coberturas não urbanas no Rio Grande do Sul entre 1985 e 2025?"
   categories: ["Urbanismo","Análises Espaciais","LULC"]
   repo: "https://github.com/eduardo-souza-1/GeoUrbanRS"
-  site: "https://github.com/eduardo-souza-1/GeoUrbanRS"
+  site: "https://eduardo-souza-1.github.io/GeoUrbanRS/"
 
 - title: "Distância da população de Salvador até a UBS ou USF mais próxima"
   author: "Emanuel Brito"
@@ -166,7 +166,7 @@
 
 - title: "Mapa Web das ilhas de calor de Sobral (CE)"
   author: "Samyle de Souza Araújo"
-  description: " mapa web interativo que mostra a temperatura da superfície de Sobral (CE) ao longo do ano"
+  description: "Mapa web interativo que mostra a temperatura da superfície de Sobral (CE) ao longo do ano"
   categories: ["Ilhas de Calor", "Séries Temporais","Análise Espacial"]
   repo: "https://github.com/samylesousa/mapa-web-ilhas-calor/tree/master"
   site: "https://samylesousa.github.io/mapa-web-ilhas-calor/mapa/"
@@ -193,8 +193,23 @@
   site:
 
 - title: "Sítios Arqueológicos de Minas Gerais"
-  author: "Melissa"
+  author: "Melissa de Souza"
   description: "WebGIS contendo os sítios arqueológicos de Minas Gerais, permitindo usuários filtrar os sítios e com correlações relacionado a altitude."
   categories: ["Arqueologia","Analise-Espacial","webgis"]
   repo: "https://github.com/melissafraym/registro-formal-sitios-arqueologicos-mg"
   site: "https://melissafraym.github.io/registro-formal-sitios-arqueologicos-mg/"
+
+
+- title: "A distância que parece ineficiência: dados de satélite na avaliação do gasto educacional paulista"
+  author: "Rosilanny Soares"
+  description: "O projeto verifica a avaliação de eficiência do gasto no Ensino Fundamnetal e classifica como ineficientes municpípios que gastam mais por aluno devido à dispersão da população pelo território."
+  categories: ["educação","análise espacial","gestao territorial"]
+  repo: "https://github.com/rosilanny-araujo/ftl-distancia-gasto-educacional"
+  site: "https://rosilanny-araujo.github.io/ftl-distancia-gasto-educacional/#"
+
+- title: "GeoFlood Alto Iguaçu - Curitiba"
+  author: "Kênimedes Czarnik Kologe dos Santos"
+  description: "Modelo preditivo de suscetibilidade a inundações na Sub-bacia do RioPalmital e calha do Alto Iguaçu, abrangendo os municípios de Pinhais, Colombo e a porção leste de Curitiba (Região Metropolitana de Curitiba - RMC)"
+  categories: ["Machine Learning","Inundações","Análise de Risco"]
+  repo: "https://github.com/KeniSantos/GeoFlood-Alto-Iguacu"
+  site: "https://geoflood-alto-iguacu.vercel.app"
