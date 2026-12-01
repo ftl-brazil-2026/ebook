@@ -7,19 +7,33 @@ subtitle: "Future Tech Leaders Brasil — Course Ebook"
 ![](assets/logos/Future_Tech_Leaders3-01.png){alt="United Nations"}
 :::
 
-Bem-vindo(a)! Este site é o nosso ebook do Future Tech Leaders Brasil - Space Tech Bootcam.
+## Introdução
+
+Bem-vindo(a)! Este site é o nosso ebook do Future Tech Leaders Brasil - Space Tech Bootcamp.
+
+O FTL Brasil é um programa que visa promover o ecossistema geoespacial e impactar na formação de jovens nas áreas de ciência de dados, sistemas de informação geográficos (SIG), aprendizado de máquina e deep-learning. Voltado na formação de jovens profissionais com capacidades técnicas e habilidades para atender as demandas do mercado nas crescentes áreas de tecnologias geoespaciais. A formação busca impactar em setores transversais como na otimização dos transportes multimodais, na  
+
+Este repositório, reune uma série de aulas e conteúdos que foram lecionados aos participantes, promovendo uma formação ampla e técnica. Os conteúdos encontrados nesse livro buscam facilitar o aprendizado e promover caminhos para quem está buscando compreender as ferramentas, técnicas e alternativas para trabalhar com open-source e dados geoespaciais
+
+O FTL Brasil também visa fortalecer as comunidades e também chamadas redes de open-source, para que essas comunidades continuem impactando positivamente no mercado digital e contribuindo com diversos setores como a construção civil, planejamento urbano, saúde pública.
+
+
+## Projetos 
+
+Durante o bootcamp, os alunos desenvolveram um projeto final que visa contribuir com o ecossistema geoespacial brasileiro. Todos os projetos podem ser vistos em: 
+
+
+## Informações
 
 Use a barra lateral à esquerda para navegar:
 
-- **Course Information** : informações gerais, leituras recomendadas e como configurar o seu ambiente para dados geoespaciais.
+- **Informações Gerais** : informações gerais, leituras recomendadas e como configurar o seu ambiente para dados geoespaciais.
 - **Fundamentos em GIS e Sensoriamento Remoto** — Nossas sessões semanais, organizadas referente ao calendário disponibilizado do curso, com python notebooks para as aulas práticas.
 - **Fundamentos em Machine Learning e Deep Learning** - Materiais e práticas referente a ML e DL aplicado a observação da terra, bem como atividade de visão computacional.
 - **Estado da Arte (State-of-Art)** - Últimos avanços e paradigmas sobre Deep Learning, incorporando sessões práticas com arquitetura de Deep Learning, Embeddings, Foundation Models, Knowledge Distillation (Destilação) e muito mais! 
 - **Sessões de Convidados** - Página específica onde disponibizaremos todos os materiais que nossos experts dentro da área de dados geoespaciais apresentarão no decorrer desse bootcamp. 
 
 ::: {.callout-tip appearance="simple"}
-## Primeira vez por aqui?
-
 Comece pela página de [Setup](course-info/setup.md) para configurar o seu ambiente.
 :::
 

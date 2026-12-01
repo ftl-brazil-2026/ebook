@@ -1,8 +1,9 @@
-/*-- scss:defaults --*/
+/*-- scss:defaults 
 
 $link-color: #1d4e89;
 $sidebar-bg: #f7f9fb;
 
+--*/
 /*-- scss:rules --*/
 
 .sidebar-title {
@@ -58,7 +59,7 @@ $sidebar-bg: #f7f9fb;
   padding: .5rem .25rem 1rem;      // room for the hover lift and shadow
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
-  scrollbar-color: #c9d3de transparent;
+  
 
   &:focus-visible {
     outline: 2px solid $link-color;

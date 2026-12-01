@@ -48,7 +48,7 @@
 - title: "Telemetria de ônibus: baixa velocidade observada"
   author: "Lilian Retori"
   description: "Pipeline geoespacial que analisa registros de telemetria de ônibus para identificar áreas e horários com baixa velocidade recorrente, reportando cobertura e limitações dos dados."
-  categories: [Mobilidade Urbana, Análise Vetorial, Python]
+  categories: [Mobilidade Urbana, Análise Vetorial]
   repo: "https://github.com/lilian-retori/telemetria"
 
 - title: "MoonAI - Explorando crateras lunares"
@@ -132,7 +132,7 @@
 - title: "MWHceara"
   author: "Kevin Luiza Cordeiro"
   description: "Pacote em Python para detectar e caracterizar ondas de calor marinhas (MHW) e avaliar a resposta da clorofila-a a esses eventos, a partir de dados públicos de satélite. O estudo de caso é o litoral do Ceará, dividido em três trechos (oeste, central e leste"
-  categories: ["Python Package","Ondas de Calor","Clorofila"]
+  categories: ["Python Package","Ilhas Calor","Clorofila"]
   repo: "https://github.com/kevinoodlee/mhwceara"
   site: "https://kevinoodlee.github.io/mhwceara/"
 
@@ -176,6 +176,7 @@
   description: "Monitoramento e modelagem preditiva de Ilhas de Calor Urbanas (UHI) e cobertura vegetal por meio de observação da Terra e Machine Learning"
   categories: ["Análise Espacial","Urbanismo","Ilhas de Calor"]
   repo: "https://github.com/vick-vx/Project-Future-Tech-Leaders"
+  site: "https://vick-vx.github.io/Project-Future-Tech-Leaders/"
 
 - title: "Do pixel à trajetória: contexto espacial e CMAP na classificação de trajetórias de cobertura na Amazônia"
   author: "Vinicius D'Lucas Bezerra"

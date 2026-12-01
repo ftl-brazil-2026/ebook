@@ -2,7 +2,7 @@ project:
   type: website
 
 website:
-  title: "FTL-Brasil-SpaceTech-Bootcamp"
+  title: "FTL-Brasil"
   site-url: "https://ftl-brazil-2026.github.io/ebook/"
   repo-url: "https://github.com/ftl-brazil-2026/ebook"
   page-navigation: true
@@ -74,7 +74,7 @@ website:
 
 format:
   html:
-    theme: [cosmo, custom.scss]
+    theme: [spacelab, custom.scss]
     include-in-header:
       # Apply the saved side-panel state before first paint, so the page doesn't jump.
       # (Toggle buttons and logic: _includes/sidebar-toggle.html; styles: custom.scss.)

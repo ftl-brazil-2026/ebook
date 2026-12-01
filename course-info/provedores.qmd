@@ -8,7 +8,7 @@ resources:
   - data/temas_provedores_bubble.js
 ---
 
-Para cada um dos 19 temas que mais interessaram na turma, mapeamos alguns provedores de dados e uma bubble chart. Clique num tema para abrir e ver os provedores, depois, clique num provedor para ir direto ao site.
+Se você tem interesse em descobrir onde consegue encontrar a devida informação para um problema, esse agregador de provedores de dados geoespaciais pode te ajudar! Feito em parceria com os estudantes, o FTL Brasil buscou elencar para diversos tipos de dados onde é possível encontra-los. A partir dessas fontes, fomos explorando parcialmente esses dados no decorrer do programa. Ainda assim, esse acervo visa facilitar o acesso as fontes de dados. 
 
 ```{=html}
 <iframe id="geoFrame" src="data/temas_provedores_bubble.html" style="width:100%; border:0; display:block; min-height:600px;" scrolling="no" title="Provedores de dados geoespaciais"></iframe>
