@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>SpaceTech Bootcamp – FTL-Brasil-SpaceTech-Bootcamp</title>
+<title>SpaceTech Bootcamp – FTL-Brasil</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -71,7 +71,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./course-info/general-info.html" rel="next">
+<script src="site_libs/quarto-listing/list.min.js"></script>
+<script src="site_libs/quarto-listing/quarto-listing.js"></script>
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -82,7 +83,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0d2e17d1046f5c4a22c476d34b152b84.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-7cd8996973d1f1177dab2b5a715035ea.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -110,13 +111,65 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script>
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-projects-teaser .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-title','listing-author','listing-description','listing-categories','listing-site','listing-repo',{ data: ['index'] },{ data: ['categories'] }],
+      
+      searchColumns: ["listing-title","listing-author","listing-description","listing-categories","listing-site","listing-repo"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-projects-teaser'] = new List('listing-projects-teaser', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+  </script>
 <style>html{ scroll-behavior: smooth; }</style>
 <script>try{var c=document.documentElement.classList;if(localStorage.getItem("ebook-sidebar-hidden")==="1")c.add("sidebar-hidden");if(localStorage.getItem("ebook-margin-hidden")==="1")c.add("margin-hidden")}catch(e){}</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
-<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -124,13 +177,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">FTL-Brasil-SpaceTech-Bootcamp</span>
+    <span class="navbar-title">FTL-Brasil</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./course-info/general-info.html"> 
+<span class="menu-text">Curso</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./fundamentals_gis_rs/week0/index.html"> 
+<span class="menu-text">GIS &amp; Sensoriamento Remoto</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./ml-dl/unsupervised_ml_note.html"> 
+<span class="menu-text">ML &amp; Deep Learning</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./guest-sessions/index.html"> 
+<span class="menu-text">Convidados</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./capstone_projects/index.html"> 
+<span class="menu-text">Capstone Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./course-info/provedores.html"> 
+<span class="menu-text">Provedores Geoespaciais</span></a>
+  </li>  
+</ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
     <a class="nav-link" href="https://github.com/ftl-brazil-2026/ebook"> <i class="bi bi-github" role="img">
@@ -144,290 +223,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
             <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
-  <nav class="quarto-secondary-nav" aria-label="Toolbar">
-    <div class="container-fluid d-flex">
-      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
-        <i class="bi bi-layout-text-sidebar-reverse"></i>
-      </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Home</a></li></ol></nav>
-        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
-        </a>
-    </div>
-  </nav>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
-    <div class="sidebar-menu-container"> 
-    <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./index.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Home</span></a>
-  </div>
-</li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-1-label">Course Information</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./course-info/general-info.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Informações Gerais</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./course-info/reading.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Leituras</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./course-info/setup.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Standard Set Up</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./course-info/cli-utils.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Utilitários de CLI</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./course-info/how-to-contribute.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Como Contribuir</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./course-info/provedores.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Provedores de Dados Geoespaciais</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Fundamentos em GIS e Sensoriamento Remoto</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
-          <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Week 0 — Ecossistema geoespacial</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth2 ">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./fundamentals_gis_rs/week0/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Ecossistema Geoespacial</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./fundamentals_gis_rs/week0/space_tech_ecossystem.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Sessao 0 - 19/08/2026</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-          <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-4-label">Week 1 — Fundamentos em GIS</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth2 ">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./fundamentals_gis_rs/week1/crs_and_projections.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Sistemas de Coordenadas de Referência e Projeções</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./fundamentals_gis_rs/week1/spatial_analysis_of_vectors.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Análise Espacial de Dados Vetoriais</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-          <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-5-label">Week 2 - Fundamentos em Sensoriamento Remoto</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth2 ">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./fundamentals_gis_rs/week2/RS-STAC.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">STAC Catalogue</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./fundamentals_gis_rs/week2/RS-Image_Processing.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Processamento de Imagens de Satélite: Índices Espectrais e Detecção de Mudanças</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-          <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-6-label">Week 3 - Analises Espaciais Complexas</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth2 ">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./fundamentals_gis_rs/week3/dem.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Modelos Digitais de Elevação - Digital Elevation Model (DEM)</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./fundamentals_gis_rs/week3/image_processing2.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Processamento de Imagens</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-          <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-7-label">Week 4 - Series Temporais</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth2 ">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./fundamentals_gis_rs/week4/xarray.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Dados Multidimensionais e Séries Temporais</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-8-label">Fundamentos em Machine Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 ">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./ml-dl/unsupervised_ml_note.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Unsupervised Learning</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./ml-dl/supervised.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Machine Learning I</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-9-label">Fundamentos em Deep Learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 ">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./deep-learning/dl0_introducao_pytorch.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Deep Learning 0</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./deep-learning/dl1_o_que_a_rede_calcula.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Deep Learning 1</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./deep-learning/dl2_como_a_rede_aprende.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Deep Learning 2</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./deep-learning/dl3_otimizadores.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Deep Learning 3</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./deep-learning/dl4_pipeline_de_treino.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Deep Learning 4</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./deep-learning/dl5_lightning_pytorch.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Deep Learning 5</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./deep-learning/dl6_arquiteturas.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Deep Learning 6</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./deep-learning/dl7_atencao.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Deep Learning 7</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./deep-learning/dl8_embeddings.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Deep Learning 8</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-10-label">Sessões de Convidados</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-      </div>
-      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 ">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./guest-sessions/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Sessões de Convidados</span></a>
-  </div>
-</li>
-      </ul>
-  </li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./capstone_projects/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Capstone Projects</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./awesome-geospatial/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Awesome Geospatial</span></a>
-  </div>
-</li>
-    </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introdução" id="toc-introdução" class="nav-link active" data-scroll-target="#introdução">Introdução</a></li>
+  <li><a href="#projetos" id="toc-projetos" class="nav-link" data-scroll-target="#projetos">Projetos</a></li>
+  <li><a href="#informações" id="toc-informações" class="nav-link" data-scroll-target="#informações">Informações</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -455,26 +265,448 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="logo-row">
 <p><img src="assets/logos/Future_Tech_Leaders3-01.png" class="img-fluid" alt="United Nations"></p>
 </div>
-<p>Bem-vindo(a)! Este site é o nosso ebook do Future Tech Leaders Brasil - Space Tech Bootcam.</p>
+<section id="introdução" class="level2">
+<h2 class="anchored" data-anchor-id="introdução">Introdução</h2>
+<p>Bem-vindo(a)! Este site é o nosso ebook do Future Tech Leaders Brasil - Space Tech Bootcamp.</p>
+<p>O FTL Brasil é um programa que visa promover o ecossistema geoespacial e impactar na formação de jovens nas áreas de ciência de dados, sistemas de informação geográficos (SIG), aprendizado de máquina e deep-learning. Voltado na formação de jovens profissionais com capacidades técnicas e habilidades para atender as demandas do mercado nas crescentes áreas de tecnologias geoespaciais. A formação busca impactar em setores transversais como na otimização dos transportes multimodais, na</p>
+<p>Este repositório, reune uma série de aulas e conteúdos que foram lecionados aos participantes, promovendo uma formação ampla e técnica. Os conteúdos encontrados nesse livro buscam facilitar o aprendizado e promover caminhos para quem está buscando compreender as ferramentas, técnicas e alternativas para trabalhar com open-source e dados geoespaciais</p>
+<p>O FTL Brasil também visa fortalecer as comunidades e também chamadas redes de open-source, para que essas comunidades continuem impactando positivamente no mercado digital e contribuindo com diversos setores como a construção civil, planejamento urbano, saúde pública.</p>
+</section>
+<section id="projetos" class="level2">
+<h2 class="anchored" data-anchor-id="projetos">Projetos</h2>
+<p>Durante o bootcamp, os alunos desenvolveram um projeto final que visa contribuir com o ecossistema geoespacial brasileiro. Abaixo, uma amostras de todos os projetos podem ser vistos na página <a href="./capstone_projects/index.html">Capstone Projects</a>!</p>
+<div id="listing-projects-teaser" class="quarto-listing quarto-listing-container-custom">
+<div class="capstone-carousel capstone-teaser" data-show="8">
+<button type="button" class="capstone-nav capstone-prev" aria-label="Projetos anteriores"><i class="bi bi-chevron-left"></i></button>
+<div class="list capstone-track" tabindex="0" aria-label="Amostra de projetos finais">
+
+<div class="capstone-card" data-index="0" data-categories="UmlzY29zJTIwZSUyMERlc2FzdHJlcyUyQ1NlbnNvcmlhbWVudG8lMjBSZW1vdG8lMkNTJUMzJUE5cmllcyUyMFRlbXBvcmFpcw==">
+<a class="capstone-preview" href="https://ftl-capstone.beckmannisadora.workers.dev/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Cheias do Taquari">
+
+<iframe data-src="https://ftl-capstone.beckmannisadora.workers.dev/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Cheias do Taquari"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://ftl-capstone.beckmannisadora.workers.dev/" target="_blank" rel="noopener">Cheias do Taquari</a></h3>
+<p class="capstone-author listing-author">Isadora Beckmann</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="1" data-categories="VXNvJTIwZSUyMENvYmVydHVyYSUyMGRhJTIwVGVycmElMkNTZW5zb3JpYW1lbnRvJTIwUmVtb3RvJTJDV2ViR0lT">
+<a class="capstone-preview" href="https://1luizaugusto.github.io/GeoDetective-Brasil/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: GeoDetective Brasil">
+
+<iframe data-src="https://1luizaugusto.github.io/GeoDetective-Brasil/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: GeoDetective Brasil"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://1luizaugusto.github.io/GeoDetective-Brasil/" target="_blank" rel="noopener">GeoDetective Brasil</a></h3>
+<p class="capstone-author listing-author">Luiz Augusto de Almeida</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="2" data-categories="UXVlaW1hZGFzJTJDU2Vuc29yaWFtZW50byUyMFJlbW90byUyQ1MlQzMlQTlyaWVzJTIwVGVtcG9yYWlz">
+<a class="capstone-preview" href="https://passagens-alt.github.io/area-queimada-chapada-mesas/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Área queimada no PN Chapada das Mesas (2024)">
+
+<iframe data-src="https://passagens-alt.github.io/area-queimada-chapada-mesas/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Área queimada no PN Chapada das Mesas (2024)"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://passagens-alt.github.io/area-queimada-chapada-mesas/" target="_blank" rel="noopener">Área queimada no PN Chapada das Mesas (2024)</a></h3>
+<p class="capstone-author listing-author">Fernanda Carine Soares Mendes</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="3" data-categories="Q2xpbWElMjBlJTIwRXZlbnRvcyUyMEV4dHJlbW9zJTJDU3Rvcnl0ZWxsaW5nJTJDV2ViR0lT">
+<a class="capstone-preview" href="https://luizhenrque.github.io/CAPSTONE-FTL-BRASIL/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Eventos Extremos no Brasil em 2026">
+
+<iframe data-src="https://luizhenrque.github.io/CAPSTONE-FTL-BRASIL/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Eventos Extremos no Brasil em 2026"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://luizhenrque.github.io/CAPSTONE-FTL-BRASIL/" target="_blank" rel="noopener">Eventos Extremos no Brasil em 2026</a></h3>
+<p class="capstone-author listing-author">Trabalho em Grupo. Ver integrantes no Github do projeto.</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="4" data-categories="RXNwYSVDMyVBN28lMjBlJTIwQXN0cm9ub21pYSUyQ1dlYkdJUw==">
+<a class="capstone-preview" href="https://ftl-brasil-capstone-tcc-geo-pass.vercel.app/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: GeoPass — Orbital Intelligence">
+
+<iframe data-src="https://ftl-brasil-capstone-tcc-geo-pass.vercel.app/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: GeoPass — Orbital Intelligence"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://ftl-brasil-capstone-tcc-geo-pass.vercel.app/" target="_blank" rel="noopener">GeoPass — Orbital Intelligence</a></h3>
+<p class="capstone-author listing-author">Luiz Gustavo de Barros e Silva Santos</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="5" data-categories="VGVycml0JUMzJUIzcmlvJTIwZSUyMFNvY2llZGFkZSUyQ0lBJTIwR2VuZXJhdGl2YSUyQ1dlYkdJUw==">
+<a class="capstone-preview" href="https://github.com/caiochf/FTL_map_chat" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: RAG geoespacial - Atlas de São Paulo">
+
+<span class="capstone-placeholder"><i class="bi bi-github"></i><span>caiochf/FTL_map_chat</span></span>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://github.com/caiochf/FTL_map_chat" target="_blank" rel="noopener">RAG geoespacial - Atlas de São Paulo</a></h3>
+<p class="capstone-author listing-author">Caio Henrique</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="6" data-categories="VXJiYW5pc21vJTIwZSUyME1vYmlsaWRhZGUlMkNBbiVDMyVBMWxpc2UlMjBFc3BhY2lhbA==">
+<a class="capstone-preview" href="https://github.com/lilian-retori/telemetria" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Telemetria de ônibus: baixa velocidade observada">
+
+<span class="capstone-placeholder"><i class="bi bi-github"></i><span>lilian-retori/telemetria</span></span>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://github.com/lilian-retori/telemetria" target="_blank" rel="noopener">Telemetria de ônibus: baixa velocidade observada</a></h3>
+<p class="capstone-author listing-author">Lilian Retori</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="7" data-categories="RXNwYSVDMyVBN28lMjBlJTIwQXN0cm9ub21pYSUyQ0RlZXAlMjBMZWFybmluZyUyQ1dlYkdJUw==">
+<a class="capstone-preview" href="https://jjullimayanne.github.io/moonIA/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: MoonAI - Explorando crateras lunares">
+
+<iframe data-src="https://jjullimayanne.github.io/moonIA/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: MoonAI - Explorando crateras lunares"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://jjullimayanne.github.io/moonIA/" target="_blank" rel="noopener">MoonAI - Explorando crateras lunares</a></h3>
+<p class="capstone-author listing-author">Julli </p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="8" data-categories="UmlzY29zJTIwZSUyMERlc2FzdHJlcyUyQ01hY2hpbmUlMjBMZWFybmluZyUyQ1dlYkdJUw==">
+<a class="capstone-preview" href="https://clar1x.github.io/suscetirmr/mapa/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: SuscetiRMR: Modelagem da Suscetibilidade a Deslizamentos com Random Forest e XGBoost, Interpretabilidade por SHAP e Visualização">
+
+<iframe data-src="https://clar1x.github.io/suscetirmr/mapa/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: SuscetiRMR: Modelagem da Suscetibilidade a Deslizamentos com Random Forest e XGBoost, Interpretabilidade por SHAP e Visualização"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://clar1x.github.io/suscetirmr/mapa/" target="_blank" rel="noopener">SuscetiRMR: Modelagem da Suscetibilidade a Deslizamentos com Random Forest e XGBoost, Interpretabilidade por SHAP e Visualização</a></h3>
+<p class="capstone-author listing-author">Carla Cristina Marques de Santana</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="9" data-categories="U2Vuc29yaWFtZW50byUyMFJlbW90byUyQ0RlZXAlMjBMZWFybmluZyUyQ1R1dG9yaWFs">
+<a class="capstone-preview" href="https://danfioramonte.github.io/geoprocessamento-cbers4a/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Geoprocessamento com imagens CBERS-4A/WPM e Sentinel-2">
+
+<iframe data-src="https://danfioramonte.github.io/geoprocessamento-cbers4a/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Geoprocessamento com imagens CBERS-4A/WPM e Sentinel-2"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://danfioramonte.github.io/geoprocessamento-cbers4a/" target="_blank" rel="noopener">Geoprocessamento com imagens CBERS-4A/WPM e Sentinel-2</a></h3>
+<p class="capstone-author listing-author">Danilo Roberto Fioramonte</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="10" data-categories="VXJiYW5pc21vJTIwZSUyME1vYmlsaWRhZGUlMkNVc28lMjBlJTIwQ29iZXJ0dXJhJTIwZGElMjBUZXJyYSUyQ0FuJUMzJUExbGlzZSUyMEVzcGFjaWFsJTJDUyVDMyVBOXJpZXMlMjBUZW1wb3JhaXM=">
+<a class="capstone-preview" href="https://eduardo-souza-1.github.io/GeoUrbanRS/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: GeoUrban RS">
+
+<iframe data-src="https://eduardo-souza-1.github.io/GeoUrbanRS/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: GeoUrban RS"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://eduardo-souza-1.github.io/GeoUrbanRS/" target="_blank" rel="noopener">GeoUrban RS</a></h3>
+<p class="capstone-author listing-author">Eduardo Neves de Souza</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="11" data-categories="VGVycml0JUMzJUIzcmlvJTIwZSUyMFNvY2llZGFkZSUyQ0FuJUMzJUExbGlzZSUyMEVzcGFjaWFsJTJDV2ViR0lT">
+<a class="capstone-preview" href="https://emanuelbrit96.github.io/ftl-projeto-final/mapa/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Distância da população de Salvador até a UBS ou USF mais próxima">
+
+<iframe data-src="https://emanuelbrit96.github.io/ftl-projeto-final/mapa/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Distância da população de Salvador até a UBS ou USF mais próxima"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://emanuelbrit96.github.io/ftl-projeto-final/mapa/" target="_blank" rel="noopener">Distância da população de Salvador até a UBS ou USF mais próxima</a></h3>
+<p class="capstone-author listing-author">Emanuel Brito</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="12" data-categories="VXNvJTIwZSUyMENvYmVydHVyYSUyMGRhJTIwVGVycmElMkNTZW5zb3JpYW1lbnRvJTIwUmVtb3RvJTJDTWFjaGluZSUyMExlYXJuaW5n">
+<a class="capstone-preview" href="https://franquinoschang.github.io/arenizacao-pampa/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Mapeamento de áreas de desertificação com Sentinel-2 e Random Forest">
+
+<iframe data-src="https://franquinoschang.github.io/arenizacao-pampa/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Mapeamento de áreas de desertificação com Sentinel-2 e Random Forest"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://franquinoschang.github.io/arenizacao-pampa/" target="_blank" rel="noopener">Mapeamento de áreas de desertificação com Sentinel-2 e Random Forest</a></h3>
+<p class="capstone-author listing-author">Franqueline Monback Noschang</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="13" data-categories="Q2xpbWElMjBlJTIwRXZlbnRvcyUyMEV4dHJlbW9zJTJDUyVDMyVBOXJpZXMlMjBUZW1wb3JhaXMlMkNXZWJHSVM=">
+<a class="capstone-preview" href="https://ghangelo.github.io/Atlas-Climatico-do-Brasil/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Atlas Climático do Brasil">
+
+<iframe data-src="https://ghangelo.github.io/Atlas-Climatico-do-Brasil/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Atlas Climático do Brasil"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://ghangelo.github.io/Atlas-Climatico-do-Brasil/" target="_blank" rel="noopener">Atlas Climático do Brasil</a></h3>
+<p class="capstone-author listing-author">Gabriel Henrique Angelo</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="14" data-categories="UXVhbGlkYWRlJTIwZG8lMjBBciUyQ1F1ZWltYWRhcyUyQ0RlZXAlMjBMZWFybmluZyUyQ1MlQzMlQTlyaWVzJTIwVGVtcG9yYWlz">
+<a class="capstone-preview" href="https://giujjia.github.io/pm25-forecast-pvh/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: 48-hour PM2.5 forecasting in Porto Velho">
+
+<iframe data-src="https://giujjia.github.io/pm25-forecast-pvh/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: 48-hour PM2.5 forecasting in Porto Velho"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://giujjia.github.io/pm25-forecast-pvh/" target="_blank" rel="noopener">48-hour PM2.5 forecasting in Porto Velho</a></h3>
+<p class="capstone-author listing-author">Giullia de Souza Santos</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="15" data-categories="SWxoYXMlMjBkZSUyMENhbG9yJTJDVGVycml0JUMzJUIzcmlvJTIwZSUyMFNvY2llZGFkZSUyQ1NlbnNvcmlhbWVudG8lMjBSZW1vdG8lMkNBbiVDMyVBMWxpc2UlMjBFc3BhY2lhbA==">
+<a class="capstone-preview" href="https://hannahgrecco.github.io/goiania-thermal-justice/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Cidade verde para quem? Calor, vegetação e renda nos setores censitários de Goiânia">
+
+<iframe data-src="https://hannahgrecco.github.io/goiania-thermal-justice/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Cidade verde para quem? Calor, vegetação e renda nos setores censitários de Goiânia"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://hannahgrecco.github.io/goiania-thermal-justice/" target="_blank" rel="noopener">Cidade verde para quem? Calor, vegetação e renda nos setores censitários de Goiânia</a></h3>
+<p class="capstone-author listing-author">Hannah Grecco Moraes</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="16" data-categories="UmlzY29zJTIwZSUyMERlc2FzdHJlcyUyQ1VyYmFuaXNtbyUyMGUlMjBNb2JpbGlkYWRlJTJDTWFjaGluZSUyMExlYXJuaW5nJTJDQW4lQzMlQTFsaXNlJTIwRXNwYWNpYWw=">
+<a class="capstone-preview" href="https://flooding-mapping-capstone.pages.dev/inicio/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Mapeamento de Áreas de Inundação em Porto Alegre">
+
+<iframe data-src="https://flooding-mapping-capstone.pages.dev/inicio/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Mapeamento de Áreas de Inundação em Porto Alegre"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://flooding-mapping-capstone.pages.dev/inicio/" target="_blank" rel="noopener">Mapeamento de Áreas de Inundação em Porto Alegre</a></h3>
+<p class="capstone-author listing-author">Helena de Oliveira Valanera</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="17" data-categories="VXNvJTIwZSUyMENvYmVydHVyYSUyMGRhJTIwVGVycmElMkNEZWVwJTIwTGVhcm5pbmclMkNBbiVDMyVBMWxpc2UlMjBFc3BhY2lhbA==">
+<a class="capstone-preview" href="https://joaohppenha.github.io/qbillings/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: QBilings - Monitoramento Espacial de Mananciais e Otimização Quântica de Patrulhamento Ambiental em São Bernardo do Campo">
+
+<iframe data-src="https://joaohppenha.github.io/qbillings/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: QBilings - Monitoramento Espacial de Mananciais e Otimização Quântica de Patrulhamento Ambiental em São Bernardo do Campo"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://joaohppenha.github.io/qbillings/" target="_blank" rel="noopener">QBilings - Monitoramento Espacial de Mananciais e Otimização Quântica de Patrulhamento Ambiental em São Bernardo do Campo</a></h3>
+<p class="capstone-author listing-author">João Henrique Pereira da Penha</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="18" data-categories="Q2xpbWElMjBlJTIwRXZlbnRvcyUyMEV4dHJlbW9zJTJDU2Vuc29yaWFtZW50byUyMFJlbW90byUyQ1MlQzMlQTlyaWVzJTIwVGVtcG9yYWlz">
+<a class="capstone-preview" href="https://kevinoodlee.github.io/mhwceara/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: MWHceara">
+
+<iframe data-src="https://kevinoodlee.github.io/mhwceara/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: MWHceara"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://kevinoodlee.github.io/mhwceara/" target="_blank" rel="noopener">MWHceara</a></h3>
+<p class="capstone-author listing-author">Kevin Luiza Cordeiro</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="19" data-categories="VXJiYW5pc21vJTIwZSUyME1vYmlsaWRhZGUlMkNVc28lMjBlJTIwQ29iZXJ0dXJhJTIwZGElMjBUZXJyYSUyQ0RlZXAlMjBMZWFybmluZyUyQ1NlbnNvcmlhbWVudG8lMjBSZW1vdG8=">
+<a class="capstone-preview" href="https://lainermoura.github.io/deteccao-mudancas-construcoes/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Detecção de Mudanças e Construções em Niterói">
+
+<iframe data-src="https://lainermoura.github.io/deteccao-mudancas-construcoes/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Detecção de Mudanças e Construções em Niterói"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://lainermoura.github.io/deteccao-mudancas-construcoes/" target="_blank" rel="noopener">Detecção de Mudanças e Construções em Niterói</a></h3>
+<p class="capstone-author listing-author">Laíne Reis de Moura</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="20" data-categories="UXVhbGlkYWRlJTIwZG8lMjBBciUyQ0RlZXAlMjBMZWFybmluZyUyQ1MlQzMlQTlyaWVzJTIwVGVtcG9yYWlz">
+<a class="capstone-preview" href="https://nathaliafariasdev.github.io/qualidadedoar/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Sampa Ar — Monitoramento Inteligente da Qualidade do Ar">
+
+<iframe data-src="https://nathaliafariasdev.github.io/qualidadedoar/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Sampa Ar — Monitoramento Inteligente da Qualidade do Ar"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://nathaliafariasdev.github.io/qualidadedoar/" target="_blank" rel="noopener">Sampa Ar — Monitoramento Inteligente da Qualidade do Ar</a></h3>
+<p class="capstone-author listing-author">Nathália C. Melo de Farias</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="21" data-categories="QWdyaWN1bHR1cmElMkNTZW5zb3JpYW1lbnRvJTIwUmVtb3RvJTJDUyVDMyVBOXJpZXMlMjBUZW1wb3JhaXMlMkNXZWJHSVM=">
+<a class="capstone-preview" href="https://altaeir-13.github.io/FTL-Final-Project/?from=2022-01&amp;to=2024-12&amp;region=paracatu-mg&amp;pivot=8087&amp;a=2022-03&amp;b=2024-12&amp;indice=ndvi&amp;section=investigacao&amp;package=7a072a6e29688039b5b775663262ecf6338b35c41386264e75ee789f93068a4d#territorio" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: AquaClima">
+
+<iframe data-src="https://altaeir-13.github.io/FTL-Final-Project/?from=2022-01&amp;to=2024-12&amp;region=paracatu-mg&amp;pivot=8087&amp;a=2022-03&amp;b=2024-12&amp;indice=ndvi&amp;section=investigacao&amp;package=7a072a6e29688039b5b775663262ecf6338b35c41386264e75ee789f93068a4d#territorio" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: AquaClima"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://altaeir-13.github.io/FTL-Final-Project/?from=2022-01&amp;to=2024-12&amp;region=paracatu-mg&amp;pivot=8087&amp;a=2022-03&amp;b=2024-12&amp;indice=ndvi&amp;section=investigacao&amp;package=7a072a6e29688039b5b775663262ecf6338b35c41386264e75ee789f93068a4d#territorio" target="_blank" rel="noopener">AquaClima</a></h3>
+<p class="capstone-author listing-author">Randerson Souza de Sá</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="22" data-categories="VXNvJTIwZSUyMENvYmVydHVyYSUyMGRhJTIwVGVycmElMkNBZ3JpY3VsdHVyYSUyQ1NlbnNvcmlhbWVudG8lMjBSZW1vdG8lMkNTJUMzJUE5cmllcyUyMFRlbXBvcmFpcw==">
+<a class="capstone-preview" href="https://sabrinascientist.github.io/ftl_capstone_restaura_caatinga/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Expandir sem Destruir">
+
+<iframe data-src="https://sabrinascientist.github.io/ftl_capstone_restaura_caatinga/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Expandir sem Destruir"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://sabrinascientist.github.io/ftl_capstone_restaura_caatinga/" target="_blank" rel="noopener">Expandir sem Destruir</a></h3>
+<p class="capstone-author listing-author">Sabrina Lisboa</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="23" data-categories="SWxoYXMlMjBkZSUyMENhbG9yJTJDU2Vuc29yaWFtZW50byUyMFJlbW90byUyQ1dlYkdJUw==">
+<a class="capstone-preview" href="https://samylesousa.github.io/mapa-web-ilhas-calor/mapa/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Mapa Web das ilhas de calor de Sobral (CE)">
+
+<iframe data-src="https://samylesousa.github.io/mapa-web-ilhas-calor/mapa/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Mapa Web das ilhas de calor de Sobral (CE)"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://samylesousa.github.io/mapa-web-ilhas-calor/mapa/" target="_blank" rel="noopener">Mapa Web das ilhas de calor de Sobral (CE)</a></h3>
+<p class="capstone-author listing-author">Samyle de Souza Araújo</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="24" data-categories="SWxoYXMlMjBkZSUyMENhbG9yJTJDVXJiYW5pc21vJTIwZSUyME1vYmlsaWRhZGUlMkNTZW5zb3JpYW1lbnRvJTIwUmVtb3RvJTJDTWFjaGluZSUyMExlYXJuaW5n">
+<a class="capstone-preview" href="https://vick-vx.github.io/Project-Future-Tech-Leaders/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Monitoramento de Ilhas de Calor em São Caetano do Sul">
+
+<iframe data-src="https://vick-vx.github.io/Project-Future-Tech-Leaders/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Monitoramento de Ilhas de Calor em São Caetano do Sul"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://vick-vx.github.io/Project-Future-Tech-Leaders/" target="_blank" rel="noopener">Monitoramento de Ilhas de Calor em São Caetano do Sul</a></h3>
+<p class="capstone-author listing-author">Victoria Calderón</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="25" data-categories="VXNvJTIwZSUyMENvYmVydHVyYSUyMGRhJTIwVGVycmElMkNTZW5zb3JpYW1lbnRvJTIwUmVtb3RvJTJDTWFjaGluZSUyMExlYXJuaW5nJTJDUyVDMyVBOXJpZXMlMjBUZW1wb3JhaXMlMkNUdXRvcmlhbA==">
+<a class="capstone-preview" href="https://vdlucas-queiroz.github.io/CMAP_FTL/apresentacao/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Do pixel à trajetória: contexto espacial e CMAP na classificação de trajetórias de cobertura na Amazônia">
+
+<iframe data-src="https://vdlucas-queiroz.github.io/CMAP_FTL/apresentacao/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Do pixel à trajetória: contexto espacial e CMAP na classificação de trajetórias de cobertura na Amazônia"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://vdlucas-queiroz.github.io/CMAP_FTL/apresentacao/" target="_blank" rel="noopener">Do pixel à trajetória: contexto espacial e CMAP na classificação de trajetórias de cobertura na Amazônia</a></h3>
+<p class="capstone-author listing-author">Vinicius D'Lucas Bezerra</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="26" data-categories="Q2xpbWElMjBlJTIwRXZlbnRvcyUyMEV4dHJlbW9zJTJDU3Rvcnl0ZWxsaW5n">
+<a class="capstone-preview" href="https://github.com/ramosrodrigo-r/FTLprojeto" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: El Nino no Brasil em 2026">
+
+<span class="capstone-placeholder"><i class="bi bi-github"></i><span>ramosrodrigo-r/FTLprojeto</span></span>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://github.com/ramosrodrigo-r/FTLprojeto" target="_blank" rel="noopener">El Nino no Brasil em 2026</a></h3>
+<p class="capstone-author listing-author">Trabalho em Grupo. Vide integrantes no projeto.</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="27" data-categories="VGVycml0JUMzJUIzcmlvJTIwZSUyMFNvY2llZGFkZSUyQ0FuJUMzJUExbGlzZSUyMEVzcGFjaWFsJTJDV2ViR0lT">
+<a class="capstone-preview" href="https://melissafraym.github.io/registro-formal-sitios-arqueologicos-mg/" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: Sítios Arqueológicos de Minas Gerais">
+
+<iframe data-src="https://melissafraym.github.io/registro-formal-sitios-arqueologicos-mg/" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: Sítios Arqueológicos de Minas Gerais"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://melissafraym.github.io/registro-formal-sitios-arqueologicos-mg/" target="_blank" rel="noopener">Sítios Arqueológicos de Minas Gerais</a></h3>
+<p class="capstone-author listing-author">Melissa de Souza</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="28" data-categories="VGVycml0JUMzJUIzcmlvJTIwZSUyMFNvY2llZGFkZSUyQ1NlbnNvcmlhbWVudG8lMjBSZW1vdG8lMkNBbiVDMyVBMWxpc2UlMjBFc3BhY2lhbA==">
+<a class="capstone-preview" href="https://rosilanny-araujo.github.io/ftl-distancia-gasto-educacional/#" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: A distância que parece ineficiência: dados de satélite na avaliação do gasto educacional paulista">
+
+<iframe data-src="https://rosilanny-araujo.github.io/ftl-distancia-gasto-educacional/#" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: A distância que parece ineficiência: dados de satélite na avaliação do gasto educacional paulista"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://rosilanny-araujo.github.io/ftl-distancia-gasto-educacional/#" target="_blank" rel="noopener">A distância que parece ineficiência: dados de satélite na avaliação do gasto educacional paulista</a></h3>
+<p class="capstone-author listing-author">Rosilanny Soares</p>
+</div>
+</div>
+
+<div class="capstone-card" data-index="29" data-categories="UmlzY29zJTIwZSUyMERlc2FzdHJlcyUyQ01hY2hpbmUlMjBMZWFybmluZyUyQ1dlYkdJUw==">
+<a class="capstone-preview" href="https://geoflood-alto-iguacu.vercel.app" target="_blank" rel="noopener" aria-label="Abrir projeto em nova aba: GeoFlood Alto Iguaçu - Curitiba">
+
+<iframe data-src="https://geoflood-alto-iguacu.vercel.app" tabindex="-1" aria-hidden="true" scrolling="no" title="Prévia: GeoFlood Alto Iguaçu - Curitiba"></iframe>
+
+</a>
+<div class="capstone-body">
+<h3 class="listing-title anchored"><a href="https://geoflood-alto-iguacu.vercel.app" target="_blank" rel="noopener">GeoFlood Alto Iguaçu - Curitiba</a></h3>
+<p class="capstone-author listing-author">Kênimedes Czarnik Kologe dos Santos</p>
+</div>
+</div>
+
+<a class="capstone-card capstone-more" href="capstone_projects/index.html">
+<i class="bi bi-grid-3x3-gap"></i>
+<span>Ver todos os 30 projetos</span>
+<span class="capstone-more-arrow">→</span>
+</a>
+</div>
+<button type="button" class="capstone-nav capstone-next" aria-label="Próximos projetos"><i class="bi bi-chevron-right"></i></button>
+</div>
+<script>
+(function () {
+  const root = document.currentScript.previousElementSibling;
+  const track = root.querySelector(".capstone-track");
+  const prev = root.querySelector(".capstone-prev");
+  const next = root.querySelector(".capstone-next");
+
+  // Keep a random sample of N projects; drop the rest so their sites never load.
+  const show = parseInt(root.dataset.show, 10) || 8;
+  const cards = Array.from(track.querySelectorAll(".capstone-card:not(.capstone-more)"));
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  const more = track.querySelector(".capstone-more");
+  cards.forEach((card, i) => {
+    if (i >= show) { card.remove(); return; }
+    track.insertBefore(card, more);
+    card.querySelectorAll("[data-src]").forEach((el) => {
+      el.setAttribute("loading", "lazy");
+      el.src = el.dataset.src;
+    });
+  });
+
+  const step = () => track.clientWidth * 0.9;
+  prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+  next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= max - 2;
+    root.classList.toggle("capstone-fits", max <= 2);
+  };
+  track.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+<div class="listing-no-matching d-none">No matching items</div>
+</div>
+</section>
+<section id="informações" class="level2">
+<h2 class="anchored" data-anchor-id="informações">Informações</h2>
 <p>Use a barra lateral à esquerda para navegar:</p>
 <ul>
-<li><strong>Course Information</strong> : informações gerais, leituras recomendadas e como configurar o seu ambiente para dados geoespaciais.</li>
+<li><strong>Informações Gerais</strong> : informações gerais, leituras recomendadas e como configurar o seu ambiente para dados geoespaciais.</li>
 <li><strong>Fundamentos em GIS e Sensoriamento Remoto</strong> — Nossas sessões semanais, organizadas referente ao calendário disponibilizado do curso, com python notebooks para as aulas práticas.</li>
 <li><strong>Fundamentos em Machine Learning e Deep Learning</strong> - Materiais e práticas referente a ML e DL aplicado a observação da terra, bem como atividade de visão computacional.</li>
 <li><strong>Estado da Arte (State-of-Art)</strong> - Últimos avanços e paradigmas sobre Deep Learning, incorporando sessões práticas com arquitetura de Deep Learning, Embeddings, Foundation Models, Knowledge Distillation (Destilação) e muito mais!</li>
 <li><strong>Sessões de Convidados</strong> - Página específica onde disponibizaremos todos os materiais que nossos experts dentro da área de dados geoespaciais apresentarão no decorrer desse bootcamp.</li>
 </ul>
-<div class="callout callout-style-simple callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
+<div class="callout callout-style-simple callout-tip">
+<div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Primeira vez por aqui?
-</div>
-</div>
-<div class="callout-body-container callout-body">
+<div class="callout-body-container">
 <p>Comece pela página de <a href="./course-info/setup.html">Setup</a> para configurar o seu ambiente.</p>
+</div>
 </div>
 </div>
 <div class="logo-bottom">
@@ -487,8 +719,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 
 
+
 <!-- -->
 
+</section>
 
 </main> <!-- /main -->
 <!--
@@ -1065,50 +1299,63 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
-  </script>
-<nav class="page-navigation" aria-label="Page">
-  <div class="nav-page nav-page-previous">
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="./course-info/general-info.html" class="pagination-link" aria-label="Informações Gerais">
-        <span class="nav-page-text">Informações Gerais</span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
-</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "SpaceTech Bootcamp"</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Future Tech Leaders Brasil — Course Ebook"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>::: {.logo-row}</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="al">![](assets/logos/Future_Tech_Leaders3-01.png)</span>{alt="United Nations"}</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>Bem-vindo(a)! Este site é o nosso ebook do Future Tech Leaders Brasil - Space Tech Bootcam.</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>Use a barra lateral à esquerda para navegar:</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Course Information** : informações gerais, leituras recomendadas e como configurar o seu ambiente para dados geoespaciais.</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Fundamentos em GIS e Sensoriamento Remoto** — Nossas sessões semanais, organizadas referente ao calendário disponibilizado do curso, com python notebooks para as aulas práticas.</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Fundamentos em Machine Learning e Deep Learning** - Materiais e práticas referente a ML e DL aplicado a observação da terra, bem como atividade de visão computacional.</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Estado da Arte (State-of-Art)** - Últimos avanços e paradigmas sobre Deep Learning, incorporando sessões práticas com arquitetura de Deep Learning, Embeddings, Foundation Models, Knowledge Distillation (Destilação) e muito mais! </span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Sessões de Convidados** - Página específica onde disponibizaremos todos os materiais que nossos experts dentro da área de dados geoespaciais apresentarão no decorrer desse bootcamp. </span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip appearance="simple"}</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## Primeira vez por aqui?</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">listing:</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">  id: projects-teaser</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">  contents: capstone_projects/projects.yml</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">  template: capstone_projects/_project-teaser.ejs</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">  page-size: 1000   # no pagination: the teaser picks its own random sample</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>::: {.logo-row}</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="al">![](assets/logos/Future_Tech_Leaders3-01.png)</span>{alt="United Nations"}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">## Introdução</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>Bem-vindo(a)! Este site é o nosso ebook do Future Tech Leaders Brasil - Space Tech Bootcamp.</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>O FTL Brasil é um programa que visa promover o ecossistema geoespacial e impactar na formação de jovens nas áreas de ciência de dados, sistemas de informação geográficos (SIG), aprendizado de máquina e deep-learning. Voltado na formação de jovens profissionais com capacidades técnicas e habilidades para atender as demandas do mercado nas crescentes áreas de tecnologias geoespaciais. A formação busca impactar em setores transversais como na otimização dos transportes multimodais, na  </span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>Este repositório, reune uma série de aulas e conteúdos que foram lecionados aos participantes, promovendo uma formação ampla e técnica. Os conteúdos encontrados nesse livro buscam facilitar o aprendizado e promover caminhos para quem está buscando compreender as ferramentas, técnicas e alternativas para trabalhar com open-source e dados geoespaciais</span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>Comece pela página de <span class="co">[</span><span class="ot">Setup</span><span class="co">](course-info/setup.md)</span> para configurar o seu ambiente.</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>O FTL Brasil também visa fortalecer as comunidades e também chamadas redes de open-source, para que essas comunidades continuem impactando positivamente no mercado digital e contribuindo com diversos setores como a construção civil, planejamento urbano, saúde pública.</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>::: {.logo-bottom}</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="al">![logoAEB](assets/logos/union_logo.png)</span>{alt="Logos"}</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="fu">## Projetos </span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>Durante o bootcamp, os alunos desenvolveram um projeto final que visa contribuir com o ecossistema geoespacial brasileiro. Abaixo, uma amostras de todos os projetos podem ser vistos na página <span class="co">[</span><span class="ot">Capstone Projects</span><span class="co">](capstone_projects/index.qmd)</span>!</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>::: {#projects-teaser}</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="fu">## Informações</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>Use a barra lateral à esquerda para navegar:</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Informações Gerais** : informações gerais, leituras recomendadas e como configurar o seu ambiente para dados geoespaciais.</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Fundamentos em GIS e Sensoriamento Remoto** — Nossas sessões semanais, organizadas referente ao calendário disponibilizado do curso, com python notebooks para as aulas práticas.</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Fundamentos em Machine Learning e Deep Learning** - Materiais e práticas referente a ML e DL aplicado a observação da terra, bem como atividade de visão computacional.</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Estado da Arte (State-of-Art)** - Últimos avanços e paradigmas sobre Deep Learning, incorporando sessões práticas com arquitetura de Deep Learning, Embeddings, Foundation Models, Knowledge Distillation (Destilação) e muito mais! </span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Sessões de Convidados** - Página específica onde disponibizaremos todos os materiais que nossos experts dentro da área de dados geoespaciais apresentarão no decorrer desse bootcamp. </span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip appearance="simple"}</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>Comece pela página de <span class="co">[</span><span class="ot">Setup</span><span class="co">](course-info/setup.md)</span> para configurar o seu ambiente.</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>::: {.logo-bottom}</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="al">![logoAEB](assets/logos/union_logo.png)</span>{alt="Logos"}</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>SpaceTech Bootcamp · Emanuel Goulart</p>
+<p>SpaceTech Bootcamp · Build by Emanuel Goulart</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
