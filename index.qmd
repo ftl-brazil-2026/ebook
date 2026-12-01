@@ -1,6 +1,10 @@
 ---
 title: "SpaceTech Bootcamp"
 subtitle: "Future Tech Leaders Brasil — Course Ebook"
+listing:
+  id: projects-teaser
+  contents: capstone_projects/projects.yml
+  template: capstone_projects/_project-teaser.ejs
 ---
 
 ::: {.logo-row}
@@ -20,7 +24,10 @@ O FTL Brasil também visa fortalecer as comunidades e também chamadas redes de 
 
 ## Projetos 
 
-Durante o bootcamp, os alunos desenvolveram um projeto final que visa contribuir com o ecossistema geoespacial brasileiro. Todos os projetos podem ser vistos em: 
+Durante o bootcamp, os alunos desenvolveram um projeto final que visa contribuir com o ecossistema geoespacial brasileiro. Abaixo, uma amostras de todos os projetos podem ser vistos na página [Capstone Projects](capstone_projects/index.qmd)!
+
+::: {#projects-teaser}
+:::
 
 
 ## Informações

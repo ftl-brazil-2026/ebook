@@ -283,3 +283,48 @@ $sidebar-bg: #f7f9fb;
     .page-columns .content { grid-column-end: page-end; }
   }
 }
+
+/* ---------- Home page teaser carousel (index.qmd) ----------
+   Reuses the .capstone-* carousel above, with smaller cards.
+   Template: capstone_projects/_project-teaser.ejs */
+
+.capstone-teaser {
+  .capstone-card { flex-basis: min(240px, 75%); }
+
+  .capstone-preview {
+    height: 140px;
+    iframe { transform: scale(.19); }   // 1280px page -> ~240px card
+  }
+
+  .capstone-nav { top: 70px; }          // centred on the smaller preview
+
+  .capstone-body {
+    padding: .75rem .9rem .9rem;
+    .listing-title {
+      font-size: .95rem;
+      line-height: 1.3;
+      display: -webkit-box;            // clamp long titles to 2 lines
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+
+  .capstone-author { font-size: .82rem; margin-bottom: 0; }
+}
+
+// Last card: "see all projects" call to action.
+.capstone-more {
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 200px;
+  text-decoration: none;
+  font-weight: 600;
+  color: $link-color;
+  border-style: dashed;
+
+  .bi { font-size: 2rem; }
+  .capstone-more-arrow { font-size: 1.4rem; transition: transform .15s ease; }
+  &:hover .capstone-more-arrow { transform: translateX(4px); }
+}
