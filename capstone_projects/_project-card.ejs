@@ -55,5 +55,46 @@
     .observe(track, { subtree: true, attributes: true, attributeFilter: ["class", "style"], childList: true });
   update();
 })();
+
+// Collapsible "Categories" panel (Quarto renders it in the right margin).
+document.addEventListener("DOMContentLoaded", function () {
+  const title = document.querySelector(".quarto-listing-category-title");
+  const list = document.querySelector(".quarto-listing-category");
+  if (!title || !list) return;
+
+  const panel = title.parentElement;
+  const label = title.textContent.trim();
+  title.innerHTML =
+    '<span class="cat-toggle-label"></span><span class="cat-current"></span>' +
+    '<i class="bi bi-chevron-down cat-chevron" aria-hidden="true"></i>';
+  title.querySelector(".cat-toggle-label").textContent = label;
+  title.classList.add("cat-toggle");
+  title.setAttribute("role", "button");
+  title.setAttribute("tabindex", "0");
+  list.id = list.id || "capstone-categories";
+  title.setAttribute("aria-controls", list.id);
+
+  const setOpen = (open) => {
+    panel.classList.toggle("cat-collapsed", !open);
+    title.setAttribute("aria-expanded", String(open));
+  };
+  const toggle = () => setOpen(panel.classList.contains("cat-collapsed"));
+  title.addEventListener("click", toggle);
+  title.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+  });
+
+  // Show the selected category next to the title, so a filter is visible while collapsed.
+  const current = title.querySelector(".cat-current");
+  const showCurrent = () => {
+    const active = list.querySelector(".category.active");
+    const name = active && active.dataset.category ? active.firstChild.textContent.trim() : "";
+    current.textContent = name;
+    current.hidden = !name;
+  };
+  new MutationObserver(showCurrent).observe(list, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  showCurrent();
+  setOpen(false);   // start collapsed
+});
 </script>
 ```

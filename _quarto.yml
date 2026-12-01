@@ -6,70 +6,84 @@ website:
   site-url: "https://ftl-brazil-2026.github.io/ebook/"
   repo-url: "https://github.com/ftl-brazil-2026/ebook"
   page-navigation: true
+
+  # Hybrid navigation: the top navbar switches between parts of the course;
+  # each part has its own sidebar, shown only on the pages it lists.
+  # Pages that aren't in any sidebar (Home, Convidados, Capstone, Awesome) get full width.
   navbar:
+    left:
+      - text: "Curso"
+        href: course-info/general-info.md
+      - text: "GIS & Sensoriamento Remoto"
+        href: fundamentals_gis_rs/week0/index.qmd
+      - text: "ML & Deep Learning"
+        href: ml-dl/unsupervised_ml_note.ipynb
+      - text: "Convidados"
+        href: guest-sessions/index.md
+      - text: "Capstone Projects"
+        href: capstone_projects/index.qmd
+      - text: "Provedores Geoespaciais"
+        href: course-info/provedores.qmd
     right:
       - icon: github
         href: https://github.com/ftl-brazil-2026/ebook
-  sidebar:
-    style: docked
-    collapse-level: 1
-    contents:
-      - text: "Home"
-        href: index.qmd
-      - section: "Course Information"
-        contents:
-          - course-info/general-info.md
-          - course-info/reading.md
-          - course-info/setup.md
-          - course-info/cli-utils.md
-          - course-info/how-to-contribute.md
-          - course-info/provedores.qmd
-      - section: "Fundamentos em GIS e Sensoriamento Remoto"
-        contents:
-          - section: "Week 0 — Ecossistema geoespacial"
-            contents:
-              - fundamentals_gis_rs/week0/index.qmd
-              - fundamentals_gis_rs/week0/space_tech_ecossystem.ipynb
-          - section: "Week 1 — Fundamentos em GIS"
-            contents:
-              - fundamentals_gis_rs/week1/crs_and_projections.qmd
-              - fundamentals_gis_rs/week1/spatial_analysis_of_vectors.ipynb
 
-          - section: "Week 2 - Fundamentos em Sensoriamento Remoto"
-            contents:
-              - fundamentals_gis_rs/week2/RS-STAC.ipynb
-              - fundamentals_gis_rs/week2/RS-Image_Processing.ipynb
-          - section: "Week 3 - Analises Espaciais Complexas"
-            contents:
-              - fundamentals_gis_rs/week3/dem.ipynb
-              - fundamentals_gis_rs/week3/image_processing2.ipynb
-          - section: "Week 4 - Series Temporais"
-            contents:
-              - fundamentals_gis_rs/week4/xarray.ipynb
-      - section: "Fundamentos em Machine Learning"
-        contents:
-          - ml-dl/unsupervised_ml_note.ipynb
-          - ml-dl/supervised.ipynb
-      - section: "Fundamentos em Deep Learning"
-        contents: 
-        - deep-learning/dl0_introducao_pytorch.ipynb
-        - deep-learning/dl1_o_que_a_rede_calcula.ipynb
-        - deep-learning/dl2_como_a_rede_aprende.ipynb
-        - deep-learning/dl3_otimizadores.ipynb
-        - deep-learning/dl4_pipeline_de_treino.ipynb
-        - deep-learning/dl5_lightning_pytorch.ipynb
-        - deep-learning/dl6_arquiteturas.ipynb
-        - deep-learning/dl7_atencao.ipynb
-        - deep-learning/dl8_embeddings.ipynb
-      - section: "Sessões de Convidados"
-        contents:
-          - guest-sessions/index.md
-      - text: "Capstone Projects"
-        href: capstone_projects/index.qmd
-      - text: "Awesome Geospatial"
-        href: awesome-geospatial/index.md
+  sidebar:
+    - id: curso
+      title: "Curso"
+      style: docked
+      collapse-level: 1
+      contents:
+        - course-info/general-info.md
+        - course-info/reading.md
+        - course-info/setup.md
+        - course-info/cli-utils.md
+        - course-info/how-to-contribute.md
+        - course-info/provedores.qmd
+
+    - id: gis-sr
+      title: "GIS & Sensoriamento Remoto"
+      contents:
+        - section: "Week 0 — Ecossistema geoespacial"
+          contents:
+            - fundamentals_gis_rs/week0/index.qmd
+            - fundamentals_gis_rs/week0/space_tech_ecossystem.ipynb
+        - section: "Week 1 — Fundamentos em GIS"
+          contents:
+            - fundamentals_gis_rs/week1/crs_and_projections.qmd
+            - fundamentals_gis_rs/week1/spatial_analysis_of_vectors.ipynb
+        - section: "Week 2 — Fundamentos em Sensoriamento Remoto"
+          contents:
+            - fundamentals_gis_rs/week2/RS-STAC.ipynb
+            - fundamentals_gis_rs/week2/RS-Image_Processing.ipynb
+        - section: "Week 3 — Análises Espaciais Complexas"
+          contents:
+            - fundamentals_gis_rs/week3/dem.ipynb
+            - fundamentals_gis_rs/week3/image_processing2.ipynb
+        - section: "Week 4 — Séries Temporais"
+          contents:
+            - fundamentals_gis_rs/week4/xarray.ipynb
+
+    - id: ml-dl
+      title: "ML & Deep Learning"
+      contents:
+        - section: "Fundamentos em Machine Learning"
+          contents:
+            - ml-dl/unsupervised_ml_note.ipynb
+            - ml-dl/supervised.ipynb
+        - section: "Fundamentos em Deep Learning"
+          contents:
+            - deep-learning/dl0_introducao_pytorch.ipynb
+            - deep-learning/dl1_o_que_a_rede_calcula.ipynb
+            - deep-learning/dl2_como_a_rede_aprende.ipynb
+            - deep-learning/dl3_otimizadores.ipynb
+            - deep-learning/dl4_pipeline_de_treino.ipynb
+            - deep-learning/dl5_lightning_pytorch.ipynb
+            - deep-learning/dl6_arquiteturas.ipynb
+            - deep-learning/dl7_atencao.ipynb
+            - deep-learning/dl8_embeddings.ipynb
   page-footer:
-    left: "SpaceTech Bootcamp · Emanuel Goulart"
+    left: "SpaceTech Bootcamp · Build by Emanuel Goulart"
     right: "Built with Quarto"
 
 format:

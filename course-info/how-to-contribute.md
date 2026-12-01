@@ -61,6 +61,8 @@ Adicione um item no fim do arquivo:
   # image: images/nome-do-projeto.png                  # opcional: screenshot para o card
 ```
 
+Em `categories`, use apenas os nomes da lista no topo de `projects.yml`, escritos exatamente como estão: primeiro 1–2 **temas** (ex.: `Ilhas de Calor`, `Riscos e Desastres`), depois 1–3 **técnicas** (ex.: `Sensoriamento Remoto`, `Machine Learning`, `WebGIS`). Assim o filtro de categorias da página continua organizado.
+
 Informe pelo menos `site` ou `repo`. Com `site`, o card mostra uma prévia ao vivo da sua página; sem `site`, mostra um bloco com o link do repositório. Se o seu site for pesado (mapas grandes, muitos dados carregando ao vivo), salve um screenshot da página inicial em `capstone_projects/images/` e use o campo `image` — o card passa a mostrar a imagem em vez da prévia.
 
 ::: {.callout-note appearance="simple"}

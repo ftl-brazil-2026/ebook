@@ -328,3 +328,38 @@ $sidebar-bg: #f7f9fb;
   .capstone-more-arrow { font-size: 1.4rem; transition: transform .15s ease; }
   &:hover .capstone-more-arrow { transform: translateX(4px); }
 }
+
+/* ---------- Collapsible categories panel (Capstone page) ----------
+   Behaviour: script at the end of capstone_projects/_project-card.ejs */
+
+.quarto-listing-category-title.cat-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  cursor: pointer;
+  user-select: none;
+
+  &:focus-visible { outline: 2px solid $link-color; outline-offset: 2px; border-radius: 4px; }
+
+  .cat-chevron {
+    margin-left: auto;
+    font-size: .8rem;
+    transition: transform .2s ease;
+  }
+
+  // Selected category, shown as a small pill next to the title.
+  .cat-current {
+    font-size: .72rem;
+    font-weight: 500;
+    padding: .05rem .5rem;
+    border-radius: 999px;
+    background: $link-color;
+    color: #fff;
+  }
+}
+
+.cat-collapsed {
+  .quarto-listing-category { display: none; }
+  .cat-chevron { transform: rotate(-90deg); }
+}

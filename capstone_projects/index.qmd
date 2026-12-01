@@ -9,6 +9,7 @@ listing:
   categories: true
   filter-ui: true
   sort-ui: false
+  page-size: 1000   # no pagination: all projects live in one carousel
 toc: false
 ---
 
