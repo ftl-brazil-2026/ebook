@@ -1,0 +1,921 @@
+{
+ "source": "fundamentals_gis_rs/week1/spatial_analysis_of_vectors.ipynb",
+ "cells": {
+  "ce31ce41": {
+   "type": "markdown",
+   "pt_sha": "3ddbf59b1301",
+   "pt": "# Análise Espacial de Dados Vetoriais\n### Relações topológicas, distância, joins espaciais e agregação\n\n*Emanuel Goulart — today*",
+   "en": "# Spatial Analysis of Vector Data\n### Topological relationships, distance, spatial joins and aggregation\n\n*Emanuel Goulart — today*"
+  },
+  "950e3cb4": {
+   "type": "markdown",
+   "pt_sha": "c89755837197",
+   "pt": "::: {.callout-tip appearance=\"simple\"}\nPrefere rodar tudo num notebook em vez de acompanhar pelo site? [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/fundamentals_gis_rs/week1/spatial_analysis_of_vectors.ipynb) abre o esse notebook no colab.\n \n:::",
+   "en": "::: {.callout-tip appearance=\"simple\"}\nPrefer to run everything in a notebook instead of following along on the site? [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/fundamentals_gis_rs/week1/spatial_analysis_of_vectors.ipynb) opens this notebook in Colab.\n \n:::"
+  },
+  "d34e6f18": {
+   "type": "code",
+   "pt_sha": "1fe9ad28d860",
+   "pt": "#| include: false\nimport numpy as np\nimport pandas as pd\nimport geopandas as gpd\nimport matplotlib.pyplot as plt\nimport geobr\nimport osmnx as ox\nimport h3\nfrom shapely.geometry import Polygon\nfrom shapely.affinity import rotate, scale\nimport folium\n\nimport time\nimport osmnx as ox\nimport shapely\nfrom scipy.stats import gaussian_kde\n\n",
+   "en": null,
+   "skip": true
+  },
+  "109cd9f2": {
+   "type": "markdown",
+   "pt_sha": "e8879b1d5435",
+   "pt": "## Análise Espacial em Dados Vetoriais\n\nEsse notebook explora as operações espaciais mais usadas no dia a dia como as relações topológicas, distância, joins espaciais, agregação, zoneamento e transformações geométricas.\n\nPara o nosso estudo de casa, vamos utilizar a cidade de *Sinop* no *Mato Grosso*, combinando duas fontes de dados:\n\n- **`geobr`** — escolas (INEP) e estabelecimentos de saúde (CNES), dados oficiais e já geolocalizados.\n- **OpenStreetMap** (via `osmnx`) — a malha viária, para explorar interseções e conectividade.\n\n::: {.callout-note appearance=\"simple\"}\nEscolhemos Sinop arbitrariamente, é uma cidade média, longe do eixo Rio-São Paulo que domina a maioria dos exemplos de GIS por aí. Sinta-se livre pra trocar o `code_muni` abaixo pela sua própria cidade e rodar tudo de novo.\n:::",
+   "en": "## Spatial Analysis of Vector Data\n\nThis notebook explores the spatial operations used most often day to day, such as topological relationships, distance, spatial joins, aggregation, zoning and geometric transformations.\n\nFor our case study we will use the city of *Sinop* in *Mato Grosso*, combining two data sources:\n\n- **`geobr`** — schools (INEP) and health facilities (CNES): official, already geolocated data.\n- **OpenStreetMap** (via `osmnx`) — the road network, to explore intersections and connectivity.\n\n::: {.callout-note appearance=\"simple\"}\nWe picked Sinop arbitrarily: it is a mid-sized city, far from the Rio–São Paulo axis that dominates most GIS examples out there. Feel free to swap the `code_muni` below for your own city and run everything again.\n:::"
+  },
+  "4b798a8f": {
+   "type": "code",
+   "pt_sha": "117d1b8c108b",
+   "pt": "code_muni = 5107909  # Sinop, MT\nCRS_PROJETADO = \"EPSG:31981\"  # SIRGAS2000 / UTM zone 21S \n\nsinop = geobr.read_municipality(code_muni=code_muni, year=2020)\nschools = geobr.read_schools(year=2020, code_muni=code_muni)\nhealth = geobr.read_health_facilities(date=202304, code_muni=code_muni)\n\n# Vamos já projetar elas para a nossa zona UTM 21 S\ncode_muni = 5107909  # Sinop, MT\nCRS_PROJETADO = \"EPSG:31981\"  # SIRGAS2000 / UTM zone 21S \n\nsinop_proj = sinop.to_crs(CRS_PROJETADO)\nschools_proj = schools.to_crs(CRS_PROJETADO)\nhealth_proj = health.to_crs(CRS_PROJETADO)\n\nprint(f\"{len(schools)} escolas, {len(health)} estabelecimentos de saúde\")",
+   "subs": [
+    [
+     "# Vamos já projetar elas para a nossa zona UTM 21 S",
+     "# Let's project them right away to our UTM zone 21S"
+    ],
+    [
+     "print(f\"{len(schools)} escolas, {len(health)} estabelecimentos de saúde\")",
+     "print(f\"{len(schools)} schools, {len(health)} health facilities\")"
+    ]
+   ]
+  },
+  "413180e3": {
+   "type": "code",
+   "pt_sha": "46c7a2596863",
+   "pt": "\nfig, ax = plt.subplots(figsize=(7, 7))\nsinop.plot(ax=ax, color=\"#f0f0f0\", edgecolor=\"#898781\", linewidth=0.8)\nhealth.plot(ax=ax, markersize=6, color=\"#2a78d6\", alpha=0.5, label=\"Saúde (CNES)\")\nschools.plot(ax=ax, markersize=10, color=\"#e63946\", alpha=0.8, label=\"Escolas (INEP)\")\nax.legend(loc=\"lower left\")\nax.set_title(\"Sinop, MT\", fontsize=12, fontweight=\"bold\")\nax.set_axis_off()\nplt.show()",
+   "subs": [
+    [
+     "label=\"Saúde (CNES)\"",
+     "label=\"Health (CNES)\""
+    ],
+    [
+     "label=\"Escolas (INEP)\"",
+     "label=\"Schools (INEP)\""
+    ]
+   ]
+  },
+  "ec699804": {
+   "type": "code",
+   "pt_sha": "421bed50a759",
+   "pt": "import folium\n\nm = folium.Map(\n    location=[sinop.iloc[0].geometry.centroid.y, sinop.iloc[0].geometry.centroid.x],\n    zoom_start=12\n)\n\nfolium.GeoJson(\n    sinop,\n    name=\"Limite do município\",\n    style_function=lambda _: {\"fillOpacity\": 0, \"color\": \"#333333\", \"weight\": 2},\n).add_to(m)\n\nrede_map = {1: \"Federal\", 2: \"Estadual\", 3: \"Municipal\", 4: \"Privada\"}\ncores_rede = {1: \"#2a78d6\", 2: \"#e63946\", 3: \"#2a9d8f\", 4: \"#f4a261\"}\n\nschools_map = schools.copy()\nschools_map[\"rede\"] = schools_map[\"tp_dependencia\"].map(rede_map)\n\n# aqui adicionamos as escolas no folium \nfolium.GeoJson(\n    schools_map,\n    name=\"Escolas (Dados do INEP)\",\n    marker=folium.CircleMarker(radius=6, fill=True),\n    style_function=lambda feat: {\n        \"fillColor\": cores_rede.get(feat[\"properties\"][\"tp_dependencia\"], \"#999999\"),\n        \"color\": \"white\",\n        \"weight\": 0.6,\n        \"fillOpacity\": 0.8,\n    },\n    tooltip=folium.GeoJsonTooltip(\n        fields=[\"name_school\", \"rede\"],\n        aliases=[\"Escola:\", \"Rede:\"],\n        localize=True,\n    ),\n).add_to(m)\n\n# CNES tp_unidade cobre dezenas de códigos.  mapeamos (claude mapeou) os que aparecem em Sinop com as respectivas representacoes\ntipo_unidade_map = {\n    2: \"Centro de Saúde/UBS\", \n    4: \"Policlínica\", \n    5: \"Hospital Geral\",\n    22: \"Consultório Isolado\", \n    36: \"Clínica/Centro de Especialidade\",\n    39: \"SADT Isolado\", \n    40: \"Unidade Móvel Pré-Hospitalar\", \n    43: \"Farmácia\",\n    50: \"Vigilância Epidemiológica\", \n    68: \"Central de Notificação/Regulação\",\n    69: \"Central de Regulação Médica de Urgências\", \n    70: \"Central de Regulação do Acesso\",\n    72: \"Centro de Atenção Psicossocial\", 73: \"Centro de Apoio à Saúde da Família\",\n    74: \"Pronto Atendimento\", 77: \"Central de Regulação de Alta Complexidade\",\n    80: \"Laboratório de Saúde Pública\", 81: \"Central de Gestão em Saúde\",\n    84: \"Central de Abastecimento\", 85: \"Centro de Imunização\",\n}\n\n# aqui uma funcao map para corresponder de indice a nome da unidade de saude\nhealth_map = health.copy()\nhealth_map[\"tipo\"] = health_map[\"tp_unidade\"].map(tipo_unidade_map).fillna(\"Outro\")\n\nfolium.GeoJson(\n    health_map,\n    name=\"Saúde (CNES)\",\n    marker=folium.CircleMarker(radius=4, fill=True),\n    style_function=lambda _: {\n        \"fillColor\": \"#2a78d6\",\n        \"color\": \"white\",\n        \"weight\": 0.6,\n        \"fillOpacity\": 0.6,\n    },\n    tooltip=folium.GeoJsonTooltip(\n        fields=[\"no_fantasia\", \"tipo\"],\n        aliases=[\"Estabelecimento:\", \"Tipo:\"],\n        localize=True,\n    ),\n).add_to(m)\n\nfolium.LayerControl().add_to(m)\nm",
+   "subs": [
+    [
+     "name=\"Limite do município\"",
+     "name=\"Municipal boundary\""
+    ],
+    [
+     "# aqui adicionamos as escolas no folium ",
+     "# here we add the schools to folium "
+    ],
+    [
+     "name=\"Escolas (Dados do INEP)\"",
+     "name=\"Schools (INEP data)\""
+    ],
+    [
+     "aliases=[\"Escola:\", \"Rede:\"]",
+     "aliases=[\"School:\", \"Network:\"]"
+    ],
+    [
+     "# CNES tp_unidade cobre dezenas de códigos.  mapeamos (claude mapeou) os que aparecem em Sinop com as respectivas representacoes",
+     "# CNES tp_unidade covers dozens of codes. We mapped (Claude mapped) the ones that appear in Sinop to their descriptions"
+    ],
+    [
+     "# aqui uma funcao map para corresponder de indice a nome da unidade de saude",
+     "# a map function to go from code to health facility type name"
+    ],
+    [
+     "name=\"Saúde (CNES)\"",
+     "name=\"Health (CNES)\""
+    ],
+    [
+     "aliases=[\"Estabelecimento:\", \"Tipo:\"]",
+     "aliases=[\"Facility:\", \"Type:\"]"
+    ]
+   ]
+  },
+  "d020f455": {
+   "type": "markdown",
+   "pt_sha": "2135c4c159d1",
+   "pt": "## Operações Geométricas\n\nOperações geométricas refere-se a um conjunto de métodos que são utlizados para analisar e processar feições geométricas. Ele portanto corrobora em responder como dois ou mais objectos geograficos se relacionam entre si? eles se sobrepoem? se tocam? alguma intersecção? quão longe estão entre eles? \n\n### Centroid\n\nCentroide é o centro de massa da geometria, seja ela linha, polígono ou geometry collection. Extrair esse centróide é muito útil em diversos casos, como por exemplo para localizar 'labels' na figura, para servir de base em operações espaciais de outros polígonos e etc. Se você tentar calcular o centróide em um CRS não projetado, geopandas calcula mesmo assim, mas avisa que o resultado pode estar errado: grau não é uma unidade de distância uniforme, então o \"centro de massa\" calculado direto em lat/lon fica levemente deslocado do centro geométrico real. Os dados precisam estar projetados em um sistema de coordenadas projetado (UTM por exemplo) pra esse cálculo fazer sentido de verdade.",
+   "en": "## Geometric Operations\n\nGeometric operations are a set of methods used to analyze and process geometric features. They help answer how two or more geographic objects relate to each other: do they overlap? do they touch? do they intersect? how far apart are they?\n\n### Centroid\n\nThe centroid is the center of mass of a geometry, be it a line, a polygon or a geometry collection. Extracting the centroid is useful in many cases, for example to place labels on a figure, or as the basis for spatial operations with other polygons. If you compute the centroid in an unprojected CRS, GeoPandas still does it but warns you that the result may be wrong: a degree is not a uniform unit of distance, so a \"center of mass\" computed directly in lat/lon is slightly offset from the real geometric center. The data need to be in a projected coordinate system (UTM, for example) for this calculation to really make sense."
+  },
+  "0c31b8eb": {
+   "type": "code",
+   "pt_sha": "e4ad6544f628",
+   "pt": "#| label: fig-centroid-d\n#| fig-cap: \"Centroide do polígono de Sinop (estrela) e centro geométrico da distribuição de escolas (triângulo) -- ambos calculados já em CRS projetado.\"\n\ncentroide_sinop = sinop_proj.geometry.centroid.iloc[0]\ncentro_escolas = schools_proj.geometry.union_all().centroid\n\n# de volta pro CRS geográfico só pra plotar junto com o resto\ncentroide_sinop_geo = gpd.GeoSeries([centroide_sinop], crs=CRS_PROJETADO).to_crs(sinop.crs).iloc[0]\ncentro_escolas_geo = gpd.GeoSeries([centro_escolas], crs=CRS_PROJETADO).to_crs(sinop.crs).iloc[0]\n\nfig, ax = plt.subplots(figsize=(7, 7))\nsinop.plot(ax=ax, color=\"#f0f0f0\", edgecolor=\"#898781\", linewidth=0.8)\nschools.plot(ax=ax, markersize=6, color=\"#e63946\", alpha=0.35, label=\"Escolas (INEP)\")\nax.scatter(centroide_sinop_geo.x, centroide_sinop_geo.y, marker=\"*\", s=280,\n           color=\"#2a78d6\", edgecolor=\"black\", linewidth=0.5, zorder=5, label=\"Centroide do município\")\nax.scatter(centro_escolas_geo.x, centro_escolas_geo.y, marker=\"^\", s=140,\n           color=\"#e63946\", edgecolor=\"black\", linewidth=0.5, zorder=5, label=\"Centro das escolas\")\nax.legend(loc=\"lower left\")\nax.set_title(\"Centroide vs. centro geométrico da distribuição\", fontsize=12, fontweight=\"bold\")\nax.set_axis_off()\nplt.show()",
+   "subs": [
+    [
+     "#| fig-cap: \"Centroide do polígono de Sinop (estrela) e centro geométrico da distribuição de escolas (triângulo) -- ambos calculados já em CRS projetado.\"",
+     "#| fig-cap: \"Centroid of the Sinop polygon (star) and geometric center of the school distribution (triangle) -- both computed in a projected CRS.\""
+    ],
+    [
+     "# de volta pro CRS geográfico só pra plotar junto com o resto",
+     "# back to the geographic CRS just to plot with everything else"
+    ],
+    [
+     "label=\"Escolas (INEP)\"",
+     "label=\"Schools (INEP)\""
+    ],
+    [
+     "label=\"Centroide do município\"",
+     "label=\"Municipality centroid\""
+    ],
+    [
+     "label=\"Centro das escolas\"",
+     "label=\"Center of the schools\""
+    ],
+    [
+     "\"Centroide vs. centro geométrico da distribuição\"",
+     "\"Centroid vs. geometric center of the distribution\""
+    ]
+   ]
+  },
+  "9ae39dd8": {
+   "type": "code",
+   "pt_sha": "385b0b7a6746",
+   "pt": "#| label: fig-centroid\n#| fig-cap: \"Centroide dos municipios de mato grosso\"\n\nmuni = geobr.read_municipality(year=2020)\n\n# projetando no SIRGAS 2000 UTM 23 S\nmuni = muni.to_crs('EPSG:31983')\nmuni_mt = muni.loc[muni['abbrev_state']=='MT']\n\n## project to UTM 22S\nmuni_mt['centroide'] = muni_mt.geometry.centroid\n\nfig, ax = plt.subplots(figsize=(7,7))\nmuni_mt.plot(ax=ax)\nmuni_mt.geometry.centroid.plot(ax=ax,color=\"#7c2b2b\")\nax.set_axis_off()\nax.set_title('Municípios de MT e seus respectivos centróide')\nplt.show()",
+   "subs": [
+    [
+     "#| fig-cap: \"Centroide dos municipios de mato grosso\"",
+     "#| fig-cap: \"Centroids of the municipalities of Mato Grosso\""
+    ],
+    [
+     "# projetando no SIRGAS 2000 UTM 23 S",
+     "# projecting to SIRGAS 2000 UTM 23S"
+    ],
+    [
+     "ax.set_title('Municípios de MT e seus respectivos centróide')",
+     "ax.set_title('Municipalities of MT and their centroids')"
+    ]
+   ]
+  },
+  "5ad88df3": {
+   "type": "markdown",
+   "pt_sha": "74ef14c816fe",
+   "pt": "### Buffer\n\nBuffer é uma operação geométrica que cria uma zona ao redor de uma dada geometria, geralmente representando uma distância (raio de cobertura, zona de segurança, área de influência). Combinar buffer com interseção responde perguntas do tipo \"que áreas estão cobertas mais de uma vez?\" — por exemplo, existe algum ponto em Sinop dentro do raio de 1 km de *duas* escolas ao mesmo tempo?",
+   "en": "### Buffer\n\nA buffer is a geometric operation that creates a zone around a given geometry, usually representing a distance (coverage radius, safety zone, area of influence). Combining buffers with intersection answers questions like \"which areas are covered more than once?\" — for example, is there any place in Sinop within 1 km of *two* schools at the same time?"
+  },
+  "d161c93e": {
+   "type": "code",
+   "pt_sha": "8d54fa8a0e21",
+   "pt": "#| label: fig-buffer-overlap\n#| fig-cap: \"Buffer de 1 km ao redor de cada escola, no núcleo urbano de Sinop. Em vermelho, as regiões cobertas por duas ou mais escolas ao mesmo tempo.\"\n\nbuffers = schools_proj[[\"code_school\", \"geometry\"]].copy()\nbuffers[\"geometry\"] = buffers.buffer(1000)  # 1 km de raio\n\n# cruza os buffers com eles mesmos; code_school_1 < code_school_2 evita\n# contar a interseção de um buffer com ele mesmo e duplicar cada par (A∩B == B∩A)\npares = gpd.overlay(buffers, buffers, how=\"intersection\")\npares = pares[pares[\"code_school_1\"] < pares[\"code_school_2\"]]\ncobertura_dupla = pares.union_all()\n\n# zoom na região onde as sobreposições acontecem, em vez do município (~60 km) inteiro\n# minx, miny, maxx, maxy = cobertura_dupla.bounds\n# folga = 1500\n\nfig, ax = plt.subplots(figsize=(7, 7))\nsinop_proj.plot(ax=ax, color=\"#f0f0f0\", edgecolor=\"#898781\", linewidth=0.8)\nbuffers.plot(ax=ax, color=\"#2a78d6\", alpha=0.15, edgecolor=\"#2a78d6\", linewidth=0.4)\ngpd.GeoSeries([cobertura_dupla], crs=CRS_PROJETADO).plot(ax=ax, color=\"#e63946\", alpha=0.6)\nschools_proj.plot(ax=ax, markersize=8, color=\"black\")\n# ax.set_xlim(minx - folga, maxx + folga)\n# ax.set_ylim(miny - folga, maxy + folga)\nax.set_title(f\"{len(pares)} pares de escolas com buffer sobreposto (raio 1 km)\", fontsize=11, fontweight=\"bold\")\nax.set_axis_off()\nplt.show()",
+   "subs": [
+    [
+     "#| fig-cap: \"Buffer de 1 km ao redor de cada escola, no núcleo urbano de Sinop. Em vermelho, as regiões cobertas por duas ou mais escolas ao mesmo tempo.\"",
+     "#| fig-cap: \"1 km buffer around each school in Sinop's urban core. In red, the areas covered by two or more schools at the same time.\""
+    ],
+    [
+     "# 1 km de raio",
+     "# 1 km radius"
+    ],
+    [
+     "# cruza os buffers com eles mesmos; code_school_1 < code_school_2 evita",
+     "# intersect the buffers with themselves; code_school_1 < code_school_2 avoids"
+    ],
+    [
+     "# contar a interseção de um buffer com ele mesmo e duplicar cada par (A∩B == B∩A)",
+     "# counting a buffer's intersection with itself and duplicating each pair (A∩B == B∩A)"
+    ],
+    [
+     "# zoom na região onde as sobreposições acontecem, em vez do município (~60 km) inteiro",
+     "# zoom into the region where the overlaps happen, instead of the whole municipality (~60 km)"
+    ],
+    [
+     "pares de escolas com buffer sobreposto (raio 1 km)",
+     "pairs of schools with overlapping buffers (1 km radius)"
+    ]
+   ]
+  },
+  "7f07f767": {
+   "type": "code",
+   "pt_sha": "9e44ebe37da6",
+   "pt": "schools_buffer_geo = buffers.to_crs(\"EPSG:4326\")\n\nhealth_buffers = health_proj[[\"co_cnes\", \"no_fantasia\", \"geometry\"]].copy()\nhealth_buffers[\"geometry\"] = health_buffers.buffer(1000)  # 1 km de raio\nhealth_buffers_geo = health_buffers.to_crs(\"EPSG:4326\")\n\n## create a new folium map \nm = folium.Map(\n    location=[sinop.iloc[0].geometry.centroid.y, sinop.iloc[0].geometry.centroid.x],\n    zoom_start=13,\n)\n\nbuffers_geo = buffers.to_crs(\"EPSG:4326\") # reprojetando para um sistema WGS84 - GEOGRAFICO\n\nfolium.GeoJson(\n    buffers_geo,\n    name=\"Buffers (1 km)\",\n    style_function=lambda _: {\n        \"fillColor\": \"#2a78d6\", \"color\": \"#2a78d6\", \"weight\": 0.5, \"fillOpacity\": 0.15,\n    },\n).add_to(m)\n\n# aqui adicionamos as escolas no folium \nfolium.GeoJson(\n    schools_map,\n    name=\"Escolas (Dados do INEP)\",\n    marker=folium.CircleMarker(radius=6, fill=True),\n    style_function=lambda feat: {\n        \"fillColor\": cores_rede.get(feat[\"properties\"][\"tp_dependencia\"], \"#999999\"),\n        \"color\": \"white\",\n        \"weight\": 0.6,\n        \"fillOpacity\": 0.8,\n    },\n    tooltip=folium.GeoJsonTooltip(\n        fields=[\"name_school\", \"rede\"],\n        aliases=[\"Escola:\", \"Rede:\"],\n        localize=True,\n    ),\n).add_to(m)\n\nfolium.LayerControl().add_to(m)\nm\n",
+   "subs": [
+    [
+     "# 1 km de raio",
+     "# 1 km radius"
+    ],
+    [
+     "# reprojetando para um sistema WGS84 - GEOGRAFICO",
+     "# reprojecting to WGS84 - GEOGRAPHIC"
+    ],
+    [
+     "# aqui adicionamos as escolas no folium ",
+     "# here we add the schools to folium "
+    ],
+    [
+     "name=\"Escolas (Dados do INEP)\"",
+     "name=\"Schools (INEP data)\""
+    ],
+    [
+     "aliases=[\"Escola:\", \"Rede:\"]",
+     "aliases=[\"School:\", \"Network:\"]"
+    ]
+   ]
+  },
+  "131295fe": {
+   "type": "markdown",
+   "pt_sha": "fb285eb81918",
+   "pt": "### União e Dissolve\n\nAlgumas operações serve para unir as geometrias ou dissolve-las a um nível de agregação para formar outros. Você pode dissolver as geometrias das cidades para formar um estado ou região, por exemplo. Olhando de perto, `union_all()` funde todas as geometrias em única geometria. Ele faz isso sem olhar pra nenhum atributo. Já o `dissolve(by=...)` faz a mesma fusão por baixo dos panos, mas primeiro agrupa as linhas pelo dado atributo. As duas funções tem como parâmetro o método `method`: `\"unary\"` (padrão, robusto, funciona mesmo com geometrias sobrepostas) ou `\"coverage\"` ,bem mais rápido, mas só vale pra polígonos que já formam uma cobertura sem sobreposição, tipo limites administrativos vizinhos, se você usa as geometrias do CAR aqui vai ser encrenca.",
+   "en": "### Union and Dissolve\n\nSome operations merge geometries, or dissolve them to a level of aggregation to form new ones. You can dissolve city geometries to form a state or region, for example. Looking closely, `union_all()` merges all geometries into a single geometry, without looking at any attribute. `dissolve(by=...)` does the same merge under the hood, but first groups the rows by the given attribute. Both functions take a `method` parameter: `\"unary\"` (the default: robust, works even with overlapping geometries) or `\"coverage\"`, which is much faster but only valid for polygons that already form a non-overlapping coverage, like neighboring administrative boundaries. If you use CAR (rural property) geometries here, you'll be in trouble."
+  },
+  "8788deea": {
+   "type": "code",
+   "pt_sha": "4814012b6b89",
+   "pt": "#| label: fig-dissolve\n#| fig-cap: \"Área de influência (buffer de 400 m) de cada escola, no núcleo urbano de Sinop. À esquerda, union_all() funde tudo numa geometria só. À direita, dissolve(by='rede') agrupa antes de unir, preservando a rede de ensino.\"\n\ndependencia_map = {1: \"Federal\", \n                    2: \"Estadual\",\n                     3: \"Municipal\", \n                     4: \"Privada\"}\nschools_proj[\"rede\"] = schools_proj[\"tp_dependencia\"].map(dependencia_map)\n\ninfluencia = schools_proj[[\"rede\", \n                            \"geometry\"]].copy()\ninfluencia[\"geometry\"] = influencia.buffer(400)\n\nuniao_total = influencia.union_all()\n\n# aqui dissolvendo pelos tipos de escola\ndissolve_por_rede = influencia.dissolve(by=\"rede\").reset_index()\n\n# os buffers (400 m) somem de vista numa figura do município inteiro (~60 km) --\n# damos zoom no maior na area central da cidade (onde contem mais pontos) resultante da união, que é exatamente o núcleo\n# urbano denso (as escolas isoladas na zona rural viram círculos minúsculos à parte)\nmaior_blob = max(uniao_total.geoms, key=lambda g: g.area)\nminx, miny, maxx, maxy = maior_blob.bounds\nfolga = 500\n\nfig, axes = plt.subplots(1, 2, figsize=(13, 6))\n\nfor ax in axes:\n    sinop_proj.plot(ax=ax, color=\"#f0f0f0\", edgecolor=\"#898781\", linewidth=0.6)\n    ax.set_xlim(minx - folga, maxx + folga)\n    ax.set_ylim(miny - folga, maxy + folga)\n    ax.set_axis_off()\n\ngpd.GeoSeries([uniao_total], crs=CRS_PROJETADO).plot(ax=axes[0], color=\"#e63946\", alpha=0.6)\naxes[0].set_title(\"Union All\")\n\ndissolve_por_rede.plot(ax=axes[1], column=\"rede\", categorical=True, cmap=\"Set2\",\n                        alpha=0.75, legend=True, legend_kwds={\"title\": \"Rede\", \"loc\": \"lower left\"})\naxes[1].set_title(\"Dissolve by Tipos de Escola\")\n\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "#| fig-cap: \"Área de influência (buffer de 400 m) de cada escola, no núcleo urbano de Sinop. À esquerda, union_all() funde tudo numa geometria só. À direita, dissolve(by='rede') agrupa antes de unir, preservando a rede de ensino.\"",
+     "#| fig-cap: \"Area of influence (400 m buffer) of each school in Sinop's urban core. Left: union_all() merges everything into a single geometry. Right: dissolve(by='rede') groups before merging, preserving the school network (federal, state, municipal, private).\""
+    ],
+    [
+     "# aqui dissolvendo pelos tipos de escola",
+     "# dissolving by school type"
+    ],
+    [
+     "# os buffers (400 m) somem de vista numa figura do município inteiro (~60 km) --",
+     "# the buffers (400 m) vanish in a figure of the whole municipality (~60 km) --"
+    ],
+    [
+     "# damos zoom no maior na area central da cidade (onde contem mais pontos) resultante da união, que é exatamente o núcleo",
+     "# so we zoom into the largest blob from the union, in the city center (where most points are), which is exactly the dense"
+    ],
+    [
+     "# urbano denso (as escolas isoladas na zona rural viram círculos minúsculos à parte)",
+     "# urban core (isolated rural schools become tiny separate circles)"
+    ],
+    [
+     "legend_kwds={\"title\": \"Rede\", \"loc\": \"lower left\"}",
+     "legend_kwds={\"title\": \"Network\", \"loc\": \"lower left\"}"
+    ],
+    [
+     "axes[1].set_title(\"Dissolve by Tipos de Escola\")",
+     "axes[1].set_title(\"Dissolve by School Type\")"
+    ]
+   ]
+  },
+  "674a22a5": {
+   "type": "markdown",
+   "pt_sha": "34676281179b",
+   "pt": "### Convex Hull\n\nO convex hull é o menor polígono convexo que contém todos os pontos de um conjunto. Imagine esticar um elástico em volta de todos os pontos e deixar ele encolher até tocar só nos mais externos. Vamos ilustrar isso a partir dos pontos das escolas de Sinop.",
+   "en": "### Convex Hull\n\nThe convex hull is the smallest convex polygon that contains all the points of a set. Imagine stretching a rubber band around all the points and letting it shrink until it only touches the outermost ones. Let's illustrate this with the school locations in Sinop."
+  },
+  "6f5fdab5": {
+   "type": "code",
+   "pt_sha": "4d7d7fbd9001",
+   "pt": "#| label: fig-convex-hull\n#| fig-cap: \"Convex hull das escolas de Sinop: o menor polígono convexo que contém todos os pontos.\"\n\nhull = schools_proj.geometry.union_all().convex_hull\n\nfig, ax = plt.subplots(figsize=(7, 7))\nsinop_proj.plot(ax=ax, color=\"#f0f0f0\", edgecolor=\"#898781\", linewidth=0.8)\ngpd.GeoSeries([hull], crs=CRS_PROJETADO).plot(ax=ax, color=\"#f4a261\", alpha=0.4, edgecolor=\"#e76f51\", linewidth=1.2)\nschools_proj.plot(ax=ax, markersize=10, color=\"#e63946\", label=\"Escolas (INEP)\")\nax.legend(loc=\"lower left\")\nax.set_title(\"Convex hull das escolas de Sinop\", fontsize=12, fontweight=\"bold\")\nax.set_axis_off()\nplt.show()",
+   "subs": [
+    [
+     "#| fig-cap: \"Convex hull das escolas de Sinop: o menor polígono convexo que contém todos os pontos.\"",
+     "#| fig-cap: \"Convex hull of Sinop's schools: the smallest convex polygon that contains all the points.\""
+    ],
+    [
+     "label=\"Escolas (INEP)\"",
+     "label=\"Schools (INEP)\""
+    ],
+    [
+     "\"Convex hull das escolas de Sinop\"",
+     "\"Convex hull of Sinop's schools\""
+    ]
+   ]
+  },
+  "1ee38242": {
+   "type": "markdown",
+   "pt_sha": "5775c659469c",
+   "pt": "## Relações topológicas\n\nRelações topológicas servem para compreender como duas geometrias se relacionam no espaço: `intersects` (encosta em qualquer parte), `within` (está totalmente dentro), `touches` (encosta só na borda, sem sobrepor), `disjoint` (não tem relação nenhuma). Repare que `intersects` é simétrica (se X intersecta Y, Y intersecta X), mas `within`/`contains` não são.\n\nVamos usar isso pra classificar as escolas de Sinop em **urbanas** (dentro de um raio de 2,5 km do centro) e **rurais** (fora dele).",
+   "en": "## Topological relationships\n\nTopological relationships describe how two geometries relate in space: `intersects` (touches in any way), `within` (is completely inside), `touches` (only touches at the boundary, without overlapping), `disjoint` (no relationship at all). Note that `intersects` is symmetric (if X intersects Y, Y intersects X), but `within`/`contains` are not.\n\nLet's use this to classify Sinop's schools as **urban** (within a radius of the center) and **rural** (outside it)."
+  },
+  "0f634a43": {
+   "type": "code",
+   "pt_sha": "71686116d4ac",
+   "pt": "# estabelecendo um ponto no centro de Sinop\ncentro = gpd.GeoSeries(\n    [gpd.points_from_xy([-55.5089], [-11.8642])[0]], crs=\"EPSG:4326\"\n).to_crs(CRS_PROJETADO)\n\narea_urbana = centro.buffer(5000).iloc[0]  # 5 km, já em metros\n\n## aqui a analise topologica\n## se a escola esta dentro da area urbana ( nosso buffer the 5km) entao urbana, senao rural \nschools_proj[\"zona\"] = np.where(schools_proj.within(area_urbana), \"urbana\", \"rural\")\n\n# printa o numero de escolas na area urbana \nprint(schools_proj[\"zona\"].value_counts())\n",
+   "subs": [
+    [
+     "# estabelecendo um ponto no centro de Sinop",
+     "# setting a point at the center of Sinop"
+    ],
+    [
+     "# 5 km, já em metros",
+     "# 5 km, already in meters"
+    ],
+    [
+     "## aqui a analise topologica",
+     "## here is the topological analysis"
+    ],
+    [
+     "## se a escola esta dentro da area urbana ( nosso buffer the 5km) entao urbana, senao rural ",
+     "## if the school is within the urban area (our 5 km buffer) it is urban (\"urbana\"), otherwise rural "
+    ],
+    [
+     "# printa o numero de escolas na area urbana ",
+     "# print the number of schools in each zone "
+    ]
+   ]
+  },
+  "7a2a2cdf": {
+   "type": "code",
+   "pt_sha": "94e09cb8bb22",
+   "pt": "## Agora vamos plots \nfig, ax = plt.subplots(figsize=(7, 7))\n\n# delineacao do municipio \nsinop.plot(ax=ax, color=\"#f0f0f0\", edgecolor=\"#898781\", linewidth=0.8)\n\n# area_urbana é um shapely Polygon \"puro\", não um GeoDataFrame\n# por isso não tem .plot(); e está em CRS_PROJETADO (metros), então reprojetamos de volta\n# pro CRS geográfico de sinop/schools/health antes de plotar, senão as escalas não batem\narea_urbana_geo = gpd.GeoSeries([area_urbana], \n                    crs=CRS_PROJETADO).to_crs(sinop.crs).iloc[0]\n# o truque pra quando nao eh geopandas, ou entao converta para geopandas\nax.fill(*area_urbana_geo.exterior.xy, \n            color=\"#cdea0eb9\",          \n          edgecolor=\"#d4caa7\", \n            linewidth=0.6)\n\nhealth.plot(ax=ax, markersize=6, color=\"#2a78d6\", alpha=0.5, label=\"Saúde (CNES)\")\n\nschools.plot(ax=ax, markersize=10, color=\"#e63946\", alpha=0.8, label=\"Escolas (INEP)\")\nax.legend(loc=\"lower left\")\nax.set_title(\"Sinop, MT\", fontsize=12, fontweight=\"bold\")\nax.set_axis_off()\nplt.show()",
+   "subs": [
+    [
+     "## Agora vamos plots ",
+     "## Now let's plot "
+    ],
+    [
+     "# delineacao do municipio ",
+     "# municipal boundary "
+    ],
+    [
+     "# area_urbana é um shapely Polygon \"puro\", não um GeoDataFrame",
+     "# area_urbana is a \"plain\" shapely Polygon, not a GeoDataFrame"
+    ],
+    [
+     "# por isso não tem .plot(); e está em CRS_PROJETADO (metros), então reprojetamos de volta",
+     "# so it has no .plot(); and it is in CRS_PROJETADO (meters), so we reproject it back"
+    ],
+    [
+     "# pro CRS geográfico de sinop/schools/health antes de plotar, senão as escalas não batem",
+     "# to the geographic CRS of sinop/schools/health before plotting, otherwise the scales won't match"
+    ],
+    [
+     "# o truque pra quando nao eh geopandas, ou entao converta para geopandas",
+     "# the trick for when it is not GeoPandas (or convert it to GeoPandas)"
+    ],
+    [
+     "label=\"Saúde (CNES)\"",
+     "label=\"Health (CNES)\""
+    ],
+    [
+     "label=\"Escolas (INEP)\"",
+     "label=\"Schools (INEP)\""
+    ]
+   ]
+  },
+  "520a6f84": {
+   "type": "markdown",
+   "pt_sha": "3a2e7f5fd9cc",
+   "pt": "::: {.callout-note appearance=\"simple\"}\nNão mosca!\n\nSe você ainda não está a vontade com as relações topológicas, então da uma olhada na nossa aula de python+GIS, onde olhamos com muito mais calma e a fundo essas relações. Aula 1 e Aula 2. [Python+GIS](https://github.com/ftl-brazil-2026/gis-python-basics/blob/main/python_gis_1.ipynb)\n:::",
+   "en": "::: {.callout-note appearance=\"simple\"}\nDon't fall behind!\n\nIf you're not comfortable with topological relationships yet, take a look at our Python+GIS classes, where we go through these relationships much more slowly and in depth: Class 1 and Class 2. [Python+GIS](https://github.com/ftl-brazil-2026/gis-python-basics/blob/main/python_gis_1.ipynb)\n:::"
+  },
+  "be42a355": {
+   "type": "markdown",
+   "pt_sha": "86d3e9852f1b",
+   "pt": "### Transformações afins\n\nRotação, escala, translação e cisalhamento — operações que distorcem uma geometria sem recalcular nada a partir dos dados originais, só aplicando uma matriz na geometria já existente. Útil pra ajustar geometrias mal-alinhadas ou simplesmente pra entender o que cada operação faz:",
+   "en": "### Affine transformations\n\nRotation, scaling, translation and shearing: operations that distort a geometry without recomputing anything from the original data, just by applying a matrix to the existing geometry. Useful for adjusting misaligned geometries, or simply for understanding what each operation does:"
+  },
+  "1b108c88": {
+   "type": "code",
+   "pt_sha": "d1038e0a58c8",
+   "pt": "#| label: fig-affine\n#| fig-cap: \"A mesma geometria (limite de Sinop): original, rotacionada 45° e escalada pela metade — sempre em torno do próprio centro.\"\n\ngeom = sinop_proj.geometry.iloc[0]\n\ngeom_rotacionada = rotate(geom, 45, origin=\"centroid\")\ngeom_escalada = scale(geom, xfact=0.5, yfact=0.5, origin=\"centroid\")\n\nfig, axes = plt.subplots(1, 3, figsize=(13, 5))\nfor ax, g, title in zip(\n    axes, [geom, geom_rotacionada, geom_escalada], [\"Original\", \"Rotação 45°\", \"Escala 0.5x\"]\n):\n    gpd.GeoSeries([geom], crs=CRS_PROJETADO).boundary.plot(ax=ax, color=\"#dcdad2\", linewidth=0.8)\n    gpd.GeoSeries([g], crs=CRS_PROJETADO).plot(ax=ax, color=\"#e63946\", alpha=0.6)\n    ax.set_title(title)\n    ax.set_aspect(\"equal\")\n    ax.set_axis_off()\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "#| fig-cap: \"A mesma geometria (limite de Sinop): original, rotacionada 45° e escalada pela metade — sempre em torno do próprio centro.\"",
+     "#| fig-cap: \"The same geometry (Sinop's boundary): original, rotated 45° and scaled by half, always around its own center.\""
+    ],
+    [
+     "[\"Original\", \"Rotação 45°\", \"Escala 0.5x\"]",
+     "[\"Original\", \"Rotation 45°\", \"Scale 0.5x\"]"
+    ]
+   ]
+  },
+  "2624e3ce": {
+   "type": "markdown",
+   "pt_sha": "489c2bdb4c08",
+   "pt": "## Relações de distância\n\nDiferente das relações topológicas que são por natureza boleanas (verdadeiro/falso), relações de **distância** são contínuas. Além disso, existem algumas nuances que precisam ser consideradas dependendo do tipo de vetor que estamos analisando. Certamento a distancia entre dois points é a famosa distância euclideana, muito já batida e amassada pela algebra linear.\n\n![Source:Wikipedia - Euclidean Distance](images/Euclidean_distance_2d.svg){fig-align=\"center\"}\n\nContudo, observamos a distancia entre duas retas, ou a distancia entre um ponto e um polígono, e então a nuance toma conta. Vamos considerar que a distância entre um ponto e um polígono mais próximas entre os dois elementos. \n\n![Source:Arcgis - Arcmap Documentacao](images/GUID-6FD5566F-FE23-4289-AA6D-AC1A6CA0CF6E-web.png){fig-align=\"center\"}\n\n\n\nMão na massa:\n\n### **qual a distância de cada escola até o estabelecimento de saúde mais próximo?**",
+   "en": "## Distance relationships\n\nUnlike topological relationships, which are boolean by nature (true/false), **distance** relationships are continuous. There are also some nuances to consider depending on the type of vector we are analyzing. The distance between two points is, of course, the famous Euclidean distance, well-trodden ground in linear algebra.\n\n![Source:Wikipedia - Euclidean Distance](images/Euclidean_distance_2d.svg){fig-align=\"center\"}\n\nHowever, when we look at the distance between two lines, or between a point and a polygon, the nuance kicks in. We take the distance between a point and a polygon to be the distance between their closest parts.\n\n![Source:Arcgis - Arcmap Documentation](images/GUID-6FD5566F-FE23-4289-AA6D-AC1A6CA0CF6E-web.png){fig-align=\"center\"}\n\n\n\nHands on:\n\n### **what is the distance from each school to the nearest health facility?**"
+  },
+  "4ef68fe6": {
+   "type": "code",
+   "pt_sha": "ccfe963e7246",
+   "pt": "## Importante aqui, olha para a reducao utilizando o minimo\ndist_para_saude = schools_proj.geometry.apply(\n    lambda pt: health_proj.distance(pt).min()\n)\n\nprint(f\"Distância média até a saúde mais próxima: {dist_para_saude.mean():.0f} m\")\nprint(f\"Escola mais isolada: {dist_para_saude.max():.0f} m\")\nprint(f\"Escola mais proxima: {dist_para_saude.min():.0f} m\")",
+   "subs": [
+    [
+     "## Importante aqui, olha para a reducao utilizando o minimo",
+     "## Important: note the reduction using the minimum"
+    ],
+    [
+     "\"Distância média até a saúde mais próxima:",
+     "\"Mean distance to the nearest health facility:"
+    ],
+    [
+     "\"Escola mais isolada:",
+     "\"Most isolated school:"
+    ],
+    [
+     "\"Escola mais proxima:",
+     "\"Closest school:"
+    ]
+   ]
+  },
+  "4e4865b9": {
+   "type": "markdown",
+   "pt_sha": "e1e0dccbcf3b",
+   "pt": "## Spatial Join\n\n![Screenshot 2026-08-27 at 16.06.34.png](<attachment:Screenshot 2026-08-27 at 16.06.34.png>)\n\nSource: [Spatial Join - Python GIS](https://pythongis.org/part2/chapter-06/nb/06-spatial-join.html)",
+   "en": "## Spatial Join\n\n![Screenshot 2026-08-27 at 16.06.34.png](<attachment:Screenshot 2026-08-27 at 16.06.34.png>)\n\nSource: [Spatial Join - Python GIS](https://pythongis.org/part2/chapter-06/nb/06-spatial-join.html)"
+  },
+  "94e15382": {
+   "type": "code",
+   "pt_sha": "2f7992d49236",
+   "pt": "# gpd.sjoin junta atributos com base numa relação espacial (within predicado usado aqui),\n\nsaude_buffers = health_proj[[\"no_fantasia\", \"geometry\"]].copy()\nsaude_buffers[\"geometry\"] = saude_buffers.buffer(1000)  # 1 km de raio de cobertura\n\nescolas_cobertas = gpd.sjoin(schools_proj, saude_buffers, predicate=\"within\")\n\nprint(f\"{escolas_cobertas['code_school'].nunique()} de {len(schools_proj)} escolas estão \"\n      f\"dentro do raio de cobertura de pelo menos um estabelecimento de saúde\")\nescolas_cobertas[[\"name_school\", \"no_fantasia\"]].head()",
+   "subs": [
+    [
+     "# gpd.sjoin junta atributos com base numa relação espacial (within predicado usado aqui),",
+     "# gpd.sjoin joins attributes based on a spatial relationship (the within predicate here),"
+    ],
+    [
+     "# 1 km de raio de cobertura",
+     "# 1 km coverage radius"
+    ],
+    [
+     "print(f\"{escolas_cobertas['code_school'].nunique()} de {len(schools_proj)} escolas estão \"",
+     "print(f\"{escolas_cobertas['code_school'].nunique()} of {len(schools_proj)} schools are \""
+    ],
+    [
+     "f\"dentro do raio de cobertura de pelo menos um estabelecimento de saúde\")",
+     "f\"within the coverage radius of at least one health facility\")"
+    ]
+   ]
+  },
+  "852b8ed4": {
+   "type": "markdown",
+   "pt_sha": "b0ba03c8856e",
+   "pt": "## Joins espaciais por distância\n\nUm **join espacial** funciona como um join de atributos (tema batido para quem conhece tabelas relacionais), só que o critério de join é uma relação espacial em vez de uma chave em comum. `sjoin_nearest` responde a pergunta do capítulo anterior, mas devolve um `GeoDataFrame`, com a opção de limitar a um raio máximo (`max_distance`), o que é útil pra não juntar pontos longe demais de fazer sentido:",
+   "en": "## Spatial joins by distance\n\nA **spatial join** works like an attribute join (familiar ground if you know relational tables), except that the join criterion is a spatial relationship instead of a shared key. `sjoin_nearest` answers the question from the previous section, but returns a `GeoDataFrame`, with the option of limiting it to a maximum radius (`max_distance`), which is useful to avoid joining points that are too far apart to make sense:"
+  },
+  "6a3c4e02": {
+   "type": "code",
+   "pt_sha": "787892ab7c50",
+   "pt": "schools_com_saude = gpd.sjoin_nearest(\n    schools_proj,\n    health_proj[[\"geometry\", \"no_fantasia\"]],\n    distance_col=\"dist_saude_mais_proxima\",\n    max_distance=5000,  # não junta nada além de 5 km\n)\n\nschools_com_saude[[\"name_school\", \"no_fantasia\", \"dist_saude_mais_proxima\"]].sort_values(\n    \"dist_saude_mais_proxima\", ascending=False\n).head(5)",
+   "subs": [
+    [
+     "# não junta nada além de 5 km",
+     "# don't join anything beyond 5 km"
+    ]
+   ]
+  },
+  "12fb341f": {
+   "type": "markdown",
+   "pt_sha": "4f5b3609c845",
+   "pt": "## Agregação espacial\n\n**Agregação espacial** resume valores de um objeto (o \"alvo\") agrupando pela geometria de outro (a \"fonte\").  A geometria da fonte é quem define os grupos, e o resultado herda a geometria *dela*, não a do alvo. Vamos agregar pelo grupo mais simples que já temos: urbana vs. rural.",
+   "en": "## Spatial aggregation\n\n**Spatial aggregation** summarizes values of one object (the \"target\") by grouping them by the geometry of another (the \"source\"). The source geometry defines the groups, and the result inherits *its* geometry, not the target's. Let's aggregate by the simplest grouping we already have: urban vs. rural."
+  },
+  "9f97a0a1": {
+   "type": "code",
+   "pt_sha": "ff2e30644d60",
+   "pt": "resumo_zona = (\n    schools_com_saude\n    .groupby(\"zona\")\n    .agg(\n        n_escolas=(\"code_school\", \"count\"),\n        dist_media_saude=(\"dist_saude_mais_proxima\", \"mean\"),\n        dist_max_saude=(\"dist_saude_mais_proxima\", \"max\"),\n        # faca aqui a minima distancia \n    )\n    .round(0)\n)\nresumo_zona",
+   "subs": [
+    [
+     "# faca aqui a minima distancia ",
+     "# add the minimum distance here "
+    ]
+   ]
+  },
+  "289cfcee": {
+   "type": "markdown",
+   "pt_sha": "d8a08cbf0c5e",
+   "pt": "# Nearest Neighboors (Vizinhos mais proximos)",
+   "en": "# Nearest Neighbors"
+  },
+  "dd853c3d": {
+   "type": "markdown",
+   "pt_sha": "ee18e0375bb5",
+   "pt": "Nearest Neighboors começa a tratar de um ponto importante da análise de dados espaciais, a relação de um ponto em respeito aos seus vizinhos. \n\nIsso vem de uma noção construída pela primeira Lei da Geografia proposta por Tobler.\n\n### A Primeira Lei da Geografia\n\n> \"Everything is related to everything else, but near things are more related than distant things.\"\n> — Waldo Tobler, 1970\n\nEssa frase — hoje conhecida como a **Primeira Lei da Geografia** de Tobler — é basicamente a justificativa de por que \"proximidade\" é uma das perguntas mais básicas (e mais úteis) que dá pra fazer sobre dado espacial. \"Qual é o ponto mais próximo?\" parece trivial, mas é a base de coisas como: qual escola atende esse bairro, onde fica a parada de ônibus mais perto de casa, quão bem distribuído está um serviço público pela cidade.\n\n[Descrição do conceito de Tobler](https://math.univ-lyon1.fr/~alachal/diaporamas/diaporama_cartographie3/Tobler_First_Law_Geography.htm)\n\n![neearest neighboor](<attachment:Screenshot 2026-08-27 at 16.59.17.png>)\nFonte: [Python GIS Course](https://pythongis.org/part2/chapter-06/nb/06-spatial-join.html)",
+   "en": "Nearest neighbors start to address an important point of spatial data analysis: how a point relates to its neighbors.\n\nThis comes from the idea behind Tobler's First Law of Geography.\n\n### The First Law of Geography\n\n> \"Everything is related to everything else, but near things are more related than distant things.\"\n> — Waldo Tobler, 1970\n\nThis sentence, now known as Tobler's **First Law of Geography**, is basically the reason why \"proximity\" is one of the most basic (and most useful) questions you can ask about spatial data. \"Which point is closest?\" seems trivial, but it underpins things like: which school serves this neighborhood, where is the bus stop closest to home, how well distributed is a public service across the city.\n\n[Description of Tobler's concept](https://math.univ-lyon1.fr/~alachal/diaporamas/diaporama_cartographie3/Tobler_First_Law_Geography.htm)\n\n![nearest neighbor](<attachment:Screenshot 2026-08-27 at 16.59.17.png>)\nSource: [Python GIS Course](https://pythongis.org/part2/chapter-06/nb/06-spatial-join.html)"
+  },
+  "50d04790": {
+   "type": "markdown",
+   "pt_sha": "0a350433639b",
+   "pt": "::: {.callout-note appearance=\"simple\"}\nSinop tem poucos pontos de ônibus mapeados no OpenStreetMap -- comum em cidades menores/mais novas, onde o mapeamento colaborativo de transporte público ainda é escasso. Pra essa análise de vizinho mais próximo, precisamos de uma malha de pontos de ônibus mais densa: trocamos para **Maceió, Alagoas**, mantendo as escolas via `geobr`.\n:::",
+   "en": "::: {.callout-note appearance=\"simple\"}\nSinop has few bus stops mapped in OpenStreetMap, which is common in smaller/newer cities where collaborative mapping of public transport is still sparse. For this nearest neighbor analysis we need a denser set of bus stops, so we switch to **Maceió, Alagoas**, keeping the schools from `geobr`.\n:::"
+  },
+  "cfe7b097": {
+   "type": "code",
+   "pt_sha": "ebb6f04f50ba",
+   "pt": "CRS_PROJETADO = \"EPSG:31985\"  # SIRGAS2000 / UTM zone 25S  - Maceió, AL\ncode_muni = 2704302  # Maceió, AL\n\nmaceio = geobr.read_municipality(code_muni=code_muni, year=2020)\nescolas = geobr.read_schools(year=2020, code_muni=code_muni)\n\n# pontos de ônibus, direto do OSM, dentro do polígono do município\npontos_onibus = ox.features_from_polygon(maceio.iloc[0].geometry, tags={\"highway\": \"bus_stop\"})\npontos_onibus = pontos_onibus[pontos_onibus.geom_type == \"Point\"].reset_index(drop=True)\n\nprint(f\"{len(pontos_onibus)} pontos de ônibus, {len(escolas)} escolas\")",
+   "subs": [
+    [
+     "# pontos de ônibus, direto do OSM, dentro do polígono do município",
+     "# bus stops, straight from OSM, inside the municipality polygon"
+    ],
+    [
+     "print(f\"{len(pontos_onibus)} pontos de ônibus, {len(escolas)} escolas\")",
+     "print(f\"{len(pontos_onibus)} bus stops, {len(escolas)} schools\")"
+    ]
+   ]
+  },
+  "6e72e124": {
+   "type": "code",
+   "pt_sha": "8fd6a92b27f0",
+   "pt": "#| label: fig-overview-nn\n#| fig-cap: \"Maceió, AL: pontos de ônibus (OSM) e escolas (INEP/geobr).\"\n\nfig, ax = plt.subplots(figsize=(8, 8))\nmaceio.plot(ax=ax, color=\"#f7f7f5\", edgecolor=\"#898781\", linewidth=1)\npontos_onibus.plot(ax=ax, markersize=4, color=\"#2a78d6\", alpha=0.6, label=f\"Ônibus ({len(pontos_onibus)})\")\nescolas.plot(ax=ax, markersize=8, color=\"#e63946\", label=f\"Escolas ({len(escolas)})\")\nax.legend(loc=\"lower left\")\nax.set_title(\"Maceió, AL\", fontsize=12, fontweight=\"bold\")\nax.set_axis_off()\nplt.show()",
+   "subs": [
+    [
+     "#| fig-cap: \"Maceió, AL: pontos de ônibus (OSM) e escolas (INEP/geobr).\"",
+     "#| fig-cap: \"Maceió, AL: bus stops (OSM) and schools (INEP/geobr).\""
+    ],
+    [
+     "label=f\"Ônibus ({len(pontos_onibus)})\"",
+     "label=f\"Bus stops ({len(pontos_onibus)})\""
+    ],
+    [
+     "label=f\"Escolas ({len(escolas)})\"",
+     "label=f\"Schools ({len(escolas)})\""
+    ]
+   ]
+  },
+  "38ab9a3c": {
+   "type": "markdown",
+   "pt_sha": "965bbdfd51e5",
+   "pt": "## O vizinho mais próximo\n\nAntes de usar qualquer função pronta, vale entender o que \"vizinho mais próximo\" realmente significa: pra **um** ponto de ônibus, calcular a distância até **todas** as escolas, e pegar a menor.",
+   "en": "## The nearest neighbor\n\nBefore using any ready-made function, it's worth understanding what \"nearest neighbor\" really means: for **one** bus stop, compute the distance to **all** schools and take the smallest."
+  },
+  "6fa36830": {
+   "type": "code",
+   "pt_sha": "3be124d6ead9",
+   "pt": "onibus_proj = pontos_onibus.to_crs(CRS_PROJETADO)\nescolas_proj = escolas.to_crs(CRS_PROJETADO)\n\n# aqui pega apenas o primeiro ponto\num_ponto = onibus_proj.geometry.iloc[0]\n\n# calcula a distancia de todas as escolas para esse ponto\ndistancias = escolas_proj.geometry.distance(um_ponto)\n\nprint(f\"Escola mais próxima desse ponto de ônibus: {distancias.min():.0f} m\")\nprint(f\"Escola mais distante desse mesmo ponto:    {distancias.max():.0f} m\")",
+   "subs": [
+    [
+     "# aqui pega apenas o primeiro ponto",
+     "# take only the first point"
+    ],
+    [
+     "# calcula a distancia de todas as escolas para esse ponto",
+     "# compute the distance from every school to this point"
+    ],
+    [
+     "\"Escola mais próxima desse ponto de ônibus:",
+     "\"Closest school to this bus stop:"
+    ],
+    [
+     "\"Escola mais distante desse mesmo ponto:    ",
+     "\"Farthest school from this same stop:      "
+    ]
+   ]
+  },
+  "df536ce0": {
+   "type": "markdown",
+   "pt_sha": "e5eed5c54d58",
+   "pt": "Para um ponto é facil, agora como fazer isso pra **todos** os pontos de ônibus, um de cada vez contra todas as escolas? Parece ser na **força bruta**, certo?",
+   "en": "For one point it's easy. Now how do we do this for **all** bus stops, one at a time against every school? Sounds like **brute force**, right?"
+  },
+  "23b45052": {
+   "type": "code",
+   "pt_sha": "1b054feb0b78",
+   "pt": "t0 = time.time()\nresultado_forca_bruta = [\n    escolas_proj.geometry.distance(pt).min() for pt in onibus_proj.geometry\n]\ntempo_forca_bruta = time.time() - t0\nprint(f\"Força bruta: {tempo_forca_bruta:.3f} s para {len(onibus_proj)}×{len(escolas_proj)} comparações\")\nprint(f\"\\nDistância média até a escola mais próxima: {round(np.mean(resultado_forca_bruta))}\")",
+   "subs": [
+    [
+     "f\"Força bruta: {tempo_forca_bruta:.3f} s para {len(onibus_proj)}×{len(escolas_proj)} comparações\"",
+     "f\"Brute force: {tempo_forca_bruta:.3f} s for {len(onibus_proj)}×{len(escolas_proj)} comparisons\""
+    ],
+    [
+     "\"\\nDistância média até a escola mais próxima:",
+     "\"\\nMean distance to the nearest school:"
+    ]
+   ]
+  },
+  "c42bd396": {
+   "type": "markdown",
+   "pt_sha": "b98c4d6f6aaf",
+   "pt": "Nesse tamanho ainda é rápido, mas repare que dobrar os pontos de ônibus **e** dobrar as escolas quadruplica o trabalho. Em cidades inteiras, com centenas de milhares de feições, isso vira um problema de verdade.\n\n\nDessa forma, vamos calcular o mesmo resultado de uma forma mais eficiente através do  `sjoin_nearest`, que utiliza indice espacial.\n\nEssa estrutura de índice espacial é resolvida com geopandas (uma R-tree, chamada STRtree por baixo dos panos), em vez de comparar contra todo mundo, ela organiza as geometrias de um jeito que permite descartar regiões inteiras do espaço de uma vez, sem nem calcular a distância pra elas.",
+   "en": "At this size it's still fast, but notice that doubling the bus stops **and** doubling the schools quadruples the work. For whole cities, with hundreds of thousands of features, this becomes a real problem.\n\n\nSo let's compute the same result more efficiently with `sjoin_nearest`, which uses a spatial index.\n\nGeoPandas handles this spatial index structure (an R-tree, called STRtree under the hood): instead of comparing against everyone, it organizes the geometries in a way that lets it discard whole regions of space at once, without even computing the distance to them."
+  },
+  "8093c0b7": {
+   "type": "code",
+   "pt_sha": "6650a6c4828c",
+   "pt": "t0 = time.time()\nonibus_com_escola = gpd.sjoin_nearest(\n    onibus_proj,\n    escolas_proj[[\"geometry\", \"name_school\"]],\n    distance_col=\"dist_escola_mais_proxima\",\n)\ntempo_indexado = time.time() - t0\n\nprint(f\"sjoin_nearest: {tempo_indexado:.3f} s\")\nprint(f\"\\nDistância média até a escola mais próxima: {onibus_com_escola['dist_escola_mais_proxima'].mean():.0f} m\")",
+   "subs": [
+    [
+     "\"\\nDistância média até a escola mais próxima:",
+     "\"\\nMean distance to the nearest school:"
+    ]
+   ]
+  },
+  "2f42a4a4": {
+   "type": "markdown",
+   "pt_sha": "a09ae6580965",
+   "pt": "Mesmo resultado da busca força bruta mas com a metade do tempo. Aqui fizemos isso apenas para 500 dados, imagina para 1 milhão de pontos de onibus.\n\n::: {.callout-note appearance=\"simple\"}\n### Empates e duplicatas\n\nQuando duas escolas estão à exatíssima mesma distância de um ponto de ônibus, `sjoin_nearest` devolve **as duas** — o resultado pode ter mais linhas do que o `onibus_proj` original. Vale sempre conferir:\n:::",
+   "en": "Same result as the brute-force search, in half the time. Here we only did it for 500 points; imagine 1 million bus stops.\n\n::: {.callout-note appearance=\"simple\"}\n### Ties and duplicates\n\nWhen two schools are at exactly the same distance from a bus stop, `sjoin_nearest` returns **both**, so the result can have more rows than the original `onibus_proj`. It's always worth checking:\n:::"
+  },
+  "83fea74c": {
+   "type": "code",
+   "pt_sha": "9fc5a0dc370a",
+   "pt": "duplicatas = onibus_com_escola.index.duplicated().sum()\nprint(f\"Pontos de ônibus com mais de uma escola empatada como 'mais próxima': {duplicatas}\")",
+   "subs": [
+    [
+     "\"Pontos de ônibus com mais de uma escola empatada como 'mais próxima':",
+     "\"Bus stops with more than one school tied as 'nearest':"
+    ]
+   ]
+  },
+  "700ff7fa": {
+   "type": "markdown",
+   "pt_sha": "0e80e4dc55ee",
+   "pt": "### Visualizando esses vizinhos mais próximos.\n\nUma forma direta de validar visualmente se o resultado faz sentido é desenhando uma linha do ponto de ônibus até a escola mais próxima. O `sjoin_nearest` só devolve o índice da escola casada (`index_right`), portanto pra desenhar a linha até ela, precisamos buscar a geometria dela de volta com um `merge`.",
+   "en": "### Visualizing these nearest neighbors\n\nA direct way to visually check whether the result makes sense is to draw a line from each bus stop to its nearest school. `sjoin_nearest` only returns the index of the matched school (`index_right`), so to draw the line to it we need to fetch its geometry back with a `merge`."
+  },
+  "b2d46995": {
+   "type": "code",
+   "pt_sha": "7e84e4645775",
+   "pt": "escolas_proj[[\"geometry\"]]",
+   "en": null,
+   "skip": true
+  },
+  "f84e2e8f": {
+   "type": "code",
+   "pt_sha": "ac5344403ae4",
+   "pt": "# sjoin_nearest devolve só o índice da escola; \n# buscamos a geometria dela de volta com um merge, o que gera geometry_x (ônibus) e geometry_y (escola)\nonibus_com_geom_escola = onibus_com_escola.merge(\n    escolas_proj[[\"geometry\"]], \n    left_on=\"index_right\", \n    right_index=True, \n    suffixes=(\"_x\", \"_y\")\n)\n\n# aqui usamos umas funcao do shapely que cria a linha dada duas geometrias \nfrom shapely import shortest_line\nconectores = onibus_com_geom_escola.apply(\n    lambda row: shortest_line(row[\"geometry_x\"], row[\"geometry_y\"]), axis=1\n)\n\n# finalizamos criando um geodataframe com os conectores, utilizando a mesma projecao \nconectores = gpd.GeoDataFrame({\"geometry\": conectores}, crs=onibus_proj.crs)\nconectores[\"distancia\"] = conectores.length\nconectores.head()",
+   "subs": [
+    [
+     "# sjoin_nearest devolve só o índice da escola; ",
+     "# sjoin_nearest only returns the index of the school; "
+    ],
+    [
+     "# buscamos a geometria dela de volta com um merge, o que gera geometry_x (ônibus) e geometry_y (escola)",
+     "# we fetch its geometry back with a merge, which creates geometry_x (bus stop) and geometry_y (school)"
+    ],
+    [
+     "# aqui usamos umas funcao do shapely que cria a linha dada duas geometrias ",
+     "# here we use a shapely function that creates a line between two geometries "
+    ],
+    [
+     "# finalizamos criando um geodataframe com os conectores, utilizando a mesma projecao ",
+     "# finally we build a GeoDataFrame with the connectors, using the same projection "
+    ]
+   ]
+  },
+  "f346d848": {
+   "type": "code",
+   "pt_sha": "e86f3e529508",
+   "pt": "\nfig, ax = plt.subplots(figsize=(8, 8))\nmaceio.to_crs(CRS_PROJETADO).plot(ax=ax, color=\"#f7f7f5\", edgecolor=\"#898781\", linewidth=1)\nconectores.plot(ax=ax, color=\"#457b9d\", linewidth=0.5, alpha=0.6)\nonibus_proj.plot(ax=ax, markersize=4, color=\"#2a78d6\")\nescolas_proj.plot(ax=ax, markersize=8, color=\"#e63946\")\nax.set_title(\"Pontos de Onibus mais próximos de cada escola\", fontsize=12, fontweight=\"bold\")\n#ax.set_axis_off()\nax.set_xlim(190000,210000)\nax.set_ylim(8.925e6,8.950e6)\nplt.show()",
+   "subs": [
+    [
+     "\"Pontos de Onibus mais próximos de cada escola\"",
+     "\"Nearest bus stops to each school\""
+    ]
+   ]
+  },
+  "3d05f4e5": {
+   "type": "markdown",
+   "pt_sha": "a4c18e7778bb",
+   "pt": "## Agrupado ou disperso? O Índice do Vizinho Mais Próximo\n\nDá pra ir além de \"qual é o vizinho mais próximo\" e perguntar: **os pontos de ônibus estão espalhados uniformemente pela área, ou concentrados em alguns pontos?** O [ESRI - Average Nearest Neighbor](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/spatial-statistics/h-how-average-nearest-neighbor-distance-spatial-st.html) (Clark & Evans, 1954) compara a distância média observada entre vizinhos mais próximos com a distância média que **esperaríamos** se os pontos estivessem espalhados aleatoriamente (mesma densidade, posições ao acaso):\n\n$$R = \\frac{\\bar{d}_{observado}}{\\bar{d}_{esperado}}, \\qquad \\bar{d}_{esperado} = \\frac{1}{2\\sqrt{densidade}}$$\n\n\nOnde:\n- $d_{esperado}$ é a distância esperada\n- $d_{observado}$ é a distância observada\n- $R < 1$ → os pontos estão **mais agrupados** do que o esperado ao acaso\n- $R \\approx 1$ → padrão **aleatório**\n- $R > 1$ → os pontos estão **mais dispersos/uniformes** do que o esperado ao acaso\n\n\nVamos calcular esse índice referente **somente aos nossos dados de ponto de ônibus**. Não estamos envolvendo os pontos referente as escolas. Nosso objetivo é entender se os pontos de onibus estão classificados como agrupaos, dispersos ou aleatório.\n\n![Screenshot 2026-08-27 at 20.14.47.png](<attachment:Screenshot 2026-08-27 at 20.14.47.png>)\n\n[Fonte: ESRI](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/spatial-statistics/average-nearest-neighbor.html?tabs=dialog)\n",
+   "en": "## Clustered or dispersed? The Nearest Neighbor Index\n\nWe can go beyond \"which is the nearest neighbor\" and ask: **are the bus stops spread evenly across the area, or concentrated in a few places?** The [ESRI - Average Nearest Neighbor](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/spatial-statistics/h-how-average-nearest-neighbor-distance-spatial-st.html) index (Clark & Evans, 1954) compares the observed mean distance between nearest neighbors with the mean distance we would **expect** if the points were scattered randomly (same density, random positions):\n\n$$R = \\frac{\\bar{d}_{observed}}{\\bar{d}_{expected}}, \\qquad \\bar{d}_{expected} = \\frac{1}{2\\sqrt{density}}$$\n\n\nWhere:\n- $d_{expected}$ is the expected distance\n- $d_{observed}$ is the observed distance\n- $R < 1$ → the points are **more clustered** than expected by chance\n- $R \\approx 1$ → **random** pattern\n- $R > 1$ → the points are **more dispersed/uniform** than expected by chance\n\n\nWe will compute this index **only for our bus stop data**; the schools are not involved. Our goal is to find out whether the bus stops are clustered, dispersed or random.\n\n![Screenshot 2026-08-27 at 20.14.47.png](<attachment:Screenshot 2026-08-27 at 20.14.47.png>)\n\n[Source: ESRI](https://doc.esri.com/en/arcgis-pro/latest/tool-reference/spatial-statistics/average-nearest-neighbor.html?tabs=dialog)\n"
+  },
+  "1ffe9b81": {
+   "type": "code",
+   "pt_sha": "bc96b7fab246",
+   "pt": "# Nossa distância observada será para cada vizinho mais próximo de cada ponto de ônibus \n# exclusive=True evita que cada ponto \"case\" com ele mesmo (distância 0) \n# sem isso, o vizinho mais próximo de qualquer ponto seria sempre ele mesmo.\ndist_onibus_onibus = gpd.sjoin_nearest(\n    onibus_proj, \n    onibus_proj, \n    distance_col=\"dist_vizinho\", \n    exclusive=True,\n)\n\nd_observado = dist_onibus_onibus[\"dist_vizinho\"].mean()\n\narea_m2 = maceio.to_crs(CRS_PROJETADO).area.iloc[0]\ndensidade = len(onibus_proj) / area_m2\nd_esperado = 1 / (2 * np.sqrt(densidade))\n\nR = d_observado / d_esperado\nprint(f\"Distância média observada:  {d_observado:.1f} m\")\nprint(f\"Distância média esperada (aleatório): {d_esperado:.1f} m\")\nprint(f\"Índice R = {R:.2f} \")",
+   "subs": [
+    [
+     "# Nossa distância observada será para cada vizinho mais próximo de cada ponto de ônibus ",
+     "# Our observed distance is to the nearest neighbor of each bus stop "
+    ],
+    [
+     "# exclusive=True evita que cada ponto \"case\" com ele mesmo (distância 0) ",
+     "# exclusive=True prevents each point from \"matching\" itself (distance 0) "
+    ],
+    [
+     "# sem isso, o vizinho mais próximo de qualquer ponto seria sempre ele mesmo.",
+     "# without it, the nearest neighbor of any point would always be itself."
+    ],
+    [
+     "\"Distância média observada:  ",
+     "\"Observed mean distance:  "
+    ],
+    [
+     "\"Distância média esperada (aleatório):",
+     "\"Expected mean distance (random):"
+    ],
+    [
+     "f\"Índice R = ",
+     "f\"R index = "
+    ]
+   ]
+  },
+  "b37666ae": {
+   "type": "markdown",
+   "pt_sha": "5a604773dbc6",
+   "pt": "## K-Nearest Neighboor (KNN)\n\nAté agora, sempre buscamos só **o** vizinho mais próximo. Mas é comum precisar de mais do que isso, por exemplo \"quais são os 3 pontos de ônibus mais próximos dessa escola?\".\n\nJá que cada um deles pode oferencer diferentes conexões para as cidades, essa busca por *K* vizinhos mais próximos é chamada de **KNN search** (K-Nearest Neighbors).\n\nO `sjoin_nearest` do GeoPandas usa uma R-tree por baixo dos panos, e essa estrutura só devolve **o** vizinho mais próximo, não os *K* mais próximos. Pra isso, usamos outra estrutura de índice espacial, a **KD-tree** (K-dimensional tree) que é organizada de um jeito um pouco diferente da R-tree, mas que permite justamente esse tipo de busca.",
+   "en": "## K-Nearest Neighbors (KNN)\n\nSo far we have only looked for **the** nearest neighbor. But we often need more than that, for example \"which are the 3 bus stops closest to this school?\".\n\nSince each of them may offer different connections across the city, this search for the *K* nearest neighbors is called a **KNN search** (K-Nearest Neighbors).\n\nGeoPandas' `sjoin_nearest` uses an R-tree under the hood, and that structure only returns **the** nearest neighbor, not the *K* nearest. For that we use another spatial index structure, the **KD-tree** (K-dimensional tree), which is organized a bit differently from the R-tree and allows exactly this kind of search."
+  },
+  "708ab48f": {
+   "type": "code",
+   "pt_sha": "4c99cb05429f",
+   "pt": "from scipy.spatial import cKDTree\n\n# aqui vamos usar numpy e definições de arrays\n# primeiro criamos uma stack\ncoords_onibus = np.column_stack([onibus_proj.geometry.x, onibus_proj.geometry.y])\ncoords_escolas = np.column_stack([escolas_proj.geometry.x, escolas_proj.geometry.y])\n\n# agora criamos a k-dimensional tree para os pontos de onibus \narvore = cKDTree(coords_onibus)\n\n# favorecemos uma query para os tres vizinhos mais próximos\ndistancias_k, indices_k = arvore.query(coords_escolas, k=3)\n\nprint(f\"3 pontos de ônibus mais próximos da primeira escola: {distancias_k[0].round(0)} m\")\n\n# pergunta, qual a média de distancia de uma escola aos seus 3 pontos de onibus mais próximos?",
+   "subs": [
+    [
+     "# aqui vamos usar numpy e definições de arrays",
+     "# here we use numpy and arrays"
+    ],
+    [
+     "# primeiro criamos uma stack",
+     "# first we stack the coordinates"
+    ],
+    [
+     "# agora criamos a k-dimensional tree para os pontos de onibus ",
+     "# now we build the k-dimensional tree for the bus stops "
+    ],
+    [
+     "# favorecemos uma query para os tres vizinhos mais próximos",
+     "# query the three nearest neighbors"
+    ],
+    [
+     "\"3 pontos de ônibus mais próximos da primeira escola:",
+     "\"3 bus stops closest to the first school:"
+    ],
+    [
+     "# pergunta, qual a média de distancia de uma escola aos seus 3 pontos de onibus mais próximos?",
+     "# question: what is the mean distance from a school to its 3 nearest bus stops?"
+    ]
+   ]
+  },
+  "3659dd87": {
+   "type": "code",
+   "pt_sha": "98d2f7eacb6d",
+   "pt": "\n# a escola cujo 3º vizinho mais próximo está mais longe  (só pra dar zoom num caso bem visível)\ni = distancias_k[:, -1].argmax()\nescola_exemplo = escolas_proj.geometry.iloc[i]\nvizinhos_exemplo = onibus_proj.geometry.iloc[indices_k[i]]\n\nfig, ax = plt.subplots(figsize=(7, 7))\nmaceio.to_crs(CRS_PROJETADO).plot(ax=ax, color=\"#f7f7f5\", edgecolor=\"#898781\", linewidth=0.8)\nonibus_proj.plot(ax=ax, markersize=4, color=\"#2a78d6\", alpha=0.3)\nvizinhos_exemplo.plot(ax=ax, markersize=60, color=\"#2a78d6\", edgecolor=\"black\", zorder=5)\ngpd.GeoSeries([escola_exemplo], crs=CRS_PROJETADO).plot(ax=ax, markersize=120, color=\"#e63946\", marker=\"*\", zorder=5)\nfor p in vizinhos_exemplo:\n    ax.plot([escola_exemplo.x, p.x], [escola_exemplo.y, p.y], color=\"#457b9d\", linewidth=1)\n\ncombinado = gpd.GeoSeries(list(vizinhos_exemplo) + [escola_exemplo])\nminx, miny, maxx, maxy = combinado.total_bounds\nfolga = 300\nax.set_xlim(minx - folga, maxx + folga)\nax.set_ylim(miny - folga, maxy + folga)\nax.set_title(\"3 pontos de ônibus mais próximos de uma escola\", fontsize=11, fontweight=\"bold\")\nax.set_axis_off()\nplt.show()",
+   "subs": [
+    [
+     "# a escola cujo 3º vizinho mais próximo está mais longe  (só pra dar zoom num caso bem visível)",
+     "# the school whose 3rd nearest neighbor is farthest away (just to zoom into a clearly visible case)"
+    ],
+    [
+     "\"3 pontos de ônibus mais próximos de uma escola\"",
+     "\"The 3 bus stops closest to a school\""
+    ]
+   ]
+  },
+  "2c3e9f8b": {
+   "type": "markdown",
+   "pt_sha": "b4aa31276cad",
+   "pt": "## Heat Map (Mapa de calor)\n\nJá vimos duas formas de descrever \"proximidade\", com o vizinho mais próximo (um valor por ponto) e o índice R (um número resumindo o padrão inteiro). \nO mapa de calor (KDE) fecha essa progressão mostrando *onde*, especificamente, a concentração acontece.\n\nO mapa de calor é uma distribuição espacial com respeito aos pontos, assim, regiões que contém mais pontos agrupados serão regiões mais densas comparadas a regiões esparsas.\n\n\nPara a formulação, estamos usando uma distribuição gaussiana, através da função gaussian_kde do scipy, modulo spatial.\n\nEssa função utiliza um kernel para estimar a função de probalidade de densidade (probability density function PDF)\n\nImagine um antro de pontos distribuidos sobre um plano. Podemos visualmente inferir noções a esses pontos como proximidade relativa, alguma percepção de densidade, e uma noção especial de como esses pontos estao distribuidos sobre um dado plano. Imagine posicionar uma suave \"colina\" sobre cada ponto observado. A KDE (*Kernel Density Estimation*) é a **soma de todas essas colinas**, alta onde as observações se concentram, plana onde são esparsas.\n\n$$\\hat{f}(x) = \\frac{1}{n h^2} \\sum_{i=1}^{n} K\\left(\\frac{x - x_i}{h}\\right)$$\n\nOnde $K$ é o **kernel** (a forma da colina) e $h$ é a **largura de banda** (*bandwidth*) , o quão larga ela se espalha.",
+   "en": "## Heat Map\n\nWe have already seen two ways to describe \"proximity\": the nearest neighbor (one value per point) and the R index (one number summarizing the whole pattern).\nThe heat map (KDE) completes this progression by showing *where*, specifically, the concentration happens.\n\nThe heat map is a spatial distribution over the points: regions with more clustered points are denser than sparse regions.\n\n\nFor the formulation we use a Gaussian distribution, through SciPy's gaussian_kde function (scipy.stats module).\n\nThis function uses a kernel to estimate the probability density function (PDF).\n\nImagine a bunch of points scattered over a plane. We can visually infer things about them, such as relative proximity, some sense of density, and a spatial sense of how they are distributed over the plane. Now imagine placing a smooth \"hill\" over each observed point. The KDE (*Kernel Density Estimation*) is the **sum of all these hills**: high where the observations concentrate, flat where they are sparse.\n\n$$\\hat{f}(x) = \\frac{1}{n h^2} \\sum_{i=1}^{n} K\\left(\\frac{x - x_i}{h}\\right)$$\n\nWhere $K$ is the **kernel** (the shape of the hill) and $h$ is the **bandwidth**, how wide it spreads."
+  },
+  "fe09ff67": {
+   "type": "code",
+   "pt_sha": "0074260fcf6c",
+   "pt": "\nimport numpy as np\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\n# X coordinates\narr_x = escolas_proj.geometry.x.values\n\nplt.figure(figsize=(8, 5))\n\nsns.histplot(\n    arr_x,\n    bins=30,\n    stat=\"density\",\n    kde=True,\n    color=\"steelblue\",\n    alpha=0.4\n)\n\nplt.xlabel(\"X coordinate\")\nplt.ylabel(\"Density\")\nplt.title(\"Distribution with KDE of coordinates X\")\nplt.show()\n\n\n# Y coordinates\narr_y = escolas_proj.geometry.y.values\n\nplt.figure(figsize=(8, 5))\n\nsns.histplot(\n    arr_y,\n    bins=30,\n    stat=\"density\",\n    kde=True,\n    color=\"darkorange\",\n    alpha=0.4\n)\n\nplt.xlabel(\"Y coordinate\")\nplt.ylabel(\"Density\")\nplt.title(\"Distribution with KDE of coordinates Y\")\nplt.show()\n",
+   "en": null,
+   "skip": true
+  },
+  "b69f2526": {
+   "type": "markdown",
+   "pt_sha": "82ab0188b692",
+   "pt": "As distribuições marginais das coordenadas X e Y permitem observar como as escolas estão distribuídas individualmente **em cada dimensão espacial**. Entretanto, analisar essas coordenadas separadamente não permite identificar onde ocorre a concentração espacial dos pontos, uma vez que a localização de cada equipamento depende simultaneamente de suas coordenadas X e Y.\n\nPara representar essa concentração espacial, utiliza-se a Estimativa de Densidade por Kernel (KDE) em duas dimensões. Nesse caso, cada escola ou ponto de ônibus é representado por um par de coordenadas (X, Y), e o KDE estima uma superfície contínua de densidade a partir desses pontos. Assim, regiões com maior concentração de equipamentos apresentam valores de densidade mais elevados, sendo representadas pelas áreas mais quentes no mapa.\n\nDessa forma, as distribuições unidimensionais das coordenadas X e Y servem como uma introdução à estrutura espacial dos dados, enquanto o KDE bidimensional permite visualizar essa estrutura considerando simultaneamente as duas coordenadas.",
+   "en": "The marginal distributions of the X and Y coordinates show how the schools are distributed **along each spatial dimension** individually. However, looking at these coordinates separately doesn't tell us where the points concentrate in space, since the location of each facility depends on its X and Y coordinates at the same time.\n\nTo represent this spatial concentration we use Kernel Density Estimation (KDE) in two dimensions. Here, each school or bus stop is a pair of coordinates (X, Y), and the KDE estimates a continuous density surface from these points. Regions with a higher concentration of facilities have higher density values and show up as the hottest areas on the map.\n\nSo the one-dimensional distributions of X and Y serve as an introduction to the spatial structure of the data, while the two-dimensional KDE lets us visualize that structure considering both coordinates at once."
+  },
+  "1bde3323": {
+   "type": "code",
+   "pt_sha": "da883e3249bb",
+   "pt": "#| label: fig-kde\n#| fig-cap: \"Densidade de escolas e de pontos de ônibus em Maceió (KDE) -- mais quente onde a concentração é maior.\"\n\nfig, axes = plt.subplots(1, 2, figsize=(13, 6))\n\nfor ax, pontos, titulo in zip(axes, [escolas_proj, onibus_proj], [\"Escolas\", \"Pontos de ônibus\"]):\n    coords = np.vstack([pontos.geometry.x, pontos.geometry.y])\n    kde = gaussian_kde(coords)\n    xmin, ymin, xmax, ymax = pontos.total_bounds\n    grid_x, grid_y = np.mgrid[xmin:xmax:200j, ymin:ymax:200j]\n    grid_coords = np.vstack([grid_x.ravel(), grid_y.ravel()])\n    densidade_grid = kde(grid_coords).reshape(grid_x.shape)\n\n    ax.imshow(np.rot90(densidade_grid), cmap=\"inferno\", alpha=0.85, extent=[xmin, xmax, ymin, ymax])\n    maceio.to_crs(CRS_PROJETADO).boundary.plot(ax=ax, color=\"white\", linewidth=1)\n    pontos.plot(ax=ax, markersize=3, color=\"white\", alpha=0.4)\n    ax.set_title(f\"Densidade de {titulo.lower()} (KDE)\", fontsize=12, fontweight=\"bold\")\n    ax.set_axis_off()\n\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "#| fig-cap: \"Densidade de escolas e de pontos de ônibus em Maceió (KDE) -- mais quente onde a concentração é maior.\"",
+     "#| fig-cap: \"Density of schools and bus stops in Maceió (KDE) -- hotter where the concentration is higher.\""
+    ],
+    [
+     "[\"Escolas\", \"Pontos de ônibus\"]",
+     "[\"Schools\", \"Bus stops\"]"
+    ],
+    [
+     "f\"Densidade de {titulo.lower()} (KDE)\"",
+     "f\"Density of {titulo.lower()} (KDE)\""
+    ]
+   ]
+  },
+  "db4db7c7": {
+   "type": "code",
+   "pt_sha": "59a80ee4f730",
+   "pt": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.neighbors import KernelDensity\n\nfig, axes = plt.subplots(1, 2, figsize=(13, 6))\n\nfor ax, pontos, titulo in zip(\n    axes,\n    [escolas_proj, onibus_proj],\n    [\"Escolas\", \"Pontos de ônibus\"]\n):\n\n    # Get X and Y coordinates: shape (N, 2)\n    coords = np.column_stack([\n        pontos.geometry.x.values,\n        pontos.geometry.y.values\n    ])\n\n    # Fit 2D Gaussian KDE\n    kde = KernelDensity(\n        bandwidth=500,\n        kernel=\"gaussian\",\n        metric=\"euclidean\"\n    )\n\n    kde.fit(coords)\n\n    # Spatial extent\n    xmin, ymin, xmax, ymax = pontos.total_bounds\n\n    # Create evaluation grid\n    grid_x, grid_y = np.meshgrid(\n        np.linspace(xmin, xmax, 200),\n        np.linspace(ymin, ymax, 200)\n    )\n\n    grid_coords = np.column_stack([\n        grid_x.ravel(),\n        grid_y.ravel()\n    ])\n\n    # Estimate density\n    log_density = kde.score_samples(grid_coords)\n\n    # Convert log-density to density\n    densidade_grid = np.exp(log_density).reshape(grid_x.shape)\n\n    # Plot KDE\n    ax.imshow(\n        densidade_grid,\n        cmap=\"inferno\",\n        alpha=0.85,\n        extent=[xmin, xmax, ymin, ymax],\n        origin=\"lower\"\n    )\n\n    # Maceió boundary\n    maceio.to_crs(CRS_PROJETADO).boundary.plot(\n        ax=ax,\n        color=\"white\",\n        linewidth=1\n    )\n\n    # Original points\n    pontos.plot(\n        ax=ax,\n        markersize=3,\n        color=\"white\",\n        alpha=0.4\n    )\n\n    ax.set_title(\n        f\"Densidade de {titulo.lower()} (KDE)\",\n        fontsize=12,\n        fontweight=\"bold\"\n    )\n    ax.set_xlim(xmin, xmax)\n    ax.set_ylim(ymin, ymax)\n    ax.set_axis_off()\n\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "[\"Escolas\", \"Pontos de ônibus\"]",
+     "[\"Schools\", \"Bus stops\"]"
+    ],
+    [
+     "f\"Densidade de {titulo.lower()} (KDE)\"",
+     "f\"Density of {titulo.lower()} (KDE)\""
+    ]
+   ]
+  },
+  "58a547a8": {
+   "type": "markdown",
+   "pt_sha": "a501e877e6e6",
+   "pt": "Bom mas `scipy` é o único jeito de criar um heatmap? Claro que não. Vamos dar boas vindas a nossa companheira biblioteca chamada `sklearn` . Diferente da outra função, sklearn usa um kernel de densitidade que te permite testar diferentes tipos de kernels. Isso nos dá mais flexibilidade do que fitar uma função gaussiana exclusiva. Além do mais, KernelDensity detém um parâmetro chaado bandwith que é essencial para nós. Esse parâmetro define a influência do ponto vizinho na estimação da densidade. ",
+   "en": "But is `scipy` the only way to build a heat map? Of course not. Let's welcome our companion library, `sklearn`. Unlike the other function, sklearn uses a kernel density estimator that lets you try different kinds of kernels, giving us more flexibility than fitting only a Gaussian. On top of that, KernelDensity has a parameter called bandwidth that is essential for us: it defines how much influence neighboring points have on the density estimate."
+  },
+  "406dbedd": {
+   "type": "code",
+   "pt_sha": "13f5c3d3e42e",
+   "pt": "from sklearn.neighbors import KernelDensity\n\n# \ncoords = np.column_stack([\n    escolas_proj.geometry.x.values,\n    escolas_proj.geometry.y.values\n])\n\n# Spatial extent\nxmin, ymin, xmax, ymax = escolas_proj.total_bounds\n\n# primeiro cria-se um grid 2-dimensional (lembra que essa função de KDE utiliza uma superfície e não um vetor 1d )\ngrid_x, grid_y = np.meshgrid(\n    np.linspace(xmin, xmax, 200),\n    np.linspace(ymin, ymax, 200)\n)\n\n# ajeita a entrada para dar um match com o input esperado pela funcao\ngrid_coords = np.column_stack([\n    grid_x.ravel(),\n    grid_y.ravel()\n])\n\n# bandwidths to compare\nbandwidths = [100, 500, 1000, 2000]\n\nfig, axes = plt.subplots(\n    2, 2,\n    figsize=(12, 10)\n)\n\nfor ax, bandwidth in zip(axes.ravel(), bandwidths):\n\n    # cria a classe\n    kde = KernelDensity(\n        bandwidth=bandwidth,\n        kernel=\"gaussian\",\n        metric=\"euclidean\"\n    )\n\n    # fit\n    kde.fit(coords)\n\n    # Estimate density\n    log_density = kde.score_samples(grid_coords)\n\n    densidade_grid = np.exp(log_density).reshape(grid_x.shape)\n\n    # Plot KDE\n    ax.imshow(\n        densidade_grid,\n        cmap=\"inferno\",\n        alpha=0.85,\n        extent=[xmin, xmax, ymin, ymax],\n        origin=\"lower\"\n    )\n\n    # Maceió boundary\n    maceio.to_crs(CRS_PROJETADO).boundary.plot(\n        ax=ax,\n        color=\"white\",\n        linewidth=1\n    )\n\n    # School locations\n    escolas_proj.plot(\n        ax=ax,\n        markersize=3,\n        color=\"white\",\n        alpha=0.4\n    )\n\n    ax.set_title(\n        f\"Bandwidth = {bandwidth} m\",\n        fontsize=12,\n        fontweight=\"bold\"\n    )\n    \n    ax.set_xlim(xmin, xmax)\n    ax.set_ylim(ymin, ymax)\n\n    ax.set_title(f\"Bandwidth = {bandwidth} m\", fontsize=12, fontweight=\"bold\")\n\n    ax.set_axis_off()\n\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# primeiro cria-se um grid 2-dimensional (lembra que essa função de KDE utiliza uma superfície e não um vetor 1d )",
+     "# first create a 2-dimensional grid (remember this KDE function works on a surface, not a 1D vector)"
+    ],
+    [
+     "# ajeita a entrada para dar um match com o input esperado pela funcao",
+     "# reshape the grid to match the input the function expects"
+    ],
+    [
+     "# cria a classe",
+     "# create the estimator"
+    ]
+   ]
+  },
+  "c9c9d593": {
+   "type": "markdown",
+   "pt_sha": "97a625b641f7",
+   "pt": "A escolha do bandwidth é um aspecto importante da estimação por KDE, pois determina a escala espacial na qual os pontos são suavizados. Bandwidths menores produzem superfícies mais sensíveis a concentrações locais, enquanto valores maiores produzem superfícies mais suaves, destacando padrões espaciais de maior escala. Para ilustrar esse efeito, foram estimadas superfícies de densidade para as escolas utilizando diferentes valores de bandwidth. Observa-se que, à medida que o bandwidth aumenta, concentrações locais são progressivamente suavizadas e agrupamentos espacialmente próximos passam a formar regiões de densidade mais amplas.\n\nAssim, o mapa de calor deve ser interpretado considerando que a identificação das áreas de maior concentração depende não apenas da distribuição dos equipamentos, mas também da escala espacial de suavização adotada na estimação da densidade.",
+   "en": "The choice of bandwidth is an important part of KDE, since it sets the spatial scale at which the points are smoothed. Smaller bandwidths produce surfaces that are more sensitive to local concentrations, while larger values produce smoother surfaces that highlight larger-scale spatial patterns. To illustrate this effect, we estimated density surfaces for the schools with different bandwidth values. As the bandwidth increases, local concentrations are progressively smoothed out and nearby clusters merge into broader high-density regions.\n\nSo a heat map should be interpreted keeping in mind that the areas of highest concentration depend not only on the distribution of the facilities, but also on the spatial smoothing scale used to estimate the density."
+  },
+  "a0cbf73b": {
+   "type": "markdown",
+   "pt_sha": "4d77e5d04b91",
+   "pt": "A mesma ideia dá pra fazer de forma interativa com o plugin `HeatMap` do folium",
+   "en": "The same idea can be done interactively with folium's `HeatMap` plugin"
+  },
+  "bd5de957": {
+   "type": "code",
+   "pt_sha": "b7440454c598",
+   "pt": "from folium.plugins import HeatMap\n\nm_calor = folium.Map(\n    location=[maceio.iloc[0].geometry.centroid.y, maceio.iloc[0].geometry.centroid.x],\n    zoom_start=12,\n    tiles=\"OpenStreetMap\",\n)\n\nHeatMap(\n    [[pt.y, pt.x] for pt in escolas.geometry],\n    name=\"Calor: escolas\",\n    radius=12,\n).add_to(m_calor)\n\nHeatMap(\n    [[pt.y, pt.x] for pt in pontos_onibus.geometry],\n    name=\"Calor: pontos de ônibus\",\n    radius=12,\n    gradient={0.2: \"#2a78d6\", 0.5: \"#f4a261\", 1: \"#e63946\"},\n).add_to(m_calor)\n\nfolium.LayerControl().add_to(m_calor)\nm_calor",
+   "subs": [
+    [
+     "name=\"Calor: escolas\"",
+     "name=\"Heat: schools\""
+    ],
+    [
+     "name=\"Calor: pontos de ônibus\"",
+     "name=\"Heat: bus stops\""
+    ]
+   ]
+  },
+  "ef207573": {
+   "type": "markdown",
+   "pt_sha": "f7415ee5693d",
+   "pt": "## Malha viária e grafos via  OSM\n\nAqui uma breve demonstração de como acessar os dados da OSM de malha viária.",
+   "en": "## Road networks and graphs from OSM\n\nHere is a brief demonstration of how to access OSM road network data."
+  },
+  "1cc7ccea": {
+   "type": "markdown",
+   "pt_sha": "0e505edd8844",
+   "pt": "### Dados da OSM\n\nVamos calcular algumas analises referente a essa ideia proposta por Tobler com os dados da Open Street Map. Vamos puxar a malha viária real do OpenStreetMap ao redor do centro de Sinop com `osmnx`, que baixa e já devolve um grafo (`networkx`) pronto pra análise de rede.\n\nAntes disso, precisamos elencar o que é um grafo.\n\n> \"a Graph is a collection of nodes (vertices) along with identified pairs of nodes (called edges, links, etc). In NetworkX, nodes can be any hashable object e.g., a text string, an image, an XML object, another Graph, a customized node object, etc.\" [Networkx package](https://networkx.org/documentation/stable/tutorial.html)\n\nOs grafos também possuem attributos, assim como as tabelas geoespaciais do geopandas",
+   "en": "### OSM data\n\nLet's run some analyses related to Tobler's idea using OpenStreetMap data. We will pull the real road network from OpenStreetMap around the center of Sinop with `osmnx`, which downloads it and returns a graph (`networkx`) ready for network analysis.\n\nBefore that, we need to define what a graph is.\n\n> \"a Graph is a collection of nodes (vertices) along with identified pairs of nodes (called edges, links, etc). In NetworkX, nodes can be any hashable object e.g., a text string, an image, an XML object, another Graph, a customized node object, etc.\" [Networkx package](https://networkx.org/documentation/stable/tutorial.html)\n\nGraphs also have attributes, just like GeoPandas' geospatial tables."
+  },
+  "304bdae1": {
+   "type": "code",
+   "pt_sha": "c81af3134b3f",
+   "pt": "G = ox.graph_from_point((-11.8642, -55.5089), dist=2500, network_type=\"drive\")\n\n# aqui uma funcao que converte esses grafos em um bem rememorado geodataframe para nos\nnodes, edges = ox.graph_to_gdfs(G)\n\nprint(f\"{len(nodes)} nós, {len(edges)} trechos de via\")",
+   "subs": [
+    [
+     "# aqui uma funcao que converte esses grafos em um bem rememorado geodataframe para nos",
+     "# a function that converts these graphs into our old friend, the GeoDataFrame"
+    ],
+    [
+     "print(f\"{len(nodes)} nós, {len(edges)} trechos de via\")",
+     "print(f\"{len(nodes)} nodes, {len(edges)} road segments\")"
+    ]
+   ]
+  },
+  "3358a9ba": {
+   "type": "markdown",
+   "pt_sha": "689e91250e2e",
+   "pt": "Cada nó já vem com `street_count` de quantas ruas se encontram ali. \nIsso nos dá interseções (`street_count >= 3`) e becos sem saída (`street_count == 1`) de graça, sem precisar calcular nada na mão:",
+   "en": "Each node already comes with a `street_count` of how many streets meet there.\nThat gives us intersections (`street_count >= 3`) and dead ends (`street_count == 1`) for free, without computing anything by hand:"
+  },
+  "07ccb4a6": {
+   "type": "code",
+   "pt_sha": "8fe357f6643a",
+   "pt": "#| label: fig-osm-intersections\n#| fig-cap: \"Malha viária do centro de Sinop: interseções reais (3+ vias) em laranja, becos sem saída em azul.\"\n\nintersecoes = nodes[nodes[\"street_count\"] >= 3]\nbecos_sem_saida = nodes[nodes[\"street_count\"] == 1]\n\nfig, ax = plt.subplots(figsize=(8, 8))\nedges.plot(ax=ax, color=\"#dcdad2\", linewidth=0.6)\nintersecoes.plot(ax=ax, \n                 markersize=4, \n                 color=\"#f4a261\", \n                 label=f\"Interseções ({len(intersecoes)})\"\n                 )\nbecos_sem_saida.plot(ax=ax, \n                     markersize=10, \n                     color=\"#2a78d6\", \n                     label=f\"Becos sem saída ({len(becos_sem_saida)})\")\nax.legend(loc=\"lower left\", fontsize=9)\nax.set_title(\"Malha viária do centro de Sinop (OSM)\", fontsize=12, fontweight=\"bold\")\nax.set_axis_off()\nplt.show()",
+   "subs": [
+    [
+     "#| fig-cap: \"Malha viária do centro de Sinop: interseções reais (3+ vias) em laranja, becos sem saída em azul.\"",
+     "#| fig-cap: \"Road network of central Sinop: real intersections (3+ roads) in orange, dead ends in blue.\""
+    ],
+    [
+     "label=f\"Interseções ({len(intersecoes)})\"",
+     "label=f\"Intersections ({len(intersecoes)})\""
+    ],
+    [
+     "label=f\"Becos sem saída ({len(becos_sem_saida)})\"",
+     "label=f\"Dead ends ({len(becos_sem_saida)})\""
+    ],
+    [
+     "\"Malha viária do centro de Sinop (OSM)\"",
+     "\"Road network of central Sinop (OSM)\""
+    ]
+   ]
+  },
+  "8398c475": {
+   "type": "markdown",
+   "pt_sha": "67fc4f459acf",
+   "pt": "::: {.callout-tip appearance=\"simple\"}\nRepare como o R do índice de vizinho mais próximo e o mapa de calor contam a mesma história de duas formas diferentes: um resume tudo num único número, o outro mostra *onde* especificamente a concentração acontece.\n:::\n\n## Referências\n\n- Vuolo, F.; et al. — [Python for Geographic Data Science, cap. 6: Nearest neighbour analysis](https://python-gis-book.readthedocs.io/en/develop/part2/chapter-06/nb/07-nearest-neighbour.html)\n- Tobler, W. R. (1970). *A computer movie simulating urban growth in the Detroit region*. Economic Geography, 46(sup1), 234–240.\n- Clark, P. J.; Evans, F. C. (1954). *Distance to nearest neighbor as a measure of spatial relationships in populations*. Ecology, 35(4), 445–453.\n- [GeoPandas — `sjoin_nearest`](https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.sjoin_nearest.html)\n- [SciPy — `cKDTree`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.cKDTree.html)\n- [folium.plugins.HeatMap](https://python-visualization.github.io/folium/latest/user_guide/plugins/heatmap.html)\n- [OSMnx documentation](https://osmnx.readthedocs.io/)",
+   "en": "::: {.callout-tip appearance=\"simple\"}\nNotice how the nearest neighbor R index and the heat map tell the same story in two different ways: one summarizes everything in a single number, the other shows *where* specifically the concentration happens.\n:::\n\n## References\n\n- Vuolo, F.; et al. — [Python for Geographic Data Science, ch. 6: Nearest neighbour analysis](https://python-gis-book.readthedocs.io/en/develop/part2/chapter-06/nb/07-nearest-neighbour.html)\n- Tobler, W. R. (1970). *A computer movie simulating urban growth in the Detroit region*. Economic Geography, 46(sup1), 234–240.\n- Clark, P. J.; Evans, F. C. (1954). *Distance to nearest neighbor as a measure of spatial relationships in populations*. Ecology, 35(4), 445–453.\n- [GeoPandas — `sjoin_nearest`](https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.sjoin_nearest.html)\n- [SciPy — `cKDTree`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.cKDTree.html)\n- [folium.plugins.HeatMap](https://python-visualization.github.io/folium/latest/user_guide/plugins/heatmap.html)\n- [OSMnx documentation](https://osmnx.readthedocs.io/)"
+  },
+  "7a433b2e": {
+   "type": "markdown",
+   "pt_sha": "ec0eda453700",
+   "pt": "A partir da nossa análise espacial, concluímos que no munícipio de Sinop, as escolas rurais estão, em média, bem mais longe do estabelecimento de saúde mais próximo. Em média, caso um acidente num ambiente escolar aconteça, as escolas da área rural estão a pelo menos 700 metros a mais de uma unidade de saúde comparado as escolas numa área urbana. Esse tipo de análise, é possível quando elencamos nosso conhecimento em manipulação dos dados espaciais: Topologia, Geopandas, transformações, projeções, buffers, análise de distância e agregações espaciais. \n\nAlgumas questões que pairam no ar? Como conseguimos analisar as densidades espaciais e entender a respeito de demanda? proximidade? \n\nO ecossistema geoespacial nos permite ir muito mais além, e veremos isso com mais calma na nossa próxima aula. \n\n\n## Referências\n\n- Lovelace, R.; Nowosad, J.; Muenchow, J. — [Geocomputation with R, cap. 8: Spatial operations](https://r.geocompx.org/spatial-operations#spatial-aggr)\n- [geobr](https://github.com/ipea/geobr) — dados oficiais geolocalizados do Brasil (IBGE, INEP, CNES)\n- [OSMnx](https://osmnx.readthedocs.io/) — download e análise de redes urbanas do OpenStreetMap\n- [H3 — Uber's Hexagonal Hierarchical Spatial Index](https://h3geo.org/)\n- [IPEA Data](http://www.ipeadata.gov.br/) — séries históricas socioeconômicas do Brasil",
+   "en": "From our spatial analysis, we conclude that in the municipality of Sinop, rural schools are, on average, much farther from the nearest health facility. On average, if an accident happens at school, rural schools are at least 700 meters farther from a health unit than schools in the urban area. This kind of analysis is possible when we bring together our knowledge of spatial data handling: topology, GeoPandas, transformations, projections, buffers, distance analysis and spatial aggregation.\n\nSome questions remain: how can we analyze spatial densities and understand demand? Proximity?\n\nThe geospatial ecosystem lets us go much further, and we will look at this more closely in our next class.\n\n\n## References\n\n- Lovelace, R.; Nowosad, J.; Muenchow, J. — [Geocomputation with R, ch. 8: Spatial operations](https://r.geocompx.org/spatial-operations#spatial-aggr)\n- [geobr](https://github.com/ipea/geobr) — official geolocated data for Brazil (IBGE, INEP, CNES)\n- [OSMnx](https://osmnx.readthedocs.io/) — download and analysis of urban networks from OpenStreetMap\n- [H3 — Uber's Hexagonal Hierarchical Spatial Index](https://h3geo.org/)\n- [IPEA Data](http://www.ipeadata.gov.br/) — Brazilian socioeconomic historical series"
+  }
+ }
+}
