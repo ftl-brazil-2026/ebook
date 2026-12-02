@@ -1,0 +1,379 @@
+{
+ "source": "ml-dl/unsupervised_ml_note.ipynb",
+ "cells": {
+  "vblA": {
+   "type": "markdown",
+   "pt_sha": "dadfe70ce9c8",
+   "pt": "# Unsupervised Learning\n\nAprendizado Nao Supervisionado\n\n\nMotivação\n\n[Artigo do INPE](https://www.mdpi.com/2072-4292/18/13/2162)",
+   "en": "# Unsupervised Learning\n\nUnsupervised learning\n\n\nMotivation\n\n[INPE paper](https://www.mdpi.com/2072-4292/18/13/2162)"
+  },
+  "bkHC": {
+   "type": "markdown",
+   "pt_sha": "ad877b77bb5e",
+   "pt": "# Clustering\n\nExistem diferentes tipos de metodos e clusters algoritmos que fazem essa agragegação dos dados. Esses algoritmos possuem no fundo uma estrutura parecida baseada em unir e aproximar os dados dado a caracteristica que o compõe. Esses algoritmos ajustam a matriz dos dados tabulares, portanto caso seus dados sejam ex. dados de qualidade da água para múltiplo pontos, com diferente parâmetros de qualidade, esses tais parâmetro irão compõem a matriz de dados tabulares que os algoritmos irão utilizar para calcular essa agregação (clustering).\n\nO clustering é um método muito útil porquê não precisa de label! Nenhum dado precisa ter uma anotação associada a ele para que o algoritmo aprenda, como é no caso do aprendizado supervisionado, os dados simplesmente usam outras técnicas por baixo dos panos para calcular essa distância de agregação.\n\nVamos destrinchar essas técnicas com mais calma.\n\nAqui, alguns dos algoritmos mais utilizados para clustering.\n\n- KMeans\n- DBSCAN\n- Mean Shift\n- Spectral Clustering\n- HDBSCAN\n- Hierarchical Clustering",
+   "en": "# Clustering\n\nThere are different kinds of methods and clustering algorithms that group data. Deep down, these algorithms share a similar structure: they bring together data points based on the characteristics that describe them. They work on a tabular data matrix, so if your data is, e.g., water quality data for multiple sites with different quality parameters, those parameters make up the tabular data matrix the algorithms use to compute the grouping (clustering).\n\nClustering is very useful because it doesn't need labels! No data point needs an associated annotation for the algorithm to learn, as in supervised learning; the algorithms simply use other techniques under the hood to compute how close the points are.\n\nLet's break these techniques down more carefully.\n\nHere are some of the most widely used clustering algorithms.\n\n- KMeans\n- DBSCAN\n- Mean Shift\n- Spectral Clustering\n- HDBSCAN\n- Hierarchical Clustering"
+  },
+  "lEQa": {
+   "type": "markdown",
+   "pt_sha": "34c8c7d56518",
+   "pt": "# KMeans Cluster\n\nKMeans é o algoritmo mais popular para no processo de clustering. Seu objetivo é simples, ele tenta minimizar a variância intra-cluster, de forma que observações similares cairão sobre o mesmo cluster. E ao mesmo tempo maximizar a distância entre diferente clusters. Esse critério também é conhecido como inercia.\n\nKMeans depende da escolha inicial do valor de K (número de cluster). E ele funciona da seguinte forma\n\n1 - Dado um valor de K, inicialize K centróides de forma aleatória, onde os pontos mais próximos daquele centróide são atribuidos a um cluster $c_i$.\n2 - Calcula a distância entre cada ponto e o centróide desse cluster e atribui a um novo cluster se esse centróide for mais próximo do que o presente centroide.\n3- Depois de reatribuir os pontos, o centróide de cada cluster é atualizado através do cálculo da média dos dados do cluster.\n4 - O passo 2 e 3 é repetido até que o algoritmo tenha minimizado essa distância entre a média e o centróide.",
+   "en": "# KMeans Clustering\n\nKMeans is the most popular clustering algorithm. Its goal is simple: it tries to minimize the within-cluster variance, so that similar observations fall into the same cluster, while at the same time maximizing the distance between different clusters. This criterion is also known as inertia.\n\nKMeans depends on the initial choice of K (the number of clusters). It works as follows:\n\n1 - Given a value of K, initialize K centroids randomly; the points closest to each centroid are assigned to its cluster $c_i$.\n2 - Compute the distance between each point and the centroids, and reassign the point to a new cluster if that centroid is closer than its current one.\n3 - After reassigning the points, update each cluster's centroid by computing the mean of the cluster's data.\n4 - Steps 2 and 3 are repeated until the algorithm has minimized the distance between the points and their centroids."
+  },
+  "PKri": {
+   "type": "markdown",
+   "pt_sha": "927bfac66622",
+   "pt": "![gif](images/gif_kmeans.gif)",
+   "en": null,
+   "skip": true
+  },
+  "Xref": {
+   "type": "markdown",
+   "pt_sha": "6ffeefdc59ff",
+   "pt": "[Kmeans-Algoritmo-Visualmente-Explicado](https://www.naftaliharris.com/blog/visualizing-k-means-clustering)",
+   "en": "[KMeans algorithm explained visually](https://www.naftaliharris.com/blog/visualizing-k-means-clustering)"
+  },
+  "Hstk": {
+   "type": "code",
+   "pt_sha": "4b94232cba4a",
+   "pt": "kmeans = KMeans(n_clusters=5,\n               init=\"k-means++\",\n               )",
+   "en": null,
+   "skip": true
+  },
+  "nWHF": {
+   "type": "code",
+   "pt_sha": "22e6313a63c0",
+   "pt": "# fit (ajuste)\nkmeans.fit(data[['x','y']])",
+   "subs": [
+    [
+     "# fit (ajuste)",
+     "# fit"
+    ]
+   ]
+  },
+  "iLit": {
+   "type": "code",
+   "pt_sha": "dbb662c31f0b",
+   "pt": "\n# atribuir cada ponto em um cluster\nclusters = kmeans.predict(data[['x','y']])\ndata['clusters'] = clusters",
+   "subs": [
+    [
+     "# atribuir cada ponto em um cluster",
+     "# assign each point to a cluster"
+    ]
+   ]
+  },
+  "ZHCJ": {
+   "type": "code",
+   "pt_sha": "b9353e2a4782",
+   "pt": "alt.Chart(data).mark_circle(size=40).encode(\n    x=\"x\",\n    y=\"y\",\n    color=\"clusters\",\n    tooltip = [\"clusters\"]\n).interactive()",
+   "en": null,
+   "skip": true
+  },
+  "ROlb": {
+   "type": "markdown",
+   "pt_sha": "e35aa9d4af41",
+   "pt": "# Contra do KMeans\n\nComo o KMeans tenta minimizar a inercia, o que por si é uma médida do como internamente os cluster são coerentes, acaba sofrendo com alguns contras.\n\n- Inercia possue por assumpção que os cluster sejam convexos e isotrópicos. Dessa forma, quando os clusters são alongados o KMeans tende a responder mal.\n- Em espaços hiperdimensionais, as distâncias euclideanas tendem a ser infladas (curse of dimensionality). Então reduzindo esses hiperdimensionais espaço com o PCA (análise de componentes principais) pode aliviar esse problema.\n- KMeans funciona muito bem para clusters que são mais esféricos e com distribuição gaussiana.\n- Quando os clusters não possuem o mesmo tamanho.\n\nA pergunta que resta é como selecionar um número correto de K clusters, o que normalmente é atribuído pela análise de silhueta. Silhouette Analysis.",
+   "en": "# Drawbacks of KMeans\n\nSince KMeans tries to minimize inertia, which is itself a measure of how internally coherent the clusters are, it suffers from some drawbacks.\n\n- Inertia assumes that clusters are convex and isotropic, so KMeans tends to perform poorly when clusters are elongated.\n- In high-dimensional spaces, Euclidean distances tend to become inflated (the curse of dimensionality). Reducing these high-dimensional spaces with PCA (principal component analysis) can alleviate the problem.\n- KMeans works very well for clusters that are roughly spherical with a Gaussian distribution.\n- It struggles when clusters are not the same size.\n\nThe remaining question is how to choose the right number of clusters K, which is usually done with silhouette analysis."
+  },
+  "Vxnm": {
+   "type": "code",
+   "pt_sha": "aa602c411e5b",
+   "pt": "plt.plot(range(2,10),wcss,'go--')\nplt.xlabel('Number of cluster')\nplt.ylabel('Within Cluster Sum of Squares - Inertia')",
+   "en": null,
+   "skip": true
+  },
+  "ulZA": {
+   "type": "markdown",
+   "pt_sha": "78f8ebf13bf3",
+   "pt": "# DBSCAN\n\nDBSCAN (Density-Based Spatial Clustering of Applications with Noise) segue uma lógica bem diferente do KMeans: ao invés de minimizar a distância até centróides, ele agrupa pontos que estão densamente conectados no espaço. A ideia central é que um cluster é uma região de alta densidade de pontos, separada de outras regiões por áreas de baixa densidade.\n\nO algoritmo depende de dois parâmetros:\n\n- **eps (ε)**: o raio de vizinhança ao redor de cada ponto.\n- **min_samples**: o número mínimo de pontos que precisam existir dentro desse raio para que a região seja considerada densa.\n\nA partir disso, cada ponto é classificado em um dos três tipos:\n\n1 - **Core point**: possui pelo menos `min_samples` vizinhos dentro do raio `eps`.\n2 - **Border point**: está dentro do raio `eps` de um core point, mas não tem vizinhos suficientes para ser um core point.\n3 - **Noise point**: não é core nem border, ou seja, não pertence a nenhum cluster (recebe o rótulo -1).\n\nDiferente do KMeans, o DBSCAN **não exige que definamos o número de clusters antecipadamente** — ele descobre isso sozinho a partir da densidade dos dados. Além disso, ele consegue identificar clusters com formatos arbitrários (não apenas esféricos) e naturalmente separa outliers como ruído.\n\n[Visualizando o DBSCAN algoritmo](https://www.naftaliharris.com/blog/visualizing-dbscan-clustering/)",
+   "en": "# DBSCAN\n\nDBSCAN (Density-Based Spatial Clustering of Applications with Noise) follows a very different logic from KMeans: instead of minimizing the distance to centroids, it groups points that are densely connected in space. The core idea is that a cluster is a region with a high density of points, separated from other regions by areas of low density.\n\nThe algorithm depends on two parameters:\n\n- **eps (ε)**: the neighborhood radius around each point.\n- **min_samples**: the minimum number of points that must exist within that radius for the region to be considered dense.\n\nBased on this, each point is classified as one of three types:\n\n1 - **Core point**: has at least `min_samples` neighbors within radius `eps`.\n2 - **Border point**: is within radius `eps` of a core point, but doesn't have enough neighbors to be a core point itself.\n3 - **Noise point**: neither core nor border, i.e. it doesn't belong to any cluster (it gets the label -1).\n\nUnlike KMeans, DBSCAN **doesn't require us to set the number of clusters in advance**: it figures that out from the density of the data. It can also identify clusters with arbitrary shapes (not just spherical) and naturally separates outliers as noise.\n\n[Visualizing the DBSCAN algorithm](https://www.naftaliharris.com/blog/visualizing-dbscan-clustering/)"
+  },
+  "ecfG": {
+   "type": "code",
+   "pt_sha": "0aea0fd3eac2",
+   "pt": "eps_slider = mo.ui.slider(start=1, stop=100, step=1, value=20, label=\"eps\")\nmin_samples_slider = mo.ui.slider(start=1, stop=20, step=1, value=5, label=\"min_samples\")\nmo.hstack([eps_slider, min_samples_slider])",
+   "en": null,
+   "skip": true
+  },
+  "Pvdt": {
+   "type": "code",
+   "pt_sha": "6b2324587196",
+   "pt": "dbscan = DBSCAN(eps=eps_slider.value, \n                min_samples=min_samples_slider.value\n               )\ndbscan_labels = dbscan.fit_predict(data[['x', 'y']])\ndata['dbscan_cluster'] = dbscan_labels",
+   "en": null,
+   "skip": true
+  },
+  "ZBYS": {
+   "type": "code",
+   "pt_sha": "dab758f93d7a",
+   "pt": "alt.Chart(data).mark_circle(size=40).encode(\n    x=\"x\",\n    y=\"y\",\n    color=\"dbscan_cluster:N\",\n    tooltip=[\"dbscan_cluster\"]\n).interactive()",
+   "en": null,
+   "skip": true
+  },
+  "aLJB": {
+   "type": "markdown",
+   "pt_sha": "7fcbd0298ae8",
+   "pt": "# Contra do DBSCAN\n\n- A escolha de `eps` e `min_samples` não é trivial e afeta bastante o resultado. Valores errados podem juntar tudo em um único cluster ou classificar quase tudo como ruído.\n- DBSCAN assume que todos os clusters têm densidade parecida. Quando os dados possuem clusters com densidades muito diferentes entre si, ele tende a falhar, ou junta os clusters mais esparsos como ruído, ou funde clusters densos próximos.\n- Em espaços de alta dimensionalidade, a noção de densidade (distância) também sofre com a curse of dimensionality, assim como no KMeans.\n\nÉ justamente para resolver o problema da densidade variável que existe o HDBSCAN.",
+   "en": "# Drawbacks of DBSCAN\n\n- Choosing `eps` and `min_samples` is not trivial and strongly affects the result. Wrong values can lump everything into a single cluster or label almost everything as noise.\n- DBSCAN assumes all clusters have similar density. When the data has clusters with very different densities, it tends to fail: either it treats the sparser clusters as noise, or it merges nearby dense clusters.\n- In high-dimensional spaces, the notion of density (distance) also suffers from the curse of dimensionality, just as with KMeans.\n\nHDBSCAN exists precisely to solve the problem of varying density."
+  },
+  "nHfw": {
+   "type": "markdown",
+   "pt_sha": "66ec0a80414d",
+   "pt": "# HDBSCAN\n\nHDBSCAN (Hierarchical DBSCAN) estende o DBSCAN transformando-o em um método hierárquico, removendo a necessidade de escolher um `eps` fixo. Ao invés de um raio único aplicado a todo o dataset, o HDBSCAN constrói uma hierarquia de clusters variando a densidade e depois \"condensa\" essa hierarquia, extraindo os clusters mais estáveis ao longo dessa variação.\n\nDe forma resumida, o algoritmo:\n\n1 - Constrói um grafo de distância baseado em uma métrica de densidade (mutual reachability distance), que reduz a distância entre pontos em regiões densas e aumenta em regiões esparsas.\n\n2 - Constrói uma árvore geradora mínima (minimum spanning tree) sobre esse grafo.\n\n3 - Converte essa árvore em uma hierarquia de clusters (dendrograma).\n\n4 - \"Condensa\" a hierarquia, mantendo apenas as divisões de cluster que persistem por mais tempo (mais estáveis), e extrai os clusters finais dessa árvore condensada.\n\nO principal parâmetro agora é o `min_cluster_size` (tamanho mínimo de um cluster), muito mais intuitivo que `eps`. Como resultado, o HDBSCAN lida bem com clusters de densidades diferentes e ainda mantém as vantagens do DBSCAN: não precisa de K definido a priori e identifica ruído (-1) naturalmente.",
+   "en": "# HDBSCAN\n\nHDBSCAN (Hierarchical DBSCAN) extends DBSCAN into a hierarchical method, removing the need to choose a fixed `eps`. Instead of a single radius applied to the whole dataset, HDBSCAN builds a hierarchy of clusters across varying densities and then \"condenses\" that hierarchy, extracting the clusters that are most stable across that variation.\n\nIn short, the algorithm:\n\n1 - Builds a distance graph based on a density metric (mutual reachability distance), which shrinks distances between points in dense regions and stretches them in sparse regions.\n\n2 - Builds a minimum spanning tree over this graph.\n\n3 - Converts this tree into a cluster hierarchy (dendrogram).\n\n4 - \"Condenses\" the hierarchy, keeping only the cluster splits that persist the longest (the most stable), and extracts the final clusters from this condensed tree.\n\nThe main parameter is now `min_cluster_size`, much more intuitive than `eps`. As a result, HDBSCAN handles clusters of different densities well while keeping DBSCAN's advantages: no K needed in advance, and it identifies noise (-1) naturally."
+  },
+  "AjVT": {
+   "type": "code",
+   "pt_sha": "d543885ac6fd",
+   "pt": "min_cluster_size_slider = mo.ui.slider(start=2, stop=50, step=1, value=5, label=\"min_cluster_size\")\nmin_cluster_size_slider",
+   "en": null,
+   "skip": true
+  },
+  "pHFh": {
+   "type": "code",
+   "pt_sha": "aed5a7561e1d",
+   "pt": "hdbscan_model = HDBSCAN(min_cluster_size=min_cluster_size_slider.value)\nhdbscan_labels = hdbscan_model.fit_predict(data[['x', 'y']])\ndata['hdbscan_cluster'] = hdbscan_labels",
+   "en": null,
+   "skip": true
+  },
+  "NCOB": {
+   "type": "code",
+   "pt_sha": "31938c325b48",
+   "pt": "alt.Chart(data).mark_circle(size=40).encode(\n    x=\"x\",\n    y=\"y\",\n    color=\"hdbscan_cluster:N\",\n    tooltip=[\"hdbscan_cluster\"]\n).interactive()",
+   "en": null,
+   "skip": true
+  },
+  "aqbW": {
+   "type": "markdown",
+   "pt_sha": "83a5e1c8c320",
+   "pt": "# Spectral Clustering\n\nSpectral Clustering aborda o problema de agregação de uma forma completamente diferente dos algoritmos anteriores. Ao invés de trabalhar diretamente nas coordenadas originais dos dados, ele trata o problema como um problema de teoria dos grafos.\n\nSua lógica seria algo como:\n\n1 - Constrói um grafo de similaridade entre os pontos (por exemplo, usando os k-vizinhos mais próximos ou uma função de kernel gaussiana), onde cada ponto é um nó e as arestas representam o quão \"próximos\" ou similares dois pontos são.\n\n2 - A partir desse grafo, calcula a matriz Laplaciana.\n\n3 - Calcula os autovetores (eigenvectors) dessa matriz Laplaciana associados aos menores autovalores (aqui já é bastante algebra linear), essa é a etapa de \"redução de dimensionalidade\" que dá nome ao método (espectro = conjunto de autovalores).\n\n4 - Esses autovetores formam um novo espaço de representação dos dados, onde clusters que originalmente tinham formatos complexos e não-convexos tornam-se muito mais separáveis.\n\n5 - Aplica um algoritmo simples, como o KMeans, nesse novo espaço para obter os clusters finais.\n\nPor isso, assim como o KMeans, o Spectral Clustering ainda exige que definamos o número de clusters (`n_clusters`) a priori, a diferença é que ele consegue capturar estruturas não-convexas (espirais, luas, anéis) que o KMeans não consegue, justamente por operar sobre a similaridade entre pontos e não sobre a distância direta ao centróide. Em compensação, é computacionalmente mais custoso, pois depende da decomposição espectral de uma matriz que cresce com o número de amostras.",
+   "en": "# Spectral Clustering\n\nSpectral Clustering approaches the grouping problem in a completely different way from the previous algorithms. Instead of working directly on the original coordinates of the data, it treats the problem as a graph theory problem.\n\nIts logic goes something like this:\n\n1 - Build a similarity graph between the points (for example, using k-nearest neighbors or a Gaussian kernel function), where each point is a node and the edges represent how \"close\" or similar two points are.\n\n2 - From this graph, compute the Laplacian matrix.\n\n3 - Compute the eigenvectors of this Laplacian matrix associated with the smallest eigenvalues (a lot of linear algebra here); this is the \"dimensionality reduction\" step that gives the method its name (spectrum = set of eigenvalues).\n\n4 - These eigenvectors form a new representation space for the data, in which clusters that originally had complex, non-convex shapes become much more separable.\n\n5 - Apply a simple algorithm, such as KMeans, in this new space to get the final clusters.\n\nSo, like KMeans, Spectral Clustering still requires us to set the number of clusters (`n_clusters`) in advance; the difference is that it can capture non-convex structures (spirals, moons, rings) that KMeans can't, precisely because it works on the similarity between points rather than the direct distance to a centroid. On the other hand, it is computationally more expensive, since it relies on the spectral decomposition of a matrix that grows with the number of samples."
+  },
+  "TRpd": {
+   "type": "code",
+   "pt_sha": "bac634f7734c",
+   "pt": "spectral_k_slider = mo.ui.slider(start=2, stop=10, step=1, value=4, label=\"n_clusters\")\nspectral_k_slider",
+   "en": null,
+   "skip": true
+  },
+  "dNNg": {
+   "type": "code",
+   "pt_sha": "319b9c3da1f3",
+   "pt": "spectral_model = SpectralClustering(\n    n_clusters=spectral_k_slider.value,\n    affinity=\"nearest_neighbors\",\n    random_state=42,\n)\nspectral_labels = spectral_model.fit_predict(data[['x', 'y']])\ndata['spectral_cluster'] = spectral_labels",
+   "en": null,
+   "skip": true
+  },
+  "yCnT": {
+   "type": "code",
+   "pt_sha": "9306a3d3b9d5",
+   "pt": "alt.Chart(data).mark_circle(size=40).encode(\n    x=\"x\",\n    y=\"y\",\n    color=\"spectral_cluster:N\",\n    tooltip=[\"spectral_cluster\"]\n).interactive()",
+   "en": null,
+   "skip": true
+  },
+  "wlCL": {
+   "type": "markdown",
+   "pt_sha": "41764dc0c56f",
+   "pt": "# Hierarchical Clustering\n\nHierarchical Clustering (Clustering Hierárquico) constrói uma hierarquia de clusters ao invés de uma partição única dos dados. A variante mais comum é a **aglomerativa** (bottom-up):\n\n1 - Cada ponto começa como seu próprio cluster.\n\n2 - A cada passo, os dois clusters mais \"próximos\" são unidos em um único cluster.\n\n3 - O passo 2 se repete até que reste apenas um único cluster contendo todos os pontos.\n\nO resultado desse processo é um **dendrograma**: uma árvore que registra a ordem e a distância em que os clusters foram unidos. A grande vantagem é que não precisamos decidir o número de clusters *antes* de rodar o algoritmo. Primeiro construímos a hierarquia e decidimos depois, \"cortando\" o dendrograma na altura desejada, quantos clusters queremos extrair.\n\nA forma como medimos a distância entre dois clusters (não apenas entre dois pontos) é chamada de **linkage**, e existem algumas escolhas comuns:\n\n- **single**: distância entre os pontos mais próximos de cada cluster (tende a criar clusters alongados/encadeados).\n- **complete**: distância entre os pontos mais distantes de cada cluster (tende a criar clusters mais compactos).\n- **average**: média das distâncias entre todos os pares de pontos dos dois clusters.\n- **ward**: minimiza o aumento da variância intra-cluster ao unir dois clusters, normalmente o mais usado na prática, e o mais parecido em espírito com a inércia do KMeans.",
+   "en": "# Hierarchical Clustering\n\nHierarchical Clustering builds a hierarchy of clusters instead of a single partition of the data. The most common variant is **agglomerative** (bottom-up):\n\n1 - Each point starts as its own cluster.\n\n2 - At each step, the two \"closest\" clusters are merged into a single cluster.\n\n3 - Step 2 repeats until only one cluster containing all the points remains.\n\nThe result is a **dendrogram**: a tree that records the order and distance at which clusters were merged. The big advantage is that we don't need to decide the number of clusters *before* running the algorithm. We build the hierarchy first and decide afterwards, by \"cutting\" the dendrogram at the desired height, how many clusters we want to extract.\n\nThe way we measure the distance between two clusters (not just between two points) is called **linkage**, and there are a few common choices:\n\n- **single**: distance between the closest points of each cluster (tends to create elongated/chained clusters).\n- **complete**: distance between the farthest points of each cluster (tends to create more compact clusters).\n- **average**: mean of the distances between all pairs of points of the two clusters.\n- **ward**: minimizes the increase in within-cluster variance when merging two clusters; usually the most used in practice, and the closest in spirit to KMeans inertia."
+  },
+  "wAgl": {
+   "type": "code",
+   "pt_sha": "0c6e0357e45f",
+   "pt": "linkage_matrix = linkage(data[['x', 'y']], method=\"ward\")",
+   "en": null,
+   "skip": true
+  },
+  "rEll": {
+   "type": "code",
+   "pt_sha": "8ecc900b5dcf",
+   "pt": "plt.figure(figsize=(10, 5))\ndendrogram(linkage_matrix)\nplt.title(\"Dendrograma. Hierarchical Clustering\")\nplt.xlabel(\"Amostras\")\nplt.ylabel(\"Distância\")",
+   "subs": [
+    [
+     "\"Dendrograma. Hierarchical Clustering\"",
+     "\"Dendrogram. Hierarchical Clustering\""
+    ],
+    [
+     "plt.xlabel(\"Amostras\")",
+     "plt.xlabel(\"Samples\")"
+    ],
+    [
+     "plt.ylabel(\"Distância\")",
+     "plt.ylabel(\"Distance\")"
+    ]
+   ]
+  },
+  "dGlV": {
+   "type": "markdown",
+   "pt_sha": "b1553837ba5d",
+   "pt": "Olhando o dendrograma, podemos escolher onde \"cortar\" a árvore (uma linha horizontal). Quanto mais baixo o corte, mais clusters obtemos; quanto mais alto, menos clusters (e mais heterogêneos). Na prática, usamos o `AgglomerativeClustering` do scikit-learn passando diretamente o número de clusters desejado, que internamente faz esse corte por nós.",
+   "en": "Looking at the dendrogram, we can choose where to \"cut\" the tree (a horizontal line). The lower the cut, the more clusters we get; the higher, the fewer (and more heterogeneous) clusters. In practice we use scikit-learn's `AgglomerativeClustering`, passing the desired number of clusters directly, and it makes the cut for us internally."
+  },
+  "lgWD": {
+   "type": "code",
+   "pt_sha": "6c7c6119b724",
+   "pt": "hier_n_clusters_slider = mo.ui.slider(start=2, stop=10, step=1, value=4, label=\"n_clusters\")\nhier_n_clusters_slider",
+   "en": null,
+   "skip": true
+  },
+  "yOPj": {
+   "type": "code",
+   "pt_sha": "b20bf7643a50",
+   "pt": "hier_model = AgglomerativeClustering(n_clusters=hier_n_clusters_slider.value, linkage=\"ward\")\nhier_labels = hier_model.fit_predict(data[['x', 'y']])\ndata['hier_cluster'] = hier_labels",
+   "en": null,
+   "skip": true
+  },
+  "fwwy": {
+   "type": "code",
+   "pt_sha": "293f6c28d0ed",
+   "pt": "alt.Chart(data).mark_circle(size=40).encode(\n    x=\"x\",\n    y=\"y\",\n    color=\"hier_cluster:N\",\n    tooltip=[\"hier_cluster\"]\n).interactive()",
+   "en": null,
+   "skip": true
+  },
+  "LJZf": {
+   "type": "markdown",
+   "pt_sha": "7c0fa54438d8",
+   "pt": "# Contra do Hierarchical Clustering\n\n- Custo computacional alto: a implementação clássica é O(n²) em memória e O(n² log n) a O(n³) em tempo, o que a torna inviável para datasets muito grandes (diferente do KMeans/DBSCAN, que escalam melhor).\n- Uma vez que dois pontos são unidos em um cluster, essa decisão é definitiva, o algoritmo não desfaz uniões anteriores, então um erro de agrupamento no início do processo se propaga.\n- A escolha do linkage e da métrica de distância afeta bastante o formato dos clusters encontrados (assim como acontece com o `eps` no DBSCAN).\n- Em compensação, o dendrograma é uma ferramenta de visualização e interpretação muito rica e útil quando queremos entender a estrutura de similaridade dos dados em múltiplas escalas, não apenas obter uma única partição.",
+   "en": "# Drawbacks of Hierarchical Clustering\n\n- High computational cost: the classic implementation is O(n²) in memory and O(n² log n) to O(n³) in time, which makes it unfeasible for very large datasets (unlike KMeans/DBSCAN, which scale better).\n- Once two points are merged into a cluster, that decision is final: the algorithm never undoes earlier merges, so a grouping mistake early in the process propagates.\n- The choice of linkage and distance metric strongly affects the shape of the clusters found (just like `eps` in DBSCAN).\n- On the plus side, the dendrogram is a very rich visualization and interpretation tool, useful when we want to understand the similarity structure of the data at multiple scales, not just get a single partition."
+  },
+  "mWxS": {
+   "type": "markdown",
+   "pt_sha": "18f9c99899dc",
+   "pt": "# Aplicação: Clustering Espacial de Estações de Qualidade da Água\n\nLá no início lançamos o exemplo de dados de qualidade da água coletados em múltiplos pontos, agora vamos construir esse caso de uso de verdade, unindo clustering com dados geoespaciais.\n\n**Cenário:** uma rede de estações de monitoramento de qualidade da água espalhadas por uma bacia hidrográfica. Cada estação possui uma localização (`lat`, `lon`) e medições de parâmetros de qualidade, como turbidez e oxigênio dissolvido. Algumas estações estão fisicamente próximas porque monitoram o mesmo trecho do rio ou a mesma sub-bacia, já outras estão isoladas.\n\nA pergunta que queremos responder com clustering é se as **estações que estão geograficamente próximas também apresentam qualidade da água parecida? Ou existem sub-regiões, dentro de uma mesma área geográfica, que se comportam de forma muito diferente (por exemplo, por causa de uma fonte de poluição pontual)?**\n\nVamos comparar duas abordagens:\n\n1 - Clustering usando **apenas coordenadas geográficas** (lat/lon), agrupa estações puramente pela proximidade espacial.\n2 - Clustering usando **coordenadas + parâmetros de qualidade da água** (padronizados), agrupa estações que são parecidas tanto no espaço quanto na qualidade da água medida.\n\nIsso mostra na prática por que a escolha de *quais features entram na matriz de dados* muda completamente o resultado do clustering, mesmo usando o mesmo algoritmo.\n\n> Nota: para simplificar, tratamos `lat`/`lon` com distância euclidiana. Numa aplicação real, para áreas geográficas maiores, o ideal é usar uma métrica de distância adequada (ex. haversine) ou projetar as coordenadas para um CRS métrico antes de calcular distâncias. Assunto que já vimos no módulo de fundamentos em GIS e RS.",
+   "en": "# Application: Spatial Clustering of Water Quality Stations\n\nAt the start we mentioned the example of water quality data collected at multiple sites; now let's build that use case for real, combining clustering with geospatial data.\n\n**Scenario:** a network of water quality monitoring stations spread across a watershed. Each station has a location (`lat`, `lon`) and measurements of quality parameters such as turbidity and dissolved oxygen. Some stations are physically close because they monitor the same stretch of river or the same sub-basin, while others are isolated.\n\nThe question we want to answer with clustering is: **do stations that are geographically close also have similar water quality? Or are there sub-regions, within the same geographic area, that behave very differently (for example, because of a point source of pollution)?**\n\nLet's compare two approaches:\n\n1 - Clustering using **only geographic coordinates** (lat/lon): groups stations purely by spatial proximity.\n2 - Clustering using **coordinates + water quality parameters** (standardized): groups stations that are similar both in space and in measured water quality.\n\nThis shows in practice why the choice of *which features go into the data matrix* completely changes the clustering result, even with the same algorithm.\n\n> Note: to keep things simple, we treat `lat`/`lon` with Euclidean distance. In a real application, for larger geographic areas, you should use an appropriate distance metric (e.g. haversine) or project the coordinates to a metric CRS before computing distances, a topic we covered in the GIS and RS fundamentals module."
+  },
+  "CcZR": {
+   "type": "code",
+   "pt_sha": "464fd1ab88c2",
+   "pt": "_rng = np.random.default_rng(42)\n\n_cluster_centers = [\n    (-15.72, -47.93),  # zona 1 - alto curso\n    (-15.79, -47.88),  # zona 2 - trecho urbano\n    (-15.74, -47.80),  # zona 3 - trecho rural\n]\n_turbidity_means = [8, 45, 12]\n_oxygen_means = [8.5, 4.0, 7.8]\n\n_rows = []\nfor _zone, ((_lat_c, _lon_c), _turb_m, _ox_m) in enumerate(\n    zip(_cluster_centers, _turbidity_means, _oxygen_means)\n):\n    for _ in range(15):\n        _rows.append({\n            \"lat\": _lat_c + _rng.normal(0, 0.006),\n            \"lon\": _lon_c + _rng.normal(0, 0.006),\n            \"turbidity\": max(0, _rng.normal(_turb_m, 3)),\n            \"oxygen\": max(0, _rng.normal(_ox_m, 0.6)),\n            \"zone\": f\"zona_{_zone + 1}\",\n        })\n\n# estações isoladas / anômalas (ex. sensor com defeito ou foco pontual de poluição)\nfor _ in range(5):\n    _rows.append({\n        \"lat\": _rng.uniform(-15.82, -15.70),\n        \"lon\": _rng.uniform(-47.97, -47.76),\n        \"turbidity\": _rng.random(60, 90),\n        \"oxygen\": _rng.random(1.5, 3.0),\n        \"zone\": \"anomalia\",\n    })\n\nstations = pd.DataFrame(_rows)\nstations[\"station_id\"] = [f\"st_{_i:02d}\" for _i in range(len(stations))]",
+   "subs": [
+    [
+     "# zona 1 - alto curso",
+     "# zone 1 - upper course"
+    ],
+    [
+     "# zona 2 - trecho urbano",
+     "# zone 2 - urban stretch"
+    ],
+    [
+     "# zona 3 - trecho rural",
+     "# zone 3 - rural stretch"
+    ],
+    [
+     "# estações isoladas / anômalas (ex. sensor com defeito ou foco pontual de poluição)",
+     "# isolated / anomalous stations (e.g. faulty sensor or point source of pollution)"
+    ]
+   ]
+  },
+  "zlud": {
+   "type": "code",
+   "pt_sha": "818531c5901a",
+   "pt": "px.scatter_map(\n    stations,\n    lat=\"lat\",\n    lon=\"lon\",\n    color=\"turbidity\",\n    size=\"turbidity\",\n    hover_name=\"station_id\",\n    hover_data=[\"oxygen\", \"zone\"],\n    zoom=10,\n    map_style=\"open-street-map\",\n    title=\"Estações de monitoramento (cor = turbidez)\",\n)",
+   "subs": [
+    [
+     "\"Estações de monitoramento (cor = turbidez)\"",
+     "\"Monitoring stations (color = turbidity)\""
+    ]
+   ]
+  },
+  "tZnO": {
+   "type": "markdown",
+   "pt_sha": "7fc5407d135a",
+   "pt": "##  Clustering apenas por localização\n\nAqui usamos o HDBSCAN considerando somente `lat` e `lon`.",
+   "en": "##  Clustering by location only\n\nHere we use HDBSCAN considering only `lat` and `lon`."
+  },
+  "xvXZ": {
+   "type": "code",
+   "pt_sha": "f8e54790a462",
+   "pt": "geo_min_cluster_slider = mo.ui.slider(start=2, stop=15, step=1, value=4, label=\"min_cluster_size (geo)\")\ngeo_min_cluster_slider",
+   "en": null,
+   "skip": true
+  },
+  "CLip": {
+   "type": "code",
+   "pt_sha": "a408e0071c93",
+   "pt": "geo_model = HDBSCAN(min_cluster_size=geo_min_cluster_slider.value)\nstations[\"geo_cluster\"] = geo_model.fit_predict(stations[[\"lat\", \"lon\"]])",
+   "en": null,
+   "skip": true
+  },
+  "YECM": {
+   "type": "code",
+   "pt_sha": "e7aee3b93560",
+   "pt": "px.scatter_map(\n    stations,\n    lat=\"lat\",\n    lon=\"lon\",\n    color=\"geo_cluster\",\n    hover_name=\"station_id\",\n    hover_data=[\"turbidity\", \"oxygen\", \"zone\"],\n    zoom=10,\n    map_style=\"open-street-map\",\n    title=\"Clusters por localização (lat/lon)\",\n)",
+   "subs": [
+    [
+     "\"Clusters por localização (lat/lon)\"",
+     "\"Clusters by location (lat/lon)\""
+    ]
+   ]
+  },
+  "cEAS": {
+   "type": "markdown",
+   "pt_sha": "26b4cb79cc5b",
+   "pt": "## Clustering por localização + qualidade da água\n\nAgora adicionamos turbidez e oxigenio dissolvido à matriz de dados. Como essas variáveis estão em escalas bem diferentes de `lat`/`lon` (e entre si), precisamos **padronizar** (`StandardScaler`) antes de calcular distâncias.\n\nVamos começar a tratar bastante essa idéia de padronização daqui para frente, pois ela é extremamente necessária para que nossos algoritmos de ML convergir. Senão padronizarmos, a variável com maior magnitude domina o cálculo.",
+   "en": "## Clustering by location + water quality\n\nNow we add turbidity and dissolved oxygen to the data matrix. Since these variables are on very different scales from `lat`/`lon` (and from each other), we need to **standardize** them (`StandardScaler`) before computing distances.\n\nWe'll deal with standardization a lot from here on, because it is essential for our ML algorithms to converge. If we don't standardize, the variable with the largest magnitude dominates the calculation."
+  },
+  "EJmg": {
+   "type": "code",
+   "pt_sha": "ba368967d5b1",
+   "pt": "combined_min_cluster_slider = mo.ui.slider(start=2, stop=15, step=1, value=4, label=\"min_cluster_size (combinado)\")\ncombined_min_cluster_slider",
+   "subs": [
+    [
+     "label=\"min_cluster_size (combinado)\"",
+     "label=\"min_cluster_size (combined)\""
+    ]
+   ]
+  },
+  "UmEG": {
+   "type": "code",
+   "pt_sha": "fdfe3f5a6e44",
+   "pt": "combined_features = stations[[\"lat\", \"lon\", \"turbidity\", \"oxygen\"]]\ncombined_scaled = StandardScaler().fit_transform(combined_features)\n\ncombined_model = HDBSCAN(min_cluster_size=combined_min_cluster_slider.value)\nstations[\"combined_cluster\"] = combined_model.fit_predict(combined_scaled)",
+   "en": null,
+   "skip": true
+  },
+  "vEBW": {
+   "type": "code",
+   "pt_sha": "fb211d99e201",
+   "pt": "px.scatter_map(\n    stations,\n    lat=\"lat\",\n    lon=\"lon\",\n    color=\"combined_cluster\",\n    hover_name=\"station_id\",\n    hover_data=[\"turbidity\", \"oxygen\", \"zone\"],\n    zoom=10,\n    map_style=\"open-street-map\",\n    title=\"Clusters por localização + qualidade da água\",\n)",
+   "subs": [
+    [
+     "\"Clusters por localização + qualidade da água\"",
+     "\"Clusters by location + water quality\""
+    ]
+   ]
+  },
+  "kLmu": {
+   "type": "markdown",
+   "pt_sha": "b11d169f5af3",
+   "pt": "### Somente as variáveis de qualidade da água",
+   "en": "### Water quality variables only"
+  },
+  "IpqN": {
+   "type": "code",
+   "pt_sha": "df8a33a77fcd",
+   "pt": "water_features = stations[[\"turbidity\", \"oxygen\"]]\nwater_scaled = StandardScaler().fit_transform(water_features)\n\nwater_model = HDBSCAN(min_cluster_size=5)\nstations[\"water_cluster\"] = water_model.fit_predict(water_scaled)",
+   "en": null,
+   "skip": true
+  },
+  "dxZZ": {
+   "type": "code",
+   "pt_sha": "0eaf892f70ad",
+   "pt": "px.scatter_map(\n    stations,\n    lat=\"lat\",\n    lon=\"lon\",\n    color=\"water_cluster\",\n    hover_name=\"station_id\",\n    hover_data=[\"turbidity\", \"oxygen\", \"zone\"],\n    zoom=10,\n    map_style=\"open-street-map\",\n    title=\"Clusters por localização + qualidade da água\",\n)",
+   "subs": [
+    [
+     "\"Clusters por localização + qualidade da água\"",
+     "\"Clusters by water quality only\""
+    ]
+   ]
+  },
+  "dlnW": {
+   "type": "markdown",
+   "pt_sha": "190e2c2c8772",
+   "pt": "## O que muda entre as duas abordagens?\n\n- No **clustering geográfico**, estações próximas fisicamente ficam no mesmo grupo, independente da qualidade da água. Inclusive as estações \"anômalas\" espalhadas tendem a virar ruído (-1) por estarem isoladas espacialmente.\n- No **clustering combinado**, a zona urbana (alta turbidez, baixo oxigênio) tende a se separar da zona rural/alto curso mesmo quando geograficamente próximas, e estações com valores extremos de qualidade da água (mesmo perto de um cluster geográfico \"normal\") podem virar ruído, sinalizando possíveis sensores com defeito ou pontos de poluição a investigar.\n- Essa comparação é exatamente o tipo de análise exploratória que clustering possibilita: descobrir estrutura nos dados sem ter rótulos prontos, seja para planejar novas estações de monitoramento, identificar zonas de risco, ou sinalizar sensores para inspeção.",
+   "en": "## What changes between the two approaches?\n\n- In **geographic clustering**, physically close stations end up in the same group regardless of water quality. Even the scattered \"anomalous\" stations tend to become noise (-1) because they are spatially isolated.\n- In **combined clustering**, the urban zone (high turbidity, low oxygen) tends to separate from the rural/upper-course zone even when they are geographically close, and stations with extreme water quality values (even near a \"normal\" geographic cluster) can become noise, flagging possible faulty sensors or pollution points to investigate.\n- This comparison is exactly the kind of exploratory analysis clustering enables: discovering structure in data without ready-made labels, whether to plan new monitoring stations, identify risk zones, or flag sensors for inspection."
+  },
+  "TTti": {
+   "type": "markdown",
+   "pt_sha": "4b4424d05b2a",
+   "pt": "# Referencias\n- [SKlearn Clustering](https://scikit-learn.org/stable/modules/clustering.html#overview-of-clustering-methods)\n- [OpenCV - Understanding KMeans](https://docs.opencv.org/3.4.8/de/d4d/tutorial_py_kmeans_understanding.html)\n- [Visualizing Clustering](https://www.naftaliharris.com/blog/visualizing-dbscan-clustering/)\n- [Curse of Dimensionality](https://en.wikipedia.org/wiki/Curse_of_dimensionality)",
+   "en": "# References\n- [SKlearn Clustering](https://scikit-learn.org/stable/modules/clustering.html#overview-of-clustering-methods)\n- [OpenCV - Understanding KMeans](https://docs.opencv.org/3.4.8/de/d4d/tutorial_py_kmeans_understanding.html)\n- [Visualizing Clustering](https://www.naftaliharris.com/blog/visualizing-dbscan-clustering/)\n- [Curse of Dimensionality](https://en.wikipedia.org/wiki/Curse_of_dimensionality)"
+  }
+ }
+}
