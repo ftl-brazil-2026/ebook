@@ -1,6 +1,6 @@
 ---
-title: "SpaceTech Bootcamp"
-subtitle: "Future Tech Leaders Brasil — Course Ebook"
+title: "Space Tech Bootcamp"
+subtitle: "Course Ebook"
 listing:
   id: projects-teaser
   contents: capstone_projects/projects.yml
@@ -14,7 +14,9 @@ listing:
 
 ## Introdução
 
-Bem-vindo(a)! Este site é o nosso ebook do Future Tech Leaders Brasil - Space Tech Bootcamp.
+Bem-vindo(a)! 
+
+Este site é o nosso ebook do Future Tech Leaders Brasil - Space Tech Bootcamp.
 
 O FTL Brasil é um programa que visa promover o ecossistema geoespacial e impactar na formação de jovens nas áreas de ciência de dados, sistemas de informação geográficos (SIG), aprendizado de máquina e deep-learning. Voltado na formação de jovens profissionais com capacidades técnicas e habilidades para atender as demandas do mercado nas crescentes áreas de tecnologias geoespaciais. A formação busca impactar em setores transversais como na otimização dos transportes multimodais, na  
 
@@ -22,6 +24,17 @@ Este repositório, reune uma série de aulas e conteúdos que foram lecionados a
 
 O FTL Brasil também visa fortalecer as comunidades e também chamadas redes de open-source, para que essas comunidades continuem impactando positivamente no mercado digital e contribuindo com diversos setores como a construção civil, planejamento urbano, saúde pública.
 
+## Curso
+
+Este livro digital contém os conteúdos lecionados durante o período de três meses. O curso é dividido em 3 grandes modulos, e está elencado em [informações gerais](course-info/general-info.md). O curso é voltado para a linguagem **python**, embora exista uma coexistência com ferramentas da linguagem **R** e com a plataforma *Google Earth Engine* na linguagem de **javascript**. 
+
+Use a barra superior para navegar:
+- **Informações Gerais** : informações gerais, leituras recomendadas e como configurar o seu ambiente para dados geoespaciais.
+- **GIS e Sensoriamento Remoto** — Noções básicas de GIS com aplicação em Python e Sensoriamento Remoto. Catálogo STAC para acessar todos os dados de satélites unificados, sistemas de coordenadas, transformações geograficas, manipulações espaciais e interpolação.
+- **ML e Deep Learning** - Materiais e práticas referente a ML e DL aplicado a observação da terra, bem como atividade de visão computacional.
+- **Sessões de Convidados** - Página específica onde disponibizaremos todos os materiais que nossos experts dentro da área de dados geoespaciais apresentarão no decorrer desse bootcamp. 
+- **Capstone Projects** - Todos os projetos desenvolvidos pelos alunos do FTL Brasil durante o decorrer do programa.
+- **Provedores Geoespaciais** - Lista de onde encontrar todos os tipos de dados geoespaciais para as mais diversas aplicações. Essa lista é uma colaboração coletiva entre os alunos e convidados do programa. 
 
 ## Projetos 
 
@@ -30,16 +43,18 @@ Durante o bootcamp, os alunos desenvolveram um projeto final que visa contribuir
 ::: {#projects-teaser}
 :::
 
+## Como Utilizar
 
-## Informações
+Esse repositório visa ser um ferramenta de aprendizado na área da ciência de dados geoespacial. Para isso, recomendamos que quem esteja a utilizar clone o repositório localmente pois todas as atividades são disponibilizadas na forma de notebooks **(ipynb)** e são facilmente executáveis. 
 
-Use a barra lateral à esquerda para navegar:
+Para iniciar, comece na página de [configurações do ambiente](course-info/setup.md) para entender como clonar o repositório e baixar todas as bibliotecas de python necessária para manipular os dados geoespaciais. 
 
-- **Informações Gerais** : informações gerais, leituras recomendadas e como configurar o seu ambiente para dados geoespaciais.
-- **Fundamentos em GIS e Sensoriamento Remoto** — Nossas sessões semanais, organizadas referente ao calendário disponibilizado do curso, com python notebooks para as aulas práticas.
-- **Fundamentos em Machine Learning e Deep Learning** - Materiais e práticas referente a ML e DL aplicado a observação da terra, bem como atividade de visão computacional.
-- **Estado da Arte (State-of-Art)** - Últimos avanços e paradigmas sobre Deep Learning, incorporando sessões práticas com arquitetura de Deep Learning, Embeddings, Foundation Models, Knowledge Distillation (Destilação) e muito mais! 
-- **Sessões de Convidados** - Página específica onde disponibizaremos todos os materiais que nossos experts dentro da área de dados geoespaciais apresentarão no decorrer desse bootcamp. 
+Caso você não possua um laptop suficiente para as manipulações, todos os nossos notebooks podem ser facilmente lançados no *Google Colab*, facilitando o aprendizado sem restrições com as máquinas. 
+
+## Agradecimentos
+
+O Future Tech Leaders Brasil é uma implementação realizada pela [UNDP - IICPSD](https://www.undp.org/policy-centre/istanbul) juntamente ao [SDG AI lab](https://sdgailab.org/), com a parceria da [PNUD Brasil](https://www.undp.org/pt/brazil) e apoio da [Agência Espacial Brasileira](https://www.gov.br/aeb/pt-br), visando formar jovens profissionais qualificados para o mercado de trabalho, que possam liderar a nova geração de postos e atender as demandas da industria geoespacial em constante transformação. 
+
 
 ::: {.callout-tip appearance="simple"}
 Comece pela página de [Setup](course-info/setup.md) para configurar o seu ambiente.

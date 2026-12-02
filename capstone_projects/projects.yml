@@ -23,7 +23,7 @@
 - title: "GeoDetective Brasil"
   author: "Luiz Augusto de Almeida"
   description: "Jogo interativo para estimar a mudança da vegetação nativa em pares reais de imagens Sentinel-2, com dados do MapBiomas."
-  categories: [Uso e Cobertura da Terra, Sensoriamento Remoto, WebGIS]
+  categories: [Uso e Cobertura xda Terra, Sensoriamento Remoto, WebGIS]
   site: "https://1luizaugusto.github.io/GeoDetective-Brasil/"
   repo: "https://github.com/1luizaugusto/GeoDetective-Brasil"
 
@@ -52,6 +52,7 @@
   description: "Aplicação Streamlit para consultar dados de segurança pública de São Paulo (Infosiga, SSP e notícias) a partir de uma região desenhada no mapa, com conversa via Gemini."
   categories: [Território e Sociedade, IA Generativa, WebGIS]
   repo: "https://github.com/caiochf/FTL_map_chat"
+  site: "https://atlas-sp-chat.streamlit.app/"
 
 - title: "Telemetria de ônibus: baixa velocidade observada"
   author: "Lilian Retori"
@@ -138,7 +139,7 @@
 
 
 - title: "MWHceara"
-  author: "Kevin Luiza Cordeiro"
+  author: "Kevin Cordeiro Ferrer"
   description: "Pacote em Python para detectar e caracterizar ondas de calor marinhas (MHW) e avaliar a resposta da clorofila-a a esses eventos, a partir de dados públicos de satélite. O estudo de caso é o litoral do Ceará, dividido em três trechos (oeste, central e leste"
   categories: [Clima e Eventos Extremos, Sensoriamento Remoto, Séries Temporais]
   repo: "https://github.com/kevinoodlee/mhwceara"
@@ -217,7 +218,7 @@
   site: "https://rosilanny-araujo.github.io/ftl-distancia-gasto-educacional/#"
 
 - title: "GeoFlood Alto Iguaçu - Curitiba"
-  author: "Kênimedes Czarnik Kologe dos Santos"
+  author: "Kenimêdes Czarnik Kologe dos Santos"
   description: "Modelo preditivo de suscetibilidade a inundações na Sub-bacia do RioPalmital e calha do Alto Iguaçu, abrangendo os municípios de Pinhais, Colombo e a porção leste de Curitiba (Região Metropolitana de Curitiba - RMC)"
   categories: [Riscos e Desastres, Machine Learning, WebGIS]
   repo: "https://github.com/KeniSantos/GeoFlood-Alto-Iguacu"

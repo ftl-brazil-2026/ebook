@@ -36,12 +36,12 @@ Ademais, iremos explorar conceitos de cloud-computing como zarr e COG que estão
 
 | Week | Topic |
 |------|-------|
-| 5 | Introdução a Pytorch e Perceptron |
-| 6 | Multi-Layer Perceptron e Redes Neurais |
-| 7 | Escalando DL com Pytorch Lightning |
-| 8 | Convoluções para Redes Neurais|
-| 9 | Arquiteturas de Deep Learning e Transformers|
-| 10 | Como utilizar modelos do HuggingFace para quaisquer tarefa |
+| 8 | Introdução a Pytorch e Perceptron |
+| 9 | Multi-Layer Perceptron e Redes Neurais |
+| 10 | Escalando DL com Pytorch Lightning |
+| 11 | Convoluções para Redes Neurais|
+| 12 | Arquiteturas de Deep Learning e Transformers|
+| 13 | Como utilizar modelos do HuggingFace para quaisquer tarefa |
 
 
 
