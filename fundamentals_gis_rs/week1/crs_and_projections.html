@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.11.9">
@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Emanuel Goulart">
-<meta name="dcterms.date" content="2026-12-02">
 
 <title>Sistemas de Coordenadas de Referência e Projeções – FTL-Brasil</title>
 <style>
@@ -100,17 +99,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   ],
   "show-item-context": false,
   "language": {
-    "search-no-results-text": "No results",
-    "search-matching-documents-text": "matching documents",
-    "search-copy-link-title": "Copy link to search",
-    "search-hide-matches-text": "Hide additional matches",
-    "search-more-match-text": "more match in this document",
-    "search-more-matches-text": "more matches in this document",
-    "search-clear-button-title": "Clear",
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
     "search-text-placeholder": "",
-    "search-detached-cancel-button-title": "Cancel",
-    "search-submit-button-title": "Submit",
-    "search-label": "Search"
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
@@ -128,18 +127,18 @@ if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.M
 
 </head>
 
-<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar para o conteúdo principal</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Sítio">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../../index.html">
     <span class="navbar-title">FTL-Brasil</span>
     </a>
   </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -170,6 +169,11 @@ if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.M
   </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://ftl-brazil-2026.github.io/ebook/en/"> <i class="bi bi-translate" role="img" aria-label="Read in English">
+</i> 
+<span class="menu-text">EN</span></a>
+  </li>  
   <li class="nav-item compact">
     <a class="nav-link" href="https://github.com/ftl-brazil-2026/ebook"> <i class="bi bi-github" role="img">
 </i> 
@@ -179,15 +183,15 @@ if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.M
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
-            <div id="quarto-search" class="" title="Search"></div>
+            <div id="quarto-search" class="" title="Procurar"></div>
       </div> <!-- /container-fluid -->
     </nav>
-  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+  <nav class="quarto-secondary-nav" aria-label="Barra de ferramentas">
     <div class="container-fluid d-flex">
-      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../fundamentals_gis_rs/week1/crs_and_projections.html">Week 1 — Fundamentos em GIS</a></li><li class="breadcrumb-item"><a href="../../fundamentals_gis_rs/week1/crs_and_projections.html">Sistemas de Coordenadas de Referência e Projeções</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Caminho"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../fundamentals_gis_rs/week1/crs_and_projections.html">Week 1 — Fundamentos em GIS</a></li><li class="breadcrumb-item"><a href="../../fundamentals_gis_rs/week1/crs_and_projections.html">Sistemas de Coordenadas de Referência e Projeções</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -196,7 +200,7 @@ if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.M
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Secção">
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item sidebar-item-section">
@@ -300,7 +304,7 @@ if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.M
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
+    <h2 id="toc-title">Nesta página</h2>
    
   <ul>
   <li><a href="#qual-o-nosso-sistema-de-referência-todos-os-pontos-precisam-de-contexto" id="toc-qual-o-nosso-sistema-de-referência-todos-os-pontos-precisam-de-contexto" class="nav-link active" data-scroll-target="#qual-o-nosso-sistema-de-referência-todos-os-pontos-precisam-de-contexto">Qual o nosso sistema de referência? Todos os pontos precisam de contexto?</a>
@@ -341,9 +345,9 @@ if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.M
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../fundamentals_gis_rs/week1/crs_and_projections.html">Week 1 — Fundamentos em GIS</a></li><li class="breadcrumb-item"><a href="../../fundamentals_gis_rs/week1/crs_and_projections.html">Sistemas de Coordenadas de Referência e Projeções</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Caminho"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../fundamentals_gis_rs/week1/crs_and_projections.html">Week 1 — Fundamentos em GIS</a></li><li class="breadcrumb-item"><a href="../../fundamentals_gis_rs/week1/crs_and_projections.html">Sistemas de Coordenadas de Referência e Projeções</a></li></ol></nav>
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">Sistemas de Coordenadas de Referência e Projeções</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+<div class="quarto-title-block"><div><h1 class="title">Sistemas de Coordenadas de Referência e Projeções</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Código</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Mostrar o código</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Esconder o código</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">Ver o código fonte</a></li></ul></div></div>
 <p class="subtitle lead">Como representar um planeta redondo numa tela plana?</p>
 </div>
 
@@ -352,16 +356,16 @@ if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.M
 <div class="quarto-title-meta">
 
     <div>
-    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Autor</div>
     <div class="quarto-title-meta-contents">
              <p>Emanuel Goulart </p>
           </div>
   </div>
     
     <div>
-    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-heading">Data de Publicação</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 2, 2026</p>
+      <p class="date">2 de dezembro de 2026</p>
     </div>
   </div>
   
@@ -416,7 +420,7 @@ if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.M
 <p>Um sistema de coordenadas (CRS) define como as representações gráficas nas ferramentas GIS estão localizadas e posicionadas no planeta Terra. Portanto, se partimos da presunção de que a Terra é uma esfera perfeita, poderíamos correlacionar esse ponto com a perspectiva de um ponto tangenciando uma esfera.</p>
 <div id="72223b6e" class="cell" data-execution_count="2">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> plotly.graph_objects <span class="im">as</span> go</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -483,7 +487,7 @@ if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.M
 <span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> go.Figure(data<span class="op">=</span>[sphere, vector, point] <span class="op">+</span> axes, layout<span class="op">=</span>layout)</span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>fig.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>fig.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div style="height:525px; width:100%;">            <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_SVG"></script><script>if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script>                <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
@@ -529,7 +533,7 @@ if (outputEl) {{
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Conversão vs.&nbsp;transformação
+<span class="screen-reader-only">Nota</span>Conversão vs.&nbsp;transformação
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -595,7 +599,7 @@ if (outputEl) {{
 <p>Os mesmos dados, formas muito diferentes, a projeção é uma decisão analítica, não apenas estética, quiçá política.</p>
 <div id="cell-fig-africa" class="cell" data-execution_count="3">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>world <span class="op">=</span> gpd.read_file(</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://naturalearth.s3.amazonaws.com/110m_cultural/ne_110m_admin_0_countries.zip"</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>)</span>
@@ -624,7 +628,7 @@ if (outputEl) {{
 <span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    ax.set_title(title, fontsize<span class="op">=</span><span class="dv">11</span>, fontweight<span class="op">=</span><span class="st">'bold'</span>, pad<span class="op">=</span><span class="dv">10</span>)</span>
 <span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-africa" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -633,7 +637,7 @@ if (outputEl) {{
 <img src="crs_and_projections_files/figure-html/fig-africa-output-1.png" width="1433" height="566" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-africa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: O mundo em três projeções: PlateCarree (geográfica), Mercator e Mollweide (equivalente em área).
+Figura&nbsp;1: O mundo em três projeções: PlateCarree (geográfica), Mercator e Mollweide (equivalente em área).
 </figcaption>
 </figure>
 </div>
@@ -650,7 +654,7 @@ Figure&nbsp;1: O mundo em três projeções: PlateCarree (geográfica), Mercator
 <p>A bandeira da ONU é uma projeção equidistante.</p>
 <div id="a44cdc59" class="cell" data-execution_count="4">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.patches <span class="im">import</span> PathPatch</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.path</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -715,7 +719,7 @@ Figure&nbsp;1: O mundo em três projeções: PlateCarree (geográfica), Mercator
 <span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>gl.ylocator <span class="op">=</span> matplotlib.ticker.FixedLocator(parallels)</span>
 <span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -732,7 +736,7 @@ Figure&nbsp;1: O mundo em três projeções: PlateCarree (geográfica), Mercator
 <p>O Sistema de Coordenadas Universal Transverso de Mercator (UTM) tem sua origem no equador em uma longitude específica. Para diminuir distorções, o mundo é dividido em 60 zonas com 6 graus de comprimento em longitude. As zonas são numeradas entre 1 e 60, em ordem respectiva de oeste a leste.</p>
 <div id="6dd538f9" class="cell" data-execution_count="5">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cartopy.crs <span class="im">as</span> ccrs</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -762,7 +766,7 @@ Figure&nbsp;1: O mundo em três projeções: PlateCarree (geográfica), Mercator
 <span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"UTM Projection - Zones"</span>)</span>
 <span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Display the figure</span></span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -778,7 +782,7 @@ Figure&nbsp;1: O mundo em três projeções: PlateCarree (geográfica), Mercator
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Nada novo sob o sol
+<span class="screen-reader-only">Nota</span>Nada novo sob o sol
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -803,7 +807,7 @@ Figure&nbsp;1: O mundo em três projeções: PlateCarree (geográfica), Mercator
 <p><code>pyproj</code> é a biblioteca Python que fala com o <a href="https://proj.org/">PROJ</a>, o motor de transformação de coordenadas usado por praticamente todo o ecossistema geoespacial (QGIS, GDAL, GeoPandas, Cartopy, e lá vai pedrada). A classe <code>Transformer</code> converte um ponto de um CRS para outro:</p>
 <div id="fddd2a38" class="cell" data-execution_count="6">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>transformer <span class="op">=</span> pyproj.Transformer.from_crs(</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"EPSG:4326"</span>,   <span class="co"># WGS84, geográfico</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"EPSG:31982"</span>,  <span class="co"># SIRGAS2000 / UTM zone 22S</span></span>
@@ -813,7 +817,7 @@ Figure&nbsp;1: O mundo em três projeções: PlateCarree (geográfica), Mercator
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>lon, lat <span class="op">=</span> <span class="op">-</span><span class="fl">48.5495</span>, <span class="op">-</span><span class="fl">27.5973</span>  <span class="co"># Florianópolis</span></span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> transformer.transform(lon, lat)</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Geográfico:  </span><span class="sc">{</span>lon<span class="sc">:.4f}</span><span class="ss">°, </span><span class="sc">{</span>lat<span class="sc">:.4f}</span><span class="ss">°"</span>)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Projetado:   x=</span><span class="sc">{</span>x<span class="sc">:,.1f}</span><span class="ss"> m, y=</span><span class="sc">{</span>y<span class="sc">:,.1f}</span><span class="ss"> m"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Projetado:   x=</span><span class="sc">{</span>x<span class="sc">:,.1f}</span><span class="ss"> m, y=</span><span class="sc">{</span>y<span class="sc">:,.1f}</span><span class="ss"> m"</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Geográfico:  -48.5495°, -27.5973°
@@ -826,7 +830,7 @@ Projetado:   x=741,871.5 m, y=6,945,008.4 m</code></pre>
 <p>Uma forma direta de <em>ver</em> o que uma projeção faz é pegar uma grade regular de meridianos (longitude) e paralelos (latitude) (em graus) e observar como ela fica depois de projetada.</p>
 <div id="cell-fig-grid-warp" class="cell" data-execution_count="7">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>lons <span class="op">=</span> np.arange(<span class="op">-</span><span class="dv">75</span>, <span class="op">-</span><span class="dv">30</span>, <span class="dv">5</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>lats <span class="op">=</span> np.arange(<span class="op">-</span><span class="dv">35</span>, <span class="dv">10</span>, <span class="dv">5</span>)</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -864,7 +868,7 @@ Projetado:   x=741,871.5 m, y=6,945,008.4 m</code></pre>
 <span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>ax.set_aspect(<span class="st">"equal"</span>)</span>
 <span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-grid-warp" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -873,7 +877,7 @@ Projetado:   x=741,871.5 m, y=6,945,008.4 m</code></pre>
 <img src="crs_and_projections_files/figure-html/fig-grid-warp-output-1.png" width="1161" height="567" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grid-warp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Uma grade regular de 5° em graus (esquerda) e a mesma grade depois de projetada para uma única zona UTM (direita). Longe do meridiano central da zona, a distorção explode, é exatamente por isso que UTM é dividido em zonas estreitas.
+Figura&nbsp;2: Uma grade regular de 5° em graus (esquerda) e a mesma grade depois de projetada para uma única zona UTM (direita). Longe do meridiano central da zona, a distorção explode, é exatamente por isso que UTM é dividido em zonas estreitas.
 </figcaption>
 </figure>
 </div>
@@ -887,7 +891,7 @@ Figure&nbsp;2: Uma grade regular de 5° em graus (esquerda) e a mesma grade depo
 <p>Os mesmos dados, três projeções, três decisões diferentes sobre a américa do sul:</p>
 <div id="cell-fig-projections" class="cell" data-execution_count="8">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>projections <span class="op">=</span> [</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    (ccrs.PlateCarree(), <span class="st">"PlateCarree — geográfica"</span>),</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    (ccrs.Mercator(), <span class="st">"Mercator — conforme"</span>),</span>
@@ -908,7 +912,7 @@ Figure&nbsp;2: Uma grade regular de 5° em graus (esquerda) e a mesma grade depo
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    ax.set_title(title, fontsize<span class="op">=</span><span class="dv">11</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
 <span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-projections" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -917,7 +921,7 @@ Figure&nbsp;2: Uma grade regular de 5° em graus (esquerda) e a mesma grade depo
 <img src="crs_and_projections_files/figure-html/fig-projections-output-1.png" width="1358" height="470" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-projections-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: PlateCarree (geográfica, sem correção nenhuma), Mercator (conforme — preserva ângulos, mas distorce área longe do equador) e Albers Equal Area centrada no Brasil (preserva área).
+Figura&nbsp;3: PlateCarree (geográfica, sem correção nenhuma), Mercator (conforme — preserva ângulos, mas distorce área longe do equador) e Albers Equal Area centrada no Brasil (preserva área).
 </figcaption>
 </figure>
 </div>
@@ -930,7 +934,7 @@ Figure&nbsp;3: PlateCarree (geográfica, sem correção nenhuma), Mercator (conf
 <p>O <a href="https://cartopy.readthedocs.io/stable/">Cartopy</a> será nosso carro chefe aqui para realizar mapas estáticos. Ele tem funcionalidades para tudo. Aqui exploraremos como desenhar os meridianos e paralelos com rótulo direto no eixo.</p>
 <div id="cell-fig-gridliner" class="cell" data-execution_count="9">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">7</span>))</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> fig.add_subplot(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, projection<span class="op">=</span>ccrs.PlateCarree())</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>ax.set_extent([<span class="op">-</span><span class="dv">75</span>, <span class="op">-</span><span class="dv">33</span>, <span class="op">-</span><span class="dv">34</span>, <span class="dv">6</span>], crs<span class="op">=</span>ccrs.PlateCarree())</span>
@@ -943,7 +947,7 @@ Figure&nbsp;3: PlateCarree (geográfica, sem correção nenhuma), Mercator (conf
 <span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>gl.right_labels <span class="op">=</span> <span class="va">False</span></span>
 <span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Brasil com gridlines rotuladas"</span>, fontsize<span class="op">=</span><span class="dv">12</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-gridliner" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -952,7 +956,7 @@ Figure&nbsp;3: PlateCarree (geográfica, sem correção nenhuma), Mercator (conf
 <img src="crs_and_projections_files/figure-html/fig-gridliner-output-1.png" width="691" height="691" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gridliner-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Gridlines com rótulos automáticos de latitude/longitude sobre o Brasil.
+Figura&nbsp;4: Gridlines com rótulos automáticos de latitude/longitude sobre o Brasil.
 </figcaption>
 </figure>
 </div>
@@ -985,7 +989,7 @@ Figure&nbsp;4: Gridlines com rótulos automáticos de latitude/longitude sobre o
 <p>Um dos erros mais comuns de quem está começando a manipular dados geoespaciais é calcular a área utilizando um sistema geográfico em graus, ao invés de sua projeção.</p>
 <div id="88530103" class="cell" data-execution_count="10">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>sc <span class="op">=</span> geobr.read_state(code_state<span class="op">=</span><span class="st">"SC"</span>, year<span class="op">=</span><span class="dv">2020</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>area_graus <span class="op">=</span> sc.geometry.area.iloc[<span class="dv">0</span>]          <span class="co"># em graus² -- quer dizer porra nenhuma </span></span>
@@ -994,7 +998,7 @@ Figure&nbsp;4: Gridlines com rótulos automáticos de latitude/longitude sobre o
 <span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>area_km2 <span class="op">=</span> sc.to_crs(<span class="dv">31982</span>).geometry.area.iloc[<span class="dv">0</span>] <span class="op">/</span> <span class="fl">1e6</span>  <span class="co"># reprojetado pra metros, depois km²</span></span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Área 'calculada' direto em graus:  </span><span class="sc">{</span>area_graus<span class="sc">:.4f}</span><span class="ss"> (sem unidade real, inútil)"</span>)</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Área depois de reprojetar (UTM):   </span><span class="sc">{</span>area_km2<span class="sc">:,.0f}</span><span class="ss"> km²"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Área depois de reprojetar (UTM):   </span><span class="sc">{</span>area_km2<span class="sc">:,.0f}</span><span class="ss"> km²"</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Área 'calculada' direto em graus:  8.7244 (sem unidade real, inútil)
@@ -1008,7 +1012,7 @@ Figure&nbsp;4: Gridlines com rótulos automáticos de latitude/longitude sobre o
 <p>Ao desenhar um raster reprojetado com Cartopy, o <code>ax.set_extent()</code> precisa vir <strong>antes</strong> do <code>imshow()</code>, senão o cálculo de reamostragem usa a extensão errada. Muitas vezes você vai estar plotando certo mas não configurando a extensão visível no seu mapa.</p>
 <div id="cell-fig-raster-reproj" class="cell" data-execution_count="11">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">10_000</span>).reshape(<span class="dv">100</span>, <span class="dv">100</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>img_extent <span class="op">=</span> (<span class="op">-</span><span class="fl">49.5</span>, <span class="op">-</span><span class="fl">48.0</span>, <span class="op">-</span><span class="fl">28.2</span>, <span class="op">-</span><span class="fl">27.0</span>)  <span class="co"># bbox perto de Florianópolis/SC</span></span>
@@ -1042,7 +1046,7 @@ Figure&nbsp;4: Gridlines com rótulos automáticos de latitude/longitude sobre o
 <span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>    ax.coastlines(linewidth<span class="op">=</span><span class="fl">0.6</span>)</span>
 <span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    ax.gridlines(draw_labels<span class="op">=</span><span class="va">False</span>, linewidth<span class="op">=</span><span class="fl">0.3</span>)</span>
 <span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-raster-reproj" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -1051,7 +1055,7 @@ Figure&nbsp;4: Gridlines com rótulos automáticos de latitude/longitude sobre o
 <img src="crs_and_projections_files/figure-html/fig-raster-reproj-output-1.png" width="1067" height="364" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-raster-reproj-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: Mesmo raster sintético, mesma projeção de destino (RotatedPole) — a diferença entre os dois painéis é só a ORDEM de chamada do set_extent().
+Figura&nbsp;5: Mesmo raster sintético, mesma projeção de destino (RotatedPole) — a diferença entre os dois painéis é só a ORDEM de chamada do set_extent().
 </figcaption>
 </figure>
 </div>
@@ -1066,7 +1070,7 @@ Figure&nbsp;5: Mesmo raster sintético, mesma projeção de destino (RotatedPole
 <p>Abaixo, vamos colorir cada estado pela UTM de seu centróide.</p>
 <div id="cell-fig-utm-zones" class="cell" data-execution_count="12">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>states <span class="op">=</span> geobr.read_state(year<span class="op">=</span><span class="dv">2020</span>)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>states[<span class="st">"utm_zone"</span>] <span class="op">=</span> states.geometry.centroid.x.<span class="bu">apply</span>(<span class="kw">lambda</span> lon: <span class="bu">int</span>((lon <span class="op">+</span> <span class="dv">180</span>) <span class="op">//</span> <span class="dv">6</span>) <span class="op">+</span> <span class="dv">1</span>)</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1095,7 +1099,7 @@ Figure&nbsp;5: Mesmo raster sintético, mesma projeção de destino (RotatedPole
 <span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(miny <span class="op">-</span> <span class="dv">1</span>, maxy <span class="op">+</span> <span class="fl">1.5</span>)</span>
 <span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Zonas UTM por estado"</span>, fontsize<span class="op">=</span><span class="dv">12</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
 <span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span>
-<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-utm-zones" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -1104,7 +1108,7 @@ Figure&nbsp;5: Mesmo raster sintético, mesma projeção de destino (RotatedPole
 <img src="crs_and_projections_files/figure-html/fig-utm-zones-output-1.png" width="540" height="513" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-utm-zones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6: Estados brasileiros coloridos pela zona UTM do centroide de cada um, com as linhas tracejadas marcando os limites de cada zona (meridianos a cada 6°). Note como estados largos (como o Amazonas) cruzam mais de uma zona – na prática, escolhe-se a zona mais próxima do centro da área de interesse.
+Figura&nbsp;6: Estados brasileiros coloridos pela zona UTM do centroide de cada um, com as linhas tracejadas marcando os limites de cada zona (meridianos a cada 6°). Note como estados largos (como o Amazonas) cruzam mais de uma zona – na prática, escolhe-se a zona mais próxima do centro da área de interesse.
 </figcaption>
 </figure>
 </div>
@@ -1130,7 +1134,7 @@ Figure&nbsp;6: Estados brasileiros coloridos pela zona UTM do centroide de cada 
 <p>“Squares (like geohash or quadtree grids) have uneven neighbor distances and distort heavily as you move across the map, especially near poles”</p>
 <div id="652a6f2c" class="cell" data-execution_count="13">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.patches <span class="im">import</span> Rectangle, RegularPolygon</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">6</span>))</span>
@@ -1198,7 +1202,7 @@ Figure&nbsp;6: Estados brasileiros coloridos pela zona UTM do centroide de cada 
 <span id="cb14-65"><a href="#cb14-65" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Grade hexagonal — 1 distância única"</span>, fontsize<span class="op">=</span><span class="dv">11</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
 <span id="cb14-66"><a href="#cb14-66" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-67"><a href="#cb14-67" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb14-68"><a href="#cb14-68" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb14-68"><a href="#cb14-68" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1212,7 +1216,7 @@ Figure&nbsp;6: Estados brasileiros coloridos pela zona UTM do centroide de cada 
 <p>É essa uniformidade de distânciA que faz o H3 ser bastante utilizada para análises de vizinhança, roteamento e agregação espacial. Dessa forma, a Uber não precisa se preocupar em “corrigir” a distância dependendo de qual dos vizinhos está sendo comparado.</p>
 <div id="cell-fig-h3" class="cell" data-execution_count="14">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>muni <span class="op">=</span> geobr.read_municipality(code_muni<span class="op">=</span><span class="dv">4205407</span>, year<span class="op">=</span><span class="dv">2020</span>)  <span class="co"># Florianópolis</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>geom <span class="op">=</span> muni.geometry.iloc[<span class="dv">0</span>]</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1230,7 +1234,7 @@ Figure&nbsp;6: Estados brasileiros coloridos pela zona UTM do centroide de cada 
 <span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>hex_gdf.plot(ax<span class="op">=</span>ax, facecolor<span class="op">=</span><span class="st">"none"</span>, edgecolor<span class="op">=</span><span class="st">"#e63946"</span>, linewidth<span class="op">=</span><span class="fl">0.5</span>)</span>
 <span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="ss">f"Florianópolis em </span><span class="sc">{</span><span class="bu">len</span>(hex_gdf)<span class="sc">}</span><span class="ss"> hexágonos H3 (res. 8)"</span>, fontsize<span class="op">=</span><span class="dv">12</span>, fontweight<span class="op">=</span><span class="st">"bold"</span>)</span>
 <span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-h3" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -1239,7 +1243,7 @@ Figure&nbsp;6: Estados brasileiros coloridos pela zona UTM do centroide de cada 
 <img src="crs_and_projections_files/figure-html/fig-h3-output-1.png" width="414" height="558" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7: Florianópolis coberta por hexágonos H3, resolução 8 (~0.7 km² por hexágono).
+Figura&nbsp;7: Florianópolis coberta por hexágonos H3, resolução 8 (~0.7 km² por hexágono).
 </figcaption>
 </figure>
 </div>
@@ -1253,7 +1257,7 @@ Figure&nbsp;7: Florianópolis coberta por hexágonos H3, resolução 8 (~0.7 km�
 <p>Vamos cobrir <strong>Catolé do Rocha</strong>, no sertão da Paraíba.</p>
 <div id="cell-fig-h3-folium" class="cell" data-execution_count="15">
 <details class="code-fold">
-<summary>Code</summary>
+<summary>Código</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> folium</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> branca.colormap <span class="im">as</span> cm</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1300,7 +1304,7 @@ Figure&nbsp;7: Florianópolis coberta por hexágonos H3, resolução 8 (~0.7 km�
 <span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a>).add_to(m)</span>
 <span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>colormap.add_to(m)</span>
-<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>m</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>m</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="fig-h3-folium" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="15">
 <figure class="quarto-float quarto-float-fig figure">
@@ -2275,7 +2279,7 @@ Figure&nbsp;7: Florianópolis coberta por hexágonos H3, resolução 8 (~0.7 km�
 </html>" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen="" webkitallowfullscreen="" mozallowfullscreen=""></iframe></div></div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h3-folium-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8: Catolé do Rocha (PB) coberta por hexágonos H3, resolução 8. Passe o mouse sobre qualquer hexágono pra ver seu índice e a distância até o centro do município.
+Figura&nbsp;8: Catolé do Rocha (PB) coberta por hexágonos H3, resolução 8. Passe o mouse sobre qualquer hexágono pra ver seu índice e a distância até o centro do município.
 </figcaption>
 </figure>
 </div>
@@ -2288,11 +2292,11 @@ Figure&nbsp;8: Catolé do Rocha (PB) coberta por hexágonos H3, resolução 8. P
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Tarefa: monte seu próprio mapa de hexágonos
+<span class="screen-reader-only">Nota</span>Tarefa: monte seu próprio mapa de hexágonos
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Escolha uma das cidades abaixo (ou outra à sua escolha — busque o <code>code_muni</code> no <a href="https://www.ibge.gov.br/explica/codigos-dos-municipios.php">IBGE</a> ou filtrando <code>geobr.read_municipality()</code> pelo nome, como fizemos em <a href="#fig-utm-zones" class="quarto-xref">Figure&nbsp;6</a>) e repita o processo acima:</p>
+<p>Escolha uma das cidades abaixo (ou outra à sua escolha — busque o <code>code_muni</code> no <a href="https://www.ibge.gov.br/explica/codigos-dos-municipios.php">IBGE</a> ou filtrando <code>geobr.read_municipality()</code> pelo nome, como fizemos em <a href="#fig-utm-zones" class="quarto-xref">Figura&nbsp;6</a>) e repita o processo acima:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -2385,6 +2389,13 @@ Figure&nbsp;8: Catolé do Rocha (PB) coberta por hexágonos H3, resolução 8. P
       (d.panel !== "#quarto-sidebar" || document.body.classList.contains("docked"));
     if (!usable) { btn.remove(); root.classList.remove(d.class); return; }
 
+    // Labels: Portuguese in the markup, English variants for the English site.
+    if (document.documentElement.lang.toLowerCase().startsWith("en")) {
+      const en = { "Ocultar menu lateral": "Hide side menu", "Mostrar menu lateral": "Show side menu",
+                   "Ocultar painel direito": "Hide right panel", "Mostrar painel direito": "Show right panel" };
+      d.labelOpen = en[d.labelOpen] || d.labelOpen;
+      d.labelClosed = en[d.labelClosed] || d.labelClosed;
+    }
     const icon = btn.querySelector(".bi");
     const render = () => {
       const hidden = root.classList.contains(d.class);
@@ -2404,6 +2415,31 @@ Figure&nbsp;8: Catolé do Rocha (PB) coberta por hexágonos H3, resolução 8. P
     });
     render();
   });
+})();
+</script>
+<!--
+  PT <-> EN language switcher (shared by both sites).
+  The Portuguese site lives at the root, the English one under en/, with identical file names
+  (built by scripts/babel.py). The navbar item (see _quarto.yml) is found by its aria-label and repointed
+  at this page's counterpart, using Quarto's <meta name="quarto:offset"> (path back to the site root).
+  Works the same on GitHub Pages and on a local server.
+-->
+<script>
+(function () {
+  const link = document.querySelector(
+    'a[aria-label="Read in English"], a[aria-label="Ler em português"]');
+  const offsetMeta = document.querySelector('meta[name="quarto:offset"]');
+  if (!link || !offsetMeta) return;
+
+  const isEnglish = document.documentElement.lang.toLowerCase().startsWith("en");
+  // Absolute URL of this site's root (".../ebook/" or ".../ebook/en/").
+  const siteRoot = new URL(offsetMeta.content, window.location.href);
+  let rel = window.location.href.slice(siteRoot.href.length);   // e.g. "course-info/setup.html#x"
+  if (rel.startsWith("http")) rel = "";                          // unexpected layout: go to home
+  const otherRoot = new URL(isEnglish ? "../" : "en/", siteRoot);
+  link.href = otherRoot.href + rel;
+  link.removeAttribute("target");
+  link.setAttribute("hreflang", isEnglish ? "pt" : "en");
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -2431,12 +2467,12 @@ Figure&nbsp;8: Catolé do Rocha (PB) coberta por hexágonos H3, resolução 8. P
       // flash "checked"
       button.classList.add('code-copy-button-checked');
       var currentTitle = button.getAttribute("title");
-      button.setAttribute("title", "Copied!");
+      button.setAttribute("title", "Copiada");
       let tooltip;
       if (window.bootstrap) {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
-        button.setAttribute("data-bs-title", "Copied!");
+        button.setAttribute("data-bs-title", "Copiada");
         tooltip = new bootstrap.Tooltip(button, 
           { trigger: "manual", 
             customClass: "code-copy-button-tooltip",
@@ -2931,9 +2967,9 @@ Figure&nbsp;8: Catolé do Rocha (PB) coberta por hexágonos H3, resolução 8. P
   });
   </script>
   <script type="application/javascript">
-  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  window.quartoScrollableRegionsLabels = {"code":"Código deslocável","output":"Saída deslocável"};
   </script>
-<nav class="page-navigation" aria-label="Page">
+<nav class="page-navigation" aria-label="Página">
   <div class="nav-page nav-page-previous">
       <a href="../../fundamentals_gis_rs/week0/space_tech_ecossystem.html" class="pagination-link" aria-label="Sessao 0 - 19/08/2026">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Sessao 0 - 19/08/2026</span>
@@ -2944,7 +2980,7 @@ Figure&nbsp;8: Catolé do Rocha (PB) coberta por hexágonos H3, resolução 8. P
         <span class="nav-page-text">Análise Espacial de Dados Vetoriais</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
-</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Código fonte</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Sistemas de Coordenadas de Referência e Projeções"</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Como representar um planeta redondo numa tela plana?"</span></span>
@@ -3713,7 +3749,7 @@ Figure&nbsp;8: Catolé do Rocha (PB) coberta por hexágonos H3, resolução 8. P
 <span id="cb17-796"><a href="#cb17-796" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Uber - <span class="co">[</span><span class="ot">Uber Blog - Dynamic Prices</span><span class="co">](https://www.uber.com/us/en/blog/h3/)</span></span>
 <span id="cb17-797"><a href="#cb17-797" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-798"><a href="#cb17-798" aria-hidden="true" tabindex="-1"></a><span class="al">![Obra de Joaquin Torres Garcia - America Invertida](images/joaquintorresgarcia.jpg)</span>{fig-align="left"}</span>
-</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
