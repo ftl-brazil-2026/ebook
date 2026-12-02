@@ -1,0 +1,492 @@
+{
+ "source": "fundamentals_gis_rs/week2/RS-STAC.ipynb",
+ "cells": {
+  "f59097ca": {
+   "type": "markdown",
+   "pt_sha": "33971eea8d73",
+   "pt": "# STAC Catalogue\n\nLink Colab\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/fundamentals_gis_rs/week2/RS-STAC.ipynb)\n\n\nNós vimos que é facil entrar em um provedor, pesquisar uma data e encontrar as images que queremos. Porém baixar tudo na mão parece ser extremamente trabalhoso, demandando muito tempo para prosseguir. Dessa forma, a comunidade engajada do mundo geoespacial criou o STAC (Spatial Temporal Asset Catalogue), que basicamente reune todos os provedores e dados em um sistema organizado que te permite buscar, localizar e baixar as images de sua preferência. \nPrimeiramente vamos nos familiarizar um pouco com o STAC antes de prosseguirmos com operações mais avançadas de sensoriamento remoto. ",
+   "en": "# STAC Catalogue\n\nColab link\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/fundamentals_gis_rs/week2/RS-STAC.ipynb)\n\n\nWe saw that it's easy to go to a provider, search for a date and find the images we want. But downloading everything by hand is extremely laborious and takes a lot of time. So the engaged geospatial community created STAC (SpatioTemporal Asset Catalog), which basically brings providers and data together in an organized system that lets you search for, locate and download the images you want.\nFirst, let's get a bit familiar with STAC before moving on to more advanced remote sensing operations."
+  },
+  "d3cdccc1": {
+   "type": "code",
+   "pt_sha": "b54fa3a40dc0",
+   "pt": "# rode isso apenas se voce estiver no colab! \n# git clone https://github.com/ftl-brazil-2026/ebook.git",
+   "subs": [
+    [
+     "# rode isso apenas se voce estiver no colab! ",
+     "# only run this if you are on Colab! "
+    ]
+   ]
+  },
+  "bf8152b0": {
+   "type": "code",
+   "pt_sha": "b6093edec1ab",
+   "pt": "# rode isso apenas se voce estiver no colab! \n#!pip install -r /content/ebook/requirements.txt",
+   "subs": [
+    [
+     "# rode isso apenas se voce estiver no colab! ",
+     "# only run this if you are on Colab! "
+    ]
+   ]
+  },
+  "5bda2d4c": {
+   "type": "markdown",
+   "pt_sha": "a19247e80672",
+   "pt": "Precisamos entao encontrar a nossa API para depois conseguir baixar os dados. Assim, o próprio site da STAC favorece uma lista de API\n[STAC-API-catalogo](https://stacindex.org/catalogs?type=api)",
+   "en": "So we need to find our API before we can download the data. The STAC website itself provides a list of APIs:\n[STAC-API-catalog](https://stacindex.org/catalogs?type=api)"
+  },
+  "4d6d0c1c": {
+   "type": "code",
+   "pt_sha": "bdc32cab22fc",
+   "pt": "cbers_inpe = \"https://data.inpe.br/bdc/stac/v1/\"",
+   "en": null,
+   "skip": true
+  },
+  "004fbaa0": {
+   "type": "code",
+   "pt_sha": "9ebd0a6ef236",
+   "pt": "# vamos listar todas as colecoes\nfor collection in client.get_collections():\n    print(collection)",
+   "subs": [
+    [
+     "# vamos listar todas as colecoes",
+     "# let's list all the collections"
+    ]
+   ]
+  },
+  "5525b1f5": {
+   "type": "code",
+   "pt_sha": "fc281391059b",
+   "pt": "# vamos ver a metadata\ncollection = client.get_collection('CB4-MUX-L4-SR-1')",
+   "subs": [
+    [
+     "# vamos ver a metadata",
+     "# let's look at the metadata"
+    ]
+   ]
+  },
+  "0a4cc08a": {
+   "type": "markdown",
+   "pt_sha": "bb3d65a45807",
+   "pt": "### Encontre a sua bbox por aqui:\n[bbox finder](https://rodostoteknoloji.com/online-tools/bbox-tool-en.html)",
+   "en": "### Find your bbox here:\n[bbox finder](https://rodostoteknoloji.com/online-tools/bbox-tool-en.html)"
+  },
+  "161884f3": {
+   "type": "code",
+   "pt_sha": "6659b6705e88",
+   "pt": "search = client.search(\n    max_items=10,\n    collections=[\"sentinel-2-c1-l2a\"],\n    bbox=[-45.963435, -11.891593, -45.423607, -11.525831]\n)",
+   "en": null,
+   "skip": true
+  },
+  "21a4ea46": {
+   "type": "code",
+   "pt_sha": "a25e9491f86a",
+   "pt": "item_search = client.search(bbox=[-45.963435, -11.891593, -45.423607, -11.525831],\n                             datetime='2024-08-01/2025-07-31',\n                             collections=['CB4-MUX-L4-SR-1'],\n                             query={\n                                 \"eo:cloud_cover\": {\"lt\": 15}\n                                 })\n\n## voce pode passar mais filtros as query como\n# query={\n#         \"tileId\": {\"in\": [\"22JHT\", \"22JGT\", \"22KHU\", \"22KGU\"]}\n# }\n## nesse caso selecionando todos os tiles\nitem_search",
+   "subs": [
+    [
+     "## voce pode passar mais filtros as query como",
+     "## you can pass more filters to the query, like"
+    ],
+    [
+     "## nesse caso selecionando todos os tiles",
+     "## in this case selecting all the tiles"
+    ]
+   ]
+  },
+  "703e889d": {
+   "type": "markdown",
+   "pt_sha": "a550a49496f5",
+   "pt": "Esse método retorna uma representação `ItemSearch` a qual possue métodos acessíveis para identificar os resultados",
+   "en": "This method returns an `ItemSearch` object, which has methods to inspect the results"
+  },
+  "2a7ef3ac": {
+   "type": "markdown",
+   "pt_sha": "54c7c0cd7e2c",
+   "pt": "Isso é tudo? Claro que não, também podemos filtrar através do nosso querido `geopandas`\n\nToma essa pedrada aqui",
+   "en": "Is that all? Of course not: we can also filter using our beloved `geopandas`\n\nCheck this out"
+  },
+  "be9bac37": {
+   "type": "code",
+   "pt_sha": "d6d010015019",
+   "pt": "muni = geobr.read_municipality(year=2020)\nmuni = muni.loc[muni['abbrev_state']=='PA']",
+   "en": null,
+   "skip": true
+  },
+  "5c1ac00a": {
+   "type": "code",
+   "pt_sha": "4d49597ab097",
+   "pt": "# convert to WGS84 (padrao internacional)\nacara = muni.to_crs(4326).iloc[3]",
+   "subs": [
+    [
+     "# convert to WGS84 (padrao internacional)",
+     "# convert to WGS84 (the international standard)"
+    ]
+   ]
+  },
+  "91bf8261": {
+   "type": "code",
+   "pt_sha": "b10025804b7e",
+   "pt": "geom = acara.geometry\n\nbounds = geom.bounds\n\nprint(f\"Geometria: {geom}\")\nprint()\nprint(f\"Tipo da geometria: {geom.geom_type}\")\nprint()\nprint(f\"Bounds: {bounds}\")",
+   "subs": [
+    [
+     "print(f\"Geometria: {geom}\")",
+     "print(f\"Geometry: {geom}\")"
+    ],
+    [
+     "print(f\"Tipo da geometria: {geom.geom_type}\")",
+     "print(f\"Geometry type: {geom.geom_type}\")"
+    ]
+   ]
+  },
+  "94a7a835": {
+   "type": "code",
+   "pt_sha": "77cad80fc9be",
+   "pt": "import folium\nfrom shapely.geometry import box\n\nbounds_polygon = box(*bounds)\n\ncentro_lat = (bounds[1] + bounds[3]) / 2\ncentro_lon = (bounds[0] + bounds[2]) / 2\n\nm = folium.Map(location=[centro_lat, centro_lon], zoom_start=15)\n\nfolium.GeoJson(\n    geom,\n    name=\"Acara\",\n    style_function=lambda x: {\n        'fillColor': 'green',\n        'color': 'darkgreen',\n        'weight': 2,\n        'fillOpacity': 0.5\n    }\n).add_to(m)\n\nfolium.GeoJson(\n    bounds_polygon.__geo_interface__,\n    name=\"Bounds\",\n    style_function=lambda x: {\n        'fillColor': 'none',\n        'color': 'blue',\n        'weight': 3,\n        'fillOpacity': 0\n    }\n).add_to(m)\n\nm.fit_bounds([[bounds[1], bounds[0]], [bounds[3], bounds[2]]])\nm",
+   "en": null,
+   "skip": true
+  },
+  "a9fcd062": {
+   "type": "code",
+   "pt_sha": "925c12bba1cb",
+   "pt": "\nitem_search = Client.open('https://data.inpe.br/bdc/stac/v1/').search(intersects=geom,\n                             datetime='2024-08-01/2025-07-31',\n                             collections=['CB4-MUX-L4-SR-1'],\n                             query={\"eo:cloud_cover\": {\"lt\": 15}})\nprint(item_search.matched())",
+   "en": null,
+   "skip": true
+  },
+  "566efe92": {
+   "type": "markdown",
+   "pt_sha": "f6c006589a82",
+   "pt": "### Assets\n\nAssets é onde estão guardado as metadatas, thumbnails, imagens e bandas.\n",
+   "en": "### Assets\n\nAssets are where the metadata, thumbnails, images and bands are stored.\n"
+  },
+  "f31e7a37": {
+   "type": "markdown",
+   "pt_sha": "b3942700a1cf",
+   "pt": "# Rasterio e Numpy para acessar as images de satélite",
+   "en": "# Rasterio and NumPy to access satellite images"
+  },
+  "4b04adc7": {
+   "type": "markdown",
+   "pt_sha": "e62f18f4bb1f",
+   "pt": "### Monitorando o uso de RAM\n\nImagens de satélite em resolução completa ocupam bastante memória (uma única banda dessa cena tem quase 51 milhões de pixels!). Se seu computador tem 4GB de RAM, é fácil travar o Jupyter sem perceber. Vamos criar uma função com `psutil` para acompanhar o consumo de memória RAM ao longo do notebook.",
+   "en": "### Monitoring RAM usage\n\nFull-resolution satellite images take up a lot of memory (a single band of this scene has almost 51 million pixels!). If your computer has 4 GB of RAM, it's easy to crash Jupyter without noticing. Let's write a function with `psutil` to keep track of RAM usage throughout the notebook."
+  },
+  "2b88ec1c": {
+   "type": "code",
+   "pt_sha": "798c8ef761e3",
+   "pt": "import psutil\n\ndef check_memory(label: str = \"\", warn_threshold: float = 85.0) -> None:\n    \"\"\"Imprime o uso atual de RAM e alerta se estiver perto do limite da máquina.\"\"\"\n    mem = psutil.virtual_memory()\n    used_gb = mem.used / (1024 ** 3)\n    total_gb = mem.total / (1024 ** 3)\n    available_gb = mem.available / (1024 ** 3)\n\n    prefix = f\"[RAM] {label}: \" if label else \"[RAM] \"\n    print(f\"{prefix}{used_gb:.2f} GB usados de {total_gb:.2f} GB ({mem.percent:.1f}%) | disponível: {available_gb:.2f} GB\")\n\n    if mem.percent >= warn_threshold:\n        print(f\"ATENÇÃO: uso de RAM acima de {warn_threshold:.0f}%! Considere reiniciar o kernel, \"\n              \"fechar outros programas, ou usar leitura por janelas (Window), como veremos mais adiante.\")\n\ncheck_memory(\"linha de base\")",
+   "subs": [
+    [
+     "\"\"\"Imprime o uso atual de RAM e alerta se estiver perto do limite da máquina.\"\"\"",
+     "\"\"\"Prints the current RAM usage and warns if it is close to the machine's limit.\"\"\""
+    ],
+    [
+     "GB usados de {total_gb:.2f} GB ({mem.percent:.1f}%) | disponível:",
+     "GB used of {total_gb:.2f} GB ({mem.percent:.1f}%) | available:"
+    ],
+    [
+     "print(f\"ATENÇÃO: uso de RAM acima de {warn_threshold:.0f}%! Considere reiniciar o kernel, \"",
+     "print(f\"WARNING: RAM usage above {warn_threshold:.0f}%! Consider restarting the kernel, \""
+    ],
+    [
+     "\"fechar outros programas, ou usar leitura por janelas (Window), como veremos mais adiante.\")",
+     "\"closing other programs, or reading by windows (Window), as we will see later.\")"
+    ],
+    [
+     "check_memory(\"linha de base\")",
+     "check_memory(\"baseline\")"
+    ]
+   ]
+  },
+  "8f274311": {
+   "type": "code",
+   "pt_sha": "28a49da674ae",
+   "pt": "assets = item.assets\nwith rasterio.open(assets['BAND5'].href) as blue_ds:\n    blue = blue_ds.read(1)",
+   "en": null,
+   "skip": true
+  },
+  "41a9b7ca": {
+   "type": "code",
+   "pt_sha": "83899964794a",
+   "pt": "with rasterio.open(assets['BAND6'].href) as green_ds:\n    green = green_ds.read(1)\nwith rasterio.open(assets['BAND7'].href) as blue_ds:\n    red = blue_ds.read(1)",
+   "en": null,
+   "skip": true
+  },
+  "cb911c2c": {
+   "type": "code",
+   "pt_sha": "935b49191e75",
+   "pt": "check_memory(\"depois de carregar 3 bandas em resolução total\")",
+   "subs": [
+    [
+     "check_memory(\"depois de carregar 3 bandas em resolução total\")",
+     "check_memory(\"after loading 3 bands at full resolution\")"
+    ]
+   ]
+  },
+  "34bb6d52": {
+   "type": "code",
+   "pt_sha": "80acbfbb9d2c",
+   "pt": "fig, (ax1, ax2, ax3) = plt.subplots(1,3, figsize=(12, 4))\nax1.imshow(red, cmap='gray')\nax2.imshow(green, cmap='gray')\nax3.imshow(blue, cmap='gray')",
+   "en": null,
+   "skip": true
+  },
+  "67b5fbfa": {
+   "type": "markdown",
+   "pt_sha": "d4128f46e40d",
+   "pt": "vamos criar uma composição agora com as 3 bandas: RGB",
+   "en": "now let's create a composite with the 3 bands: RGB"
+  },
+  "31fbfadf": {
+   "type": "code",
+   "pt_sha": "dbef910f8fd1",
+   "pt": "def normalize(array, brightness_factor=1):\n    \"\"\"Normalizes numpy arrays with optional brightness adjustment\"\"\"\n    array_min, array_max = array.min(), array.max()\n    normalized = (array - array_min) / (array_max - array_min)\n    return np.clip(normalized * brightness_factor, 0, 1)",
+   "en": null,
+   "skip": true
+  },
+  "0281efa2": {
+   "type": "code",
+   "pt_sha": "4afe70c09c8d",
+   "pt": "check_memory(\"depois de criar a composição RGB (arrays float64)\")",
+   "subs": [
+    [
+     "check_memory(\"depois de criar a composição RGB (arrays float64)\")",
+     "check_memory(\"after creating the RGB composite (float64 arrays)\")"
+    ]
+   ]
+  },
+  "c8c9f39c": {
+   "type": "markdown",
+   "pt_sha": "c7dcb44c13b0",
+   "pt": "# que tal uma composição de falsa cor? \n\nLembrando que é NIR, G, B:",
+   "en": "# how about a false-color composite?\n\nRemember, it's NIR, G, B:"
+  },
+  "f3560ee0": {
+   "type": "code",
+   "pt_sha": "e31ac3732c2c",
+   "pt": "with rasterio.open(assets['BAND8'].href) as nir_ds:\n    nir = nir_ds.read(1)\n\nbrightness_factor = 1\nrgb = np.dstack((\n    normalize(nir, brightness_factor), \n    normalize(green, brightness_factor), \n    normalize(blue, brightness_factor))\n)\nplt.imshow(rgb)",
+   "en": null,
+   "skip": true
+  },
+  "806c3597": {
+   "type": "markdown",
+   "pt_sha": "b6b1df0f2102",
+   "pt": "### Rasterio - Window\n\nAo inves de acessar a imagem inteira (7000x7000 pixels), a gente pode utilizar uma função para só acessar um pedacinho dessa imagem, a nossa área de interesse ",
+   "en": "### Rasterio - Window\n\nInstead of accessing the whole image (7000x7000 pixels), we can use a function to access just a small piece of it: our area of interest"
+  },
+  "d1c8512f": {
+   "type": "code",
+   "pt_sha": "26b27c60d67f",
+   "pt": "def read(uri: str, \n         window: Window,\n        masked: bool = True):\n    \"\"\"Read raster window as numpy.ma.masked_array.\"\"\"\n    with rasterio.open(uri) as ds:\n        return ds.read(1, window=window, masked=masked)",
+   "en": null,
+   "skip": true
+  },
+  "7c732c83": {
+   "type": "code",
+   "pt_sha": "24b20066c7b7",
+   "pt": "red = read(assets['BAND7'].href, window=Window(0, 0, 500, 500)) # Window(col_off, row_off, width, height)\ngreen = read(assets['BAND6'].href, window=Window(0, 0, 500, 500))\nblue = read(assets['BAND5'].href, window=Window(0, 0, 500, 500))",
+   "en": null,
+   "skip": true
+  },
+  "d6818037": {
+   "type": "code",
+   "pt_sha": "4963ba801362",
+   "pt": "check_memory(\"depois de ler só uma janela (window) de 500x500 pixels\")\n# compare esse valor com o de \"depois de carregar 3 bandas em resolução total\" acima:\n# ler por janelas é a estratégia recomendada se sua máquina tem pouca RAM (ex: 4GB)",
+   "subs": [
+    [
+     "check_memory(\"depois de ler só uma janela (window) de 500x500 pixels\")",
+     "check_memory(\"after reading only a 500x500 pixel window\")"
+    ],
+    [
+     "# compare esse valor com o de \"depois de carregar 3 bandas em resolução total\" acima:",
+     "# compare this value with the \"after loading 3 bands at full resolution\" one above:"
+    ],
+    [
+     "# ler por janelas é a estratégia recomendada se sua máquina tem pouca RAM (ex: 4GB)",
+     "# reading by windows is the recommended strategy if your machine has little RAM (e.g. 4GB)"
+    ]
+   ]
+  },
+  "13a509ef": {
+   "type": "markdown",
+   "pt_sha": "de4a35611412",
+   "pt": "ao invés de passar os valores dos posição de pixel, você poderia passar somente as coordenadas",
+   "en": "instead of passing pixel positions, you could pass coordinates"
+  },
+  "40c411d6": {
+   "type": "code",
+   "pt_sha": "7844033c9073",
+   "pt": "from pyproj import Transformer\n\ndef transform_bounds(bounds, \n                     from_crs='EPSG:4326', \n                     to_crs=None):\n    transformer = Transformer.from_crs(from_crs, to_crs, always_xy=True)\n    \n    minx, miny = transformer.transform(bounds[0], bounds[1])\n    maxx, maxy = transformer.transform(bounds[2], bounds[3])\n    \n    return (minx, miny, maxx, maxy)",
+   "en": null,
+   "skip": true
+  },
+  "c9f70243": {
+   "type": "code",
+   "pt_sha": "fd9a77198e90",
+   "pt": "with rasterio.open(assets['BAND5'].href) as src:\n    reprojected_bounds = transform_bounds(bounds, 'EPSG:4326', src.crs)\n    window = from_bounds(\n        reprojected_bounds[0],  # left\n        reprojected_bounds[1],  # bottom  \n        reprojected_bounds[2],  # right\n        reprojected_bounds[3],  # top\n        src.transform\n    )\n    window = window.round_offsets().round_lengths()\n    \n    blue = read(assets['BAND5'].href, window=window, masked=True)\n    green = read(assets['BAND6'].href, window=window, masked=True)\n    red = read(assets['BAND7'].href, window=window, masked=True)\nprint(red.shape)",
+   "en": null,
+   "skip": true
+  },
+  "c7907588": {
+   "type": "markdown",
+   "pt_sha": "19fb4eb67c9a",
+   "pt": "# Como baixar as imagens em seu computador\n\nO procedimento é o mesmo de tudos que vimos até agora, a única diferença é que vamos baixar cada asset em nossa máquina.\n\nNa próxima célula, deixo uma função que permite vocês baixarem\n\nUma imagem completa pode ter em 2 a 3 GB",
+   "en": "# How to download the images to your computer\n\nThe procedure is the same as everything we've seen so far; the only difference is that we download each asset to our machine.\n\nIn the next cell there is a function you can use to download them.\n\nA full image can be 2 to 3 GB"
+  },
+  "370ce8b8": {
+   "type": "code",
+   "pt_sha": "8affda847501",
+   "pt": "import os\nfrom urllib.parse import urlparse\n\nimport requests\nfrom pystac import Asset\nfrom tqdm import tqdm\n\n# def download(asset: Asset, directory: str = None, chunk_size: int = 1024 * 16, **request_options) -> str:\n#     \"\"\"Smart download STAC Item asset.\n\n#     This method uses a checksum validation and a progress bar to monitor download status.\n#     \"\"\"\n#     if directory is None:\n#         directory = ''\n\n#     response = requests.get(asset.href, stream=True, **request_options)\n#     output_file = os.path.join(directory, urlparse(asset.href)[2].split('/')[-1])\n#     os.makedirs(directory, exist_ok=True)\n#     total_bytes = int(response.headers.get('content-length', 0))\n#     with tqdm.wrapattr(open(output_file, 'wb'), 'write', miniters=1, total=total_bytes, desc=os.path.basename(output_file)) as fout:\n#         for chunk in response.iter_content(chunk_size=chunk_size):\n#             fout.write(chunk)",
+   "en": null,
+   "skip": true
+  },
+  "ad6edb63": {
+   "type": "code",
+   "pt_sha": "9c6df61c2d25",
+   "pt": "# download(assets['BAND5'], 'img')",
+   "en": null,
+   "skip": true
+  },
+  "3c09f83d": {
+   "type": "code",
+   "pt_sha": "679fe326d7d6",
+   "pt": "# para baixar todas as bandas de uma imagem, entao:\n# for asset in assets.values():\n#     download(asset, 'images')",
+   "subs": [
+    [
+     "# para baixar todas as bandas de uma imagem, entao:",
+     "# to download all the bands of an image:"
+    ]
+   ]
+  },
+  "aa4e0067": {
+   "type": "markdown",
+   "pt_sha": "c1bd2d1cd047",
+   "pt": "# Painel Interativo\n\nVamos fechar essa aula com um painel interativo, aquele painel que você vê por aí no LinkedIn ou como Google Earth Engine webgis. Vamos montar o mesmo efeito com o [`leafmap`](https://leafmap.org/), usando o seu backend baseado em `folium` (`leafmap.foliumap`).\n\nFluxo de ponta a ponta:\n1. Escolher uma área em qualquer lugar do Brasil;\n2. Buscar no STAC duas cenas da mesma área, em anos diferentes;\n3. Ler as bandas por janela (bbox) e montar duas composições RGB;\n4. Salvar cada composição como um GeoTIFF local (com a georreferência da janela);\n5. Servir os dois GeoTIFFs com `leafmap.foliumap.Map().split_map(...)`, que já vem com o controle de swipe.\n\nVamos usar como exemplo o **avanço do desmatamento na Amazônia**, na região de Novo Progresso (PA), ao longo da BR-163 — uma área com um recorte antes/depois bem marcante.",
+   "en": "# Interactive Dashboard\n\nLet's wrap up this class with an interactive dashboard, the kind you see on LinkedIn or in Google Earth Engine web GIS apps. We'll build the same effect with [`leafmap`](https://leafmap.org/), using its `folium`-based backend (`leafmap.foliumap`).\n\nEnd-to-end workflow:\n1. Pick an area anywhere in Brazil;\n2. Search STAC for two scenes of the same area, in different years;\n3. Read the bands by window (bbox) and build two RGB composites;\n4. Save each composite as a local GeoTIFF (with the window's georeferencing);\n5. Serve the two GeoTIFFs with `leafmap.foliumap.Map().split_map(...)`, which comes with a swipe control.\n\nAs an example we'll use the **advance of deforestation in the Amazon**, in the Novo Progresso (PA) region along the BR-163 highway, an area with a very striking before/after contrast."
+  },
+  "1c22fb99": {
+   "type": "markdown",
+   "pt_sha": "2b5c183733b9",
+   "pt": "## 1. Buscando as cenas para mesma área\n\nO `bbox` abaixo pode ser trocado por qualquer área do Brasil (use o [bbox finder](https://rodostoteknoloji.com/online-tools/bbox-tool-en.html) lá em cima). Vamos buscar cenas CBERS-4/MUX com poucas nuvens em dois anos bem separados, para o desmatamento ficar evidente.",
+   "en": "## 1. Searching for scenes of the same area\n\nThe `bbox` below can be swapped for any area in Brazil (use the [bbox finder](https://rodostoteknoloji.com/online-tools/bbox-tool-en.html) linked above). We'll search for CBERS-4/MUX scenes with few clouds in two years far apart, so that the deforestation is evident."
+  },
+  "2c72e18b": {
+   "type": "code",
+   "pt_sha": "faacdea46d94",
+   "pt": "# Novo Progresso (PA), fronteira de desmatamento ao longo da BR-163\nbbox = [-55.30, -8.35, -55.05, -8.15]\n\nclient = Client.open(\"https://data.inpe.br/bdc/stac/v1/\")\n\nfor ano in [\"2017-01-01/2017-12-31\", \"2023-01-01/2023-12-31\"]:\n    s = client.search(collections=[\"CB4-MUX-L4-SR-1\"], \n                      bbox=bbox, \n                      datetime=ano,\n                       query={\"eo:cloud_cover\": {\"lt\": 15}}\n                       )\n    print(ano, \"- imagens encontradas:\", s.matched())\n    for it in s.items():\n        print(\" \", it.id, \"- nuvens:\", round(it.properties[\"eo:cloud_cover\"], 1), \"%\")\n    print()",
+   "subs": [
+    [
+     "# Novo Progresso (PA), fronteira de desmatamento ao longo da BR-163",
+     "# Novo Progresso (PA), a deforestation frontier along the BR-163"
+    ],
+    [
+     "print(ano, \"- imagens encontradas:\", s.matched())",
+     "print(ano, \"- images found:\", s.matched())"
+    ],
+    [
+     "\"- nuvens:\"",
+     "\"- clouds:\""
+    ]
+   ]
+  },
+  "311c6308": {
+   "type": "markdown",
+   "pt_sha": "e43df3499a12",
+   "pt": "Vamos escolher duas cenas do **mesmo tile** (167_109), uma de cada ano, ambas com 0% de nuvens.",
+   "en": "Let's pick two scenes from the **same tile** (167_109), one from each year, both with 0% cloud cover."
+  },
+  "3d75e322": {
+   "type": "code",
+   "pt_sha": "6dc5e31f442c",
+   "pt": "item_2017 = list(client.search(collections=[\"CB4-MUX-L4-SR-1\"], \n                               ids=[\"CBERS_4_MUX_20170626_167_109_L4\"]).items())[0]\nitem_2023 = list(client.search(collections=[\"CB4-MUX-L4-SR-1\"], \n                               ids=[\"CBERS_4_MUX_20230718_167_109_L4\"]).items())[0]\n\nprint(item_2017)\nprint(item_2023)",
+   "en": null,
+   "skip": true
+  },
+  "880777f2": {
+   "type": "markdown",
+   "pt_sha": "6226a9812f19",
+   "pt": "### 2. Lendo por bbox e montando as composições RGB\n\nVamos reaproveitar o `transform_bounds` e o `from_bounds` que já vimos, e o `check_memory` da aula, para ler só a nossa área de interesse em cada cena.",
+   "en": "### 2. Reading by bbox and building the RGB composites\n\nWe'll reuse the `transform_bounds` and `from_bounds` we've already seen, and the class's `check_memory`, to read only our area of interest in each scene."
+  },
+  "662314d4": {
+   "type": "code",
+   "pt_sha": "77d3e79ac4b5",
+   "pt": "def read_bbox(href: str, bbox: list, masked: bool = True):\n    \"\"\"Lê a janela do raster correspondente ao bbox (em EPSG:4326), com a georreferência da janela.\"\"\"\n    with rasterio.open(href) as src:\n        reprojected_bounds = transform_bounds(bbox, \"EPSG:4326\", src.crs)\n        window = from_bounds(*reprojected_bounds, src.transform).round_offsets().round_lengths()\n        data = read(href, window=window, masked=masked)\n        return data, window_transform(window, src.transform), src.crs\n\n\ndef read_rgb(item, bbox):\n    assets = item.assets\n    red, transform, crs = read_bbox(assets[\"BAND7\"].href, bbox)\n    green, _, _ = read_bbox(assets[\"BAND6\"].href, bbox)\n    blue, _, _ = read_bbox(assets[\"BAND5\"].href, bbox)\n    return red.astype(\"float64\"), green.astype(\"float64\"), blue.astype(\"float64\"), transform, crs\n\n\nred_2017, green_2017, blue_2017, transform_2017, crs_2017 = read_rgb(item_2017, bbox)\n#check_memory(\"depois de ler a cena de 2017\")\n\nred_2023, green_2023, blue_2023, transform_2023, crs_2023 = read_rgb(item_2023, bbox)\n#check_memory(\"depois de ler a cena de 2023\")\n\nprint(\"shape:\", red_2017.shape)",
+   "subs": [
+    [
+     "\"\"\"Lê a janela do raster correspondente ao bbox (em EPSG:4326), com a georreferência da janela.\"\"\"",
+     "\"\"\"Reads the raster window matching the bbox (in EPSG:4326), with the window's georeferencing.\"\"\""
+    ],
+    [
+     "#check_memory(\"depois de ler a cena de 2017\")",
+     "#check_memory(\"after reading the 2017 scene\")"
+    ],
+    [
+     "#check_memory(\"depois de ler a cena de 2023\")",
+     "#check_memory(\"after reading the 2023 scene\")"
+    ]
+   ]
+  },
+  "d74a3c27": {
+   "type": "markdown",
+   "pt_sha": "b5cd8e6b3e70",
+   "pt": "Para essa cena vamos usar um contraste por percentil ao invés de min/max que usamos antes. Esse constrate por percentil evitar de a sensibilidade de pixels ficarem muito claros ou muito escuros..",
+   "en": "For this scene we'll use a percentile contrast stretch instead of the min/max we used before. A percentile stretch keeps a few extreme pixels from making the image too bright or too dark."
+  },
+  "3537359a": {
+   "type": "code",
+   "pt_sha": "1b86a2401939",
+   "pt": "def stretch(array, \n            low_pct=2, \n            high_pct=98):\n    \"\"\"Normaliza um array usando contraste por percentil.\"\"\"\n    data = np.ma.filled(array, np.nan)\n    valid = data[np.isfinite(data)]\n    p_lo, p_hi = np.percentile(valid, [low_pct, high_pct])\n    return np.clip((array - p_lo) / (p_hi - p_lo), 0, 1)\n\n# essa funcao converte em int 8 bits of quantization\ndef make_rgb_uint8(red, green, blue):\n    rgb = np.dstack((stretch(red), stretch(green), stretch(blue)))\n    return (np.ma.filled(rgb, 0) * 255).astype(\"uint8\")\n\n\nrgb_2017 = make_rgb_uint8(red_2017, green_2017, blue_2017)\nrgb_2023 = make_rgb_uint8(red_2023, green_2023, blue_2023)\n\nfig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 6))\nax1.imshow(rgb_2017)\nax1.set_title(\"2017\")\nax1.axis(\"off\")\nax2.imshow(rgb_2023)\nax2.set_title(\"2023\")\nax2.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "\"\"\"Normaliza um array usando contraste por percentil.\"\"\"",
+     "\"\"\"Normalizes an array using a percentile contrast stretch.\"\"\""
+    ],
+    [
+     "# essa funcao converte em int 8 bits of quantization",
+     "# this function converts to 8-bit integers (quantization)"
+    ]
+   ]
+  },
+  "eb345b9f": {
+   "type": "markdown",
+   "pt_sha": "982e04be3bad",
+   "pt": "## 3. Salvando como GeoTIFF\n\nAqui vamos salvar cada composição como um **GeoTIFF** em disco, usando a transformação e o CRS da própria janela que lemos. Esse raster processado pode ser facilmente aberto no QGIS.",
+   "en": "## 3. Saving as GeoTIFF\n\nHere we save each composite as a **GeoTIFF** on disk, using the transform and CRS of the window we read. This processed raster can easily be opened in QGIS."
+  },
+  "e6afedb0": {
+   "type": "code",
+   "pt_sha": "41e3a503f4e8",
+   "pt": "output_dir = \"outputs\"\nos.makedirs(output_dir, exist_ok=True)\n\n\ndef write_rgb_geotiff(red, green, blue, transform, crs, out_path):\n    \"\"\"Salva uma composição RGB (uint8) como GeoTIFF local.\"\"\"\n    rgb_uint8 = make_rgb_uint8(red, green, blue)  # (linhas, colunas, bandas)\n    rgb_uint8 = np.transpose(rgb_uint8, (2, 0, 1))  # rasterio espera (bandas, linhas, colunas)\n    with rasterio.open(\n        out_path, \"w\",\n        driver=\"GTiff\",\n        height=rgb_uint8.shape[1],\n        width=rgb_uint8.shape[2],\n        count=3,\n        dtype=\"uint8\",\n        crs=crs,\n        transform=transform,\n    ) as dst:\n        dst.write(rgb_uint8)\n    return out_path\n\n\ntif_2017 = write_rgb_geotiff(red_2017, green_2017, blue_2017, transform_2017, crs_2017,\n                              os.path.join(output_dir, \"novo_progresso_2017.tif\"))\ntif_2023 = write_rgb_geotiff(red_2023, green_2023, blue_2023, transform_2023, crs_2023,\n                              os.path.join(output_dir, \"novo_progresso_2023.tif\"))\n\nprint(tif_2017)\nprint(tif_2023)",
+   "subs": [
+    [
+     "\"\"\"Salva uma composição RGB (uint8) como GeoTIFF local.\"\"\"",
+     "\"\"\"Saves an RGB composite (uint8) as a local GeoTIFF.\"\"\""
+    ],
+    [
+     "# (linhas, colunas, bandas)",
+     "# (rows, columns, bands)"
+    ],
+    [
+     "# rasterio espera (bandas, linhas, colunas)",
+     "# rasterio expects (bands, rows, columns)"
+    ]
+   ]
+  },
+  "88ff86c4": {
+   "type": "markdown",
+   "pt_sha": "5767f04697f0",
+   "pt": "## 4. Montando o painel com leafmap\n\n`leafmap.foliumap.Map` é uma subclasse de `folium.Map`, então ela renderiza como HTML puro. O `split_map` recebe os dois caminhos de arquivo e cuida de servir cada GeoTIFF como tiles (via `localtileserver`) e de montar o controle de swipe.",
+   "en": "## 4. Building the dashboard with leafmap\n\n`leafmap.foliumap.Map` is a subclass of `folium.Map`, so it renders as plain HTML. `split_map` takes the two file paths and takes care of serving each GeoTIFF as tiles (via `localtileserver`) and building the swipe control."
+  },
+  "92adb359": {
+   "type": "markdown",
+   "pt_sha": "4017d16bac73",
+   "pt": "\n\n> **Nota:** diferente da tentativa anterior com uma imagem estática, agora as duas camadas são servidas como tiles de verdade pelo `localtileserver` (um servidor local que roda junto com o kernel), então elas não pixelam ao aproximar o zoom. Isso também significa que o mapa só funciona enquanto o kernel do notebook estiver rodando na sua máquina.",
+   "en": "\n\n> **Note:** unlike the earlier attempt with a static image, the two layers are now served as real tiles by `localtileserver` (a local server that runs alongside the kernel), so they don't get pixelated when you zoom in. It also means the map only works while the notebook kernel is running on your machine."
+  },
+  "06a1fd76": {
+   "type": "markdown",
+   "pt_sha": "6038b92bb042",
+   "pt": "# Referências\n\n- [Brazil Data Cube - Python](https://github.com/brazil-data-cube/code-gallery/blob/master/jupyter/Python/stac/stac-and-geometries.ipynb)\n- E-book - [BDC](https://brazil-data-cube.github.io/)\n- Apostila INPE - [INPE](https://www3.inpe.br/unidades/cep/atividadescep/educasere/apostila.htm)",
+   "en": "# References\n\n- [Brazil Data Cube - Python](https://github.com/brazil-data-cube/code-gallery/blob/master/jupyter/Python/stac/stac-and-geometries.ipynb)\n- E-book - [BDC](https://brazil-data-cube.github.io/)\n- INPE course notes - [INPE](https://www3.inpe.br/unidades/cep/atividadescep/educasere/apostila.htm) (in Portuguese)"
+  }
+ }
+}
