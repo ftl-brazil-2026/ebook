@@ -1,0 +1,914 @@
+{
+ "source": "fundamentals_gis_rs/week3/image_processing2.ipynb",
+ "cells": {
+  "f3bb2ea0": {
+   "type": "markdown",
+   "pt_sha": "aa61323702fb",
+   "pt": "# Processamento de Imagens\n\nNessa aula vamos sair um pouco do sensoriamento remoto \"puro\" (bandas, índices espectrais) e voltar pro básico de **processamento de imagens**. No fundo, bem no fundo, toda imagem de satélite também é apenas... uma imagem. As mesmas ferramentas que processam uma foto do seu celular podem processar uma cena de satélite. \n\nPara a aula de hoje, vamos usar duas bibliotecas extremamente comuns no processamento de imagem.\n\n- **OpenCV** (`cv2`): a biblioteca mais usada em visão computacional, super rápida (em C++), mas com algumas pegadinhas bem conhecidas (spoiler: BGR).\n- **scikit-image** (`skimage`): mais \"pythônica\", integra bem com numpy/matplotlib, e tem uma ótima documentação.\n\nRoteiro de hoje:\n1. Imagem = array numpy (de novo porque sim)\n2. OpenCV vs scikit-image\n3. Cropping\n4. Escala de cinza (grayscale)\n5. Histograma e equalização\n6. Correção de brilho/contraste\n7. Resizing e rescaling\n8. Kernels e blurring (incluindo Gaussian blur)\n9. Detecção de bordas (Sobel, Canny)\n10. Connected Component Analysis\n11. Ligando tudo com o pré-processamento usado pra treinar redes neurais\n\nVamos usar uma imagem de satélite real (um quicklook CBERS-4/MUX) como nossa \"cobaia\" — mas hoje ela vai ser tratada como uma imagem qualquer (PNG comum), sem `rasterio`, sem bandas espectrais. É só pixels.",
+   "en": "# Image Processing\n\nIn this class we step away a little from \"pure\" remote sensing (bands, spectral indices) and go back to the basics of **image processing**. Deep down, every satellite image is also just... an image. The same tools that process a photo from your phone can process a satellite scene.\n\nFor today's class we'll use two extremely common image processing libraries.\n\n- **OpenCV** (`cv2`): the most widely used computer vision library, super fast (C++), but with some well-known gotchas (spoiler: BGR).\n- **scikit-image** (`skimage`): more \"Pythonic\", integrates well with numpy/matplotlib, and has great documentation.\n\nToday's plan:\n1. Image = numpy array (again, because why not)\n2. OpenCV vs scikit-image\n3. Cropping\n4. Grayscale\n5. Histogram and equalization\n6. Brightness/contrast correction\n7. Resizing and rescaling\n8. Kernels and blurring (including Gaussian blur)\n9. Edge detection (Sobel, Canny)\n10. Connected Component Analysis\n11. Connecting everything to the preprocessing used to train neural networks\n\nWe'll use a real satellite image (a CBERS-4/MUX quicklook) as our \"guinea pig\", but today it will be treated like any other image (a regular PNG): no `rasterio`, no spectral bands. Just pixels."
+  },
+  "e7ecd827": {
+   "type": "code",
+   "pt_sha": "be1333410fdd",
+   "pt": "import cv2\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom skimage import io, color, exposure, filters, feature, measure, transform\n\nprint(\"OpenCV:\", cv2.__version__)\nimport skimage\nprint(\"scikit-image:\", skimage.__version__)",
+   "en": null,
+   "skip": true
+  },
+  "295c5774": {
+   "type": "markdown",
+   "pt_sha": "232f8faa22ae",
+   "pt": "## Nossa imagem de hoje\n\nÉ um quicklook (PNG já pronto, tipo uma \"foto\" da cena) de uma cena CBERS-4/MUX sobre a região de Novo Progresso (PA). A mesma área do desmatamento que vimos na aula de STAC. Só que hoje, em vez de baixar bandas separadas com `rasterio`, vamos direto no PNG, como qualquer imagem.",
+   "en": "## Today's image\n\nIt's a quicklook (a ready-made PNG, like a \"photo\" of the scene) of a CBERS-4/MUX scene over the Novo Progresso (PA) region, the same deforestation area we saw in the STAC class. But today, instead of downloading separate bands with `rasterio`, we go straight to the PNG, like any image."
+  },
+  "24f062dd": {
+   "type": "code",
+   "pt_sha": "4b1bbd876165",
+   "pt": "import os\nimport requests\n\nimg_dir = \"images\"\nos.makedirs(img_dir, exist_ok=True)\nimg_path = os.path.join(img_dir, \"cbers4_novo_progresso_2023.png\")\n\nif not os.path.exists(img_path):\n    url = (\"https://data.inpe.br/bdc/data/cbers4/2023_07/CBERS_4_MUX_DRD_2023_07_18.13_49_30_CB11/\"\n           \"167_109_0/4_BC_UTM_WGS84/CBERS_4_MUX_20230718_167_109.png\")\n    resp = requests.get(url, timeout=30)\n    with open(img_path, \"wb\") as f:\n        f.write(resp.content)\n\nprint(\"arquivo:\", img_path, \"-\", os.path.getsize(img_path) / 1024, \"KB\")",
+   "subs": [
+    [
+     "print(\"arquivo:\", img_path",
+     "print(\"file:\", img_path"
+    ]
+   ]
+  },
+  "854dd466": {
+   "type": "markdown",
+   "pt_sha": "f0d17127ad32",
+   "pt": "# Imagem é nada menos que um array em numpy\n\nVale a pena fixar essa ideia na cabeça de porongo. (baseado em: [scikit-image — Images are numpy arrays](https://scikit-image.org/docs/stable/user_guide/numpy_images.html)):\n\n- Uma imagem colorida é um array 3D: `(altura, largura, canais)` — normalmente 3 canais (R, G, B);\n- Cada pixel é um número de `0` a `255` (Quando a image é do tipo `uint8`, ou seja 8 bits);\n- `imagem[linha, coluna]` te dá um pixel (um array de 3 números); `imagem[linha, coluna, canal]` te dá um número só;\n- Como é numpy, tudo que você já sabe sobre slicing ou indexação funcionará, como cortar pedaços, pegar só um canal, inverter, etc.",
+   "en": "# An image is nothing more than a numpy array\n\nIt's worth getting this idea firmly into your head (based on: [scikit-image — Images are numpy arrays](https://scikit-image.org/docs/stable/user_guide/numpy_images.html)):\n\n- A color image is a 3D array: `(height, width, channels)`, usually 3 channels (R, G, B);\n- Each pixel is a number from `0` to `255` (when the image is `uint8`, i.e. 8 bits);\n- `image[row, column]` gives you a pixel (an array of 3 numbers); `image[row, column, channel]` gives you a single number;\n- Since it's numpy, everything you already know about slicing and indexing works: cutting out pieces, taking a single channel, flipping, etc."
+  },
+  "d3e426ac": {
+   "type": "code",
+   "pt_sha": "d1fa52c1dc54",
+   "pt": "img_rgb = skimage.io.imread(img_path)[:, :, :3]  # descarta o canal alpha, se tiver\n",
+   "subs": [
+    [
+     "# descarta o canal alpha, se tiver",
+     "# drop the alpha channel, if any"
+    ]
+   ]
+  },
+  "bfe2261a": {
+   "type": "code",
+   "pt_sha": "c78beb1d2ca2",
+   "pt": "# Pegando um pixel - aqui vai mostrar os 3 canais (RGB)\nimg_rgb[100,200]",
+   "subs": [
+    [
+     "# Pegando um pixel - aqui vai mostrar os 3 canais (RGB)",
+     "# Getting a pixel - this shows the 3 channels (RGB)"
+    ]
+   ]
+  },
+  "23223f80": {
+   "type": "code",
+   "pt_sha": "167db1a9dd97",
+   "pt": "\nfig, axes = plt.subplots(1, 4, figsize=(16, 4))\naxes[0].imshow(img_rgb)\naxes[0].set_title(\"RGB completo\")\nfor ax, ch, nome, cmap in zip(axes[1:], range(3), [\"Vermelho (R)\", \"Verde (G)\", \"Azul (B)\"],\n                                [\"Reds\", \"Greens\", \"Blues\"]):\n    ax.imshow(img_rgb[:, :, ch], cmap=cmap)\n    ax.set_title(nome)\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "axes[0].set_title(\"RGB completo\")",
+     "axes[0].set_title(\"Full RGB\")"
+    ],
+    [
+     "[\"Vermelho (R)\", \"Verde (G)\", \"Azul (B)\"]",
+     "[\"Red (R)\", \"Green (G)\", \"Blue (B)\"]"
+    ]
+   ]
+  },
+  "00c05935": {
+   "type": "markdown",
+   "pt_sha": "355d6405b337",
+   "pt": "# 2. A pegadinha do BGR\n\nPor razões históricas (câmeras antigas, bibliotecas de 20+ anos atrás), o OpenCV lê e escreve imagens coloridas em ordem **BGR** (azul, verde, vermelho), o que é ao contrário de praticamente todo o resto do mundo Python (`skimage`, `matplotlib`, `PIL`), que usa **RGB**.\n\nIsso é uma fonte clássica de bugs, fica ligado!  Se você ler com `cv2.imread` e mostrar direto com `matplotlib`, as cores saem trocadas (fica com um tom azulado estranho).",
+   "en": "# 2. The BGR gotcha\n\nFor historical reasons (old cameras, libraries from 20+ years ago), OpenCV reads and writes color images in **BGR** order (blue, green, red), the opposite of practically the rest of the Python world (`skimage`, `matplotlib`, `PIL`), which uses **RGB**.\n\nThis is a classic source of bugs, so watch out! If you read with `cv2.imread` and show it directly with `matplotlib`, the colors come out swapped (with a weird bluish tint)."
+  },
+  "60043643": {
+   "type": "code",
+   "pt_sha": "b1132879e4c7",
+   "pt": "img_bgr = cv2.imread(img_path)  # o OpenCV já lê em BGR\n\n# veja como a biblioteca cv2 possue uma linguagem um pouco diferente das demais bibliotecas em python\nimg_bgr_para_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)\n\nprint(\"são iguais ao lido pelo skimage?\", np.array_equal(img_bgr_para_rgb, img_rgb))\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 5))\naxes[0].imshow(img_bgr)  # errado de propósito!\naxes[0].set_title(\"BGR\")\naxes[1].imshow(img_bgr_para_rgb)\naxes[1].set_title(\"COLOR_BGR2RGB)\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# o OpenCV já lê em BGR",
+     "# OpenCV already reads in BGR"
+    ],
+    [
+     "# veja como a biblioteca cv2 possue uma linguagem um pouco diferente das demais bibliotecas em python",
+     "# notice how cv2 has a slightly different style from other Python libraries"
+    ],
+    [
+     "\"são iguais ao lido pelo skimage?\"",
+     "\"same as what skimage read?\""
+    ],
+    [
+     "# errado de propósito!",
+     "# wrong on purpose!"
+    ]
+   ]
+  },
+  "73b87c8f": {
+   "type": "markdown",
+   "pt_sha": "63638dfe6ba9",
+   "pt": "# 3. Cropping\n\nCropping é basicamente uma operação de cortamos o pedaço que nos interessa da imagem. Ele pode ser feito de forma muito fácil e acessível através de uma simples indexação dos array. \n\nTal como: `imagem[linha_inicio:linha_fim, coluna_inicio:coluna_fim]`.",
+   "en": "# 3. Cropping\n\nCropping is basically cutting out the piece of the image we're interested in. It can be done very easily with simple array indexing,\n\nlike: `image[row_start:row_end, col_start:col_end]`."
+  },
+  "3a9769c4": {
+   "type": "code",
+   "pt_sha": "118e93661683",
+   "pt": "img = img_rgb[220:480, 120:520]  # daqui pra frente, \"img\" é a nossa imagem de trabalho\n",
+   "subs": [
+    [
+     "# daqui pra frente, \"img\" é a nossa imagem de trabalho",
+     "# from here on, \"img\" is our working image"
+    ]
+   ]
+  },
+  "c30b9724": {
+   "type": "code",
+   "pt_sha": "20a0dcdce227",
+   "pt": "img = img_rgb[220:480, 120:520]  # daqui pra frente, \"img\" é a nossa imagem de trabalho\n\nfig, axes = plt.subplots(1, 2, figsize=(12, 5))\naxes[0].imshow(img_rgb)\naxes[0].set_title(f\"Original {img_rgb.shape[:2]}\")\naxes[1].imshow(img)\naxes[1].set_title(f\"Cortada (crop) {img.shape[:2]}\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# daqui pra frente, \"img\" é a nossa imagem de trabalho",
+     "# from here on, \"img\" is our working image"
+    ],
+    [
+     "f\"Cortada (crop) {img.shape[:2]}\"",
+     "f\"Cropped {img.shape[:2]}\""
+    ]
+   ]
+  },
+  "cffa3032": {
+   "type": "markdown",
+   "pt_sha": "583beaacff05",
+   "pt": "# Escala de cinza (grayscale)\n\nSe temos uma imagem em RGB e três canais, poderíamos converter ela para uma escala de cinza. Contudo, isso não é apenas calcular a média dos três canais pois isso não replica o comportamento do olho humano. Assim, precisamos fazer uma média ponderada, esses valores de peso já são bem estabelecidos na literatura e as duas bibliotecas possuem funções para converter de forma muito simples. \n\nO olho humano é mais sensível ao verde do que ao azul, por exemplo. Por isso se usa uma média **ponderada**:\n\n$$\\text{cinza} = 0.299 \\times R + 0.587 \\times G + 0.114 \\times B$$\n\nTanto o OpenCV quanto o scikit-image já implementam isso pra você.",
+   "en": "# Grayscale\n\nIf we have an RGB image with three channels, we can convert it to grayscale. However, this isn't just the average of the three channels, because that doesn't replicate how the human eye behaves. We need a weighted average; the weights are well established in the literature, and both libraries have functions to do the conversion very simply.\n\nThe human eye is more sensitive to green than to blue, for example. That's why a **weighted** average is used:\n\n$$\\text{gray} = 0.299 \\times R + 0.587 \\times G + 0.114 \\times B$$\n\nBoth OpenCV and scikit-image already implement this for you."
+  },
+  "a66d6236": {
+   "type": "code",
+   "pt_sha": "4fd816e87a5d",
+   "pt": "# primeiro le a imagem e converte pra cinza\ngray_cv = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)     # uint8, 0-255\n\n# ja le convertendo para cinza e escala normaliza entre 0-1 \ngray_sk = color.rgb2gray(img)                        # float, 0.0-1.0\n",
+   "subs": [
+    [
+     "# primeiro le a imagem e converte pra cinza",
+     "# first read the image and convert it to gray"
+    ],
+    [
+     "# ja le convertendo para cinza e escala normaliza entre 0-1 ",
+     "# converts to gray and scales to 0-1 in one go "
+    ]
+   ]
+  },
+  "68749c73": {
+   "type": "code",
+   "pt_sha": "12e42df14bf1",
+   "pt": "print(\"cv2:     dtype =\", gray_cv.dtype, \"| min/max =\", gray_cv.min(), gray_cv.max())\nprint(\"skimage: dtype =\", gray_sk.dtype, \"| min/max =\", round(gray_sk.min(), 3), round(gray_sk.max(), 3))\n",
+   "en": null,
+   "skip": true
+  },
+  "5460e917": {
+   "type": "code",
+   "pt_sha": "99c704d23d8e",
+   "pt": "gray_cv = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)     # uint8, 0-255\ngray_sk = color.rgb2gray(img)                        # float, 0.0-1.0\n\nprint(\"cv2:     dtype =\", gray_cv.dtype, \"| min/max =\", gray_cv.min(), gray_cv.max())\nprint(\"skimage: dtype =\", gray_sk.dtype, \"| min/max =\", round(gray_sk.min(), 3), round(gray_sk.max(), 3))\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 5))\naxes[0].imshow(gray_cv, cmap=\"gray\")\naxes[0].set_title(\"cv2.cvtColor (uint8, 0-255)\")\naxes[1].imshow(gray_sk, cmap=\"gray\")\naxes[1].set_title(\"skimage.color.rgb2gray (float, 0-1)\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "en": null,
+   "skip": true
+  },
+  "f65786ff": {
+   "type": "code",
+   "pt_sha": "2af999e795f6",
+   "pt": "# tentamos fazer o mesmo com scikit-image\ngray_skimage = skimage.color.rgb2gray(img_rgb)\nplt.imshow(gray_skimage, cmap='gray')",
+   "subs": [
+    [
+     "# tentamos fazer o mesmo com scikit-image",
+     "# let's try the same with scikit-image"
+    ]
+   ]
+  },
+  "3a4b7a69": {
+   "type": "markdown",
+   "pt_sha": "cccad6be414c",
+   "pt": "# Correção de brilho e constrate",
+   "en": "# Brightness and contrast correction"
+  },
+  "c0c8d8b1": {
+   "type": "markdown",
+   "pt_sha": "288f0b8de0e5",
+   "pt": "### Convertendo para ponto flutuante em [0, 1]\n\nPra facilitar a aritmética das próximas seções (brilho e contraste), vamos converter a imagem para ponto flutuante, com valores entre `0` e `1`, usando `img_as_float`. Isso evita os problemas de estouro (overflow) de inteiros que vimos antes, e deixa as fórmulas bem mais diretas de entender.",
+   "en": "### Converting to floating point in [0, 1]\n\nTo make the arithmetic in the next sections (brightness and contrast) easier, we'll convert the image to floating point, with values between `0` and `1`, using `img_as_float`. This avoids the integer overflow problems we saw earlier and makes the formulas much easier to understand."
+  },
+  "c8831be6": {
+   "type": "code",
+   "pt_sha": "97f9ebdd6642",
+   "pt": "from skimage import img_as_float\n\n# Convertendo para ponto flutuante, no intervalo [0, 1]\nimage = img_as_float(img)\n\nplt.imshow(image)\nplt.axis(\"off\")\nplt.show()",
+   "subs": [
+    [
+     "# Convertendo para ponto flutuante, no intervalo [0, 1]",
+     "# Converting to floating point, in the [0, 1] range"
+    ]
+   ]
+  },
+  "79142ba0": {
+   "type": "markdown",
+   "pt_sha": "6adf9f2252b3",
+   "pt": "## Correção de brilho \n\nO brilho é relacionado com a intensidade dos valores. Se nossa image é um `uint8`, sua escala vai de 0-255, onde zero seria uma intensidade mais escura e 255 mais clara. Se a gente quer aumentar o brilho, a gente está aumentando esses valores para se aproximar de 255.\n\n```\n0       - black\n50      - dark gray\n128     - medium gray\n200     - light gray\n255     - white\n```\nPortanto o brilho responde a questão se essa imagem é geralmente mais clara ou mais escura. \n\nA forma mais simples de mudar o brilho é somar (ou subtrair) uma constante de cada pixel:\n\n$$ I_{novo} = I + \\beta $$\n\nonde $\\beta$ controla o brilho.",
+   "en": "## Brightness correction\n\nBrightness is related to the intensity of the values. If our image is `uint8`, its scale goes from 0 to 255, where zero is the darkest intensity and 255 the brightest. To increase brightness, we push these values closer to 255.\n\n```\n0       - black\n50      - dark gray\n128     - medium gray\n200     - light gray\n255     - white\n```\nSo brightness answers the question of whether the image is generally lighter or darker.\n\nThe simplest way to change brightness is to add (or subtract) a constant to every pixel:\n\n$$ I_{new} = I + \\beta $$\n\nwhere $\\beta$ controls the brightness."
+  },
+  "b9916c35": {
+   "type": "markdown",
+   "pt_sha": "263494110a1c",
+   "pt": "`np.clip()` é essencial aqui: as intensidades válidas de uma imagem precisam ficar entre `0` e `1` — sem ele, valores como `1.1` ou `-0.05` quebrariam a visualização\n\nPodemos visualizar os resultados:",
+   "en": "`np.clip()` is essential here: valid image intensities must stay between `0` and `1`; without it, values like `1.1` or `-0.05` would break the visualization\n\nWe can visualize the results:"
+  },
+  "40426e24": {
+   "type": "code",
+   "pt_sha": "334fc3775ade",
+   "pt": "fig, axes = plt.subplots(1, 3, figsize=(12, 4))\n\naxes[0].imshow(image)\naxes[0].set_title(\"Original\")\n\naxes[1].imshow(mais_claro)\naxes[1].set_title(\"Mais claro\")\n\naxes[2].imshow(mais_escuro)\naxes[2].set_title(\"Mais escuro\")\n\nfor ax in axes:\n    ax.axis(\"off\")\n\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "axes[1].set_title(\"Mais claro\")",
+     "axes[1].set_title(\"Brighter\")"
+    ],
+    [
+     "axes[2].set_title(\"Mais escuro\")",
+     "axes[2].set_title(\"Darker\")"
+    ]
+   ]
+  },
+  "63f140ce": {
+   "type": "markdown",
+   "pt_sha": "3f3d4ec02c4a",
+   "pt": "**Ponto de atenção:** para uma imagem em escala de cinza de 8 bits (`uint8`), a operação equivalente seria:\n\n```python\nmais_claro = np.clip(image + 30, 0, 255)\n```\n\nA ideia central não muda pois o brilho é uma mudança no **nível geral** de intensidade.",
+   "en": "**Note:** for an 8-bit grayscale image (`uint8`), the equivalent operation would be:\n\n```python\nmais_claro = np.clip(image + 30, 0, 255)\n```\n\nThe core idea doesn't change: brightness is a change in the **overall level** of intensity."
+  },
+  "78275a2f": {
+   "type": "code",
+   "pt_sha": "34f4e012bae5",
+   "pt": "# Uma vez que aumentamos o brilho de uma imagem, podemos mascarar apenas os pixels de alta intensidade\nmais_claro[mais_claro<0.7]=0\nplt.imshow(mais_claro)",
+   "subs": [
+    [
+     "# Uma vez que aumentamos o brilho de uma imagem, podemos mascarar apenas os pixels de alta intensidade",
+     "# Once we've increased an image's brightness, we can mask just the high-intensity pixels"
+    ]
+   ]
+  },
+  "162a46c0": {
+   "type": "markdown",
+   "pt_sha": "2f8324bd1529",
+   "pt": "## Correção de contraste \n\nO constrate é uma alteração de valores para longe de um determinado valor central. Portanto, constrate responde a questão de quão diferente esses valores estão das regiões mais claras e escuras. \n \nO contraste pode ser alterado multiplicando os valores de pixel em torno de um valor central:\n\n$$ I_{novo} = \\alpha(I - c) + c $$\n\nonde:\n\n- $\\alpha > 1$ → aumenta o contraste\n- $0 < \\alpha < 1$ → diminui o contraste\n- $c$ → intensidade de referência, geralmente `0.5`",
+   "en": "## Contrast correction\n\nContrast is a shift of values away from a central value. So contrast answers the question of how different the values are between the lightest and darkest regions.\n\nContrast can be changed by multiplying the pixel values around a central value:\n\n$$ I_{new} = \\alpha(I - c) + c $$\n\nwhere:\n\n- $\\alpha > 1$ → increases contrast\n- $0 < \\alpha < 1$ → decreases contrast\n- $c$ → reference intensity, usually `0.5`"
+  },
+  "ea1b58a0": {
+   "type": "code",
+   "pt_sha": "9bd8dc35b674",
+   "pt": "# Para reduzir o contraste\n\ncontraste = 0.3\nbaixo_contraste = np.clip(\n    contraste * (image - 0.5) + 0.5,\n    0,\n    1\n)",
+   "subs": [
+    [
+     "# Para reduzir o contraste",
+     "# To reduce contrast"
+    ]
+   ]
+  },
+  "fd2b5160": {
+   "type": "markdown",
+   "pt_sha": "41ec612e80b6",
+   "pt": "**Por que subtrair e somar 0,5?**\n\nSuponha um pixel com valor `0.7`:\n\n```\n0.7 - 0.5 = 0.2\n0.2 × 1.5 = 0.3\n0.3 + 0.5 = 0.8\n```\n\nO pixel se afasta do ponto médio, aumentando o contraste.\n\nDa mesma forma, um pixel de `0.3` vira `0.2`, se afastando do ponto médio na direção oposta.",
+   "en": "**Why subtract and add 0.5?**\n\nTake a pixel with value `0.7`:\n\n```\n0.7 - 0.5 = 0.2\n0.2 × 1.5 = 0.3\n0.3 + 0.5 = 0.8\n```\n\nThe pixel moves away from the midpoint, increasing contrast.\n\nLikewise, a pixel of `0.3` becomes `0.2`, moving away from the midpoint in the opposite direction."
+  },
+  "a2d641c3": {
+   "type": "code",
+   "pt_sha": "b6dd9870bf48",
+   "pt": "fig, axes = plt.subplots(1, 3, figsize=(12, 4))\n\naxes[0].imshow(image)\naxes[0].set_title(\"Original\")\n\naxes[1].imshow(alto_contraste)\naxes[1].set_title(\"Contraste alto (α=1.5)\")\n\naxes[2].imshow(baixo_contraste)\naxes[2].set_title(\"Contraste baixo (α=0.5)\")\n\nfor ax in axes:\n    ax.axis(\"off\")\n\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "\"Contraste alto (α=1.5)\"",
+     "\"High contrast (α=1.5)\""
+    ],
+    [
+     "\"Contraste baixo (α=0.5)\"",
+     "\"Low contrast (α=0.5)\""
+    ]
+   ]
+  },
+  "5631831c": {
+   "type": "markdown",
+   "pt_sha": "3ef534c9afdd",
+   "pt": "## Alongamento de contraste \n\nUma técnica particularmente didática é o **contrast stretching**. O scikit-image já oferece isso pronto em `exposure.rescale_intensity()`:",
+   "en": "## Contrast stretching\n\nA particularly instructive technique is **contrast stretching**. scikit-image provides it ready-made in `exposure.rescale_intensity()`:"
+  },
+  "e1943249": {
+   "type": "code",
+   "pt_sha": "37a0c1075c6a",
+   "pt": "from skimage import exposure\n\nesticada = exposure.rescale_intensity(\n    image,\n    in_range=(0.2, 0.8),\n    out_range=(0, 1)\n)\n\nplt.imshow(esticada)\nplt.axis(\"off\")\nplt.show()",
+   "en": null,
+   "skip": true
+  },
+  "786a52a8": {
+   "type": "markdown",
+   "pt_sha": "78bfec3b1ae5",
+   "pt": "Aqui, pixels próximos de `0.2` viram preto e pixels próximos de `0.8` viram branco.\n\n\nIsso é útil quando a imagem ocupa só uma pequena parte da faixa de intensidade disponível.\n\n### Contrast stretching automático\n\nEm vez de escolher `0.2` e `0.8` na mão, dá pra calcular limites úteis a partir da própria imagem, por exemplo, usando percentis:",
+   "en": "Here, pixels near `0.2` become black and pixels near `0.8` become white.\n\n\nThis is useful when the image only occupies a small part of the available intensity range.\n\n### Automatic contrast stretching\n\nInstead of picking `0.2` and `0.8` by hand, we can compute useful limits from the image itself, for example using percentiles:"
+  },
+  "2cce8b9d": {
+   "type": "code",
+   "pt_sha": "575d4c0e4802",
+   "pt": "baixo = np.percentile(image, 2)\nalto = np.percentile(image, 98)\n\nesticada_automatica = exposure.rescale_intensity(\n    image,\n    in_range=(baixo, alto),\n    out_range=(0, 1)\n)\n\nfig, axes = plt.subplots(1, 3, figsize=(12, 4))\naxes[0].imshow(image)\naxes[0].set_title(\"Original\")\naxes[1].imshow(esticada)\naxes[1].set_title(\"Stretching manual (0.2-0.8)\")\naxes[2].imshow(esticada_automatica)\naxes[2].set_title(\"Stretching automático (percentis 2-98)\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "\"Stretching manual (0.2-0.8)\"",
+     "\"Manual stretching (0.2-0.8)\""
+    ],
+    [
+     "\"Stretching automático (percentis 2-98)\"",
+     "\"Automatic stretching (percentiles 2-98)\""
+    ]
+   ]
+  },
+  "8bd4e717": {
+   "type": "markdown",
+   "pt_sha": "72cbdd618788",
+   "pt": "O 2º percentil vira aproximadamente preto e o 98º percentil vira aproximadamente branco.\n\nIsso costuma funcionar melhor do que usar o mínimo e o máximo absolutos, porque alguns poucos pixels extremos não acabam dominando toda a transformação.",
+   "en": "The 2nd percentile becomes roughly black and the 98th percentile roughly white.\n\nThis usually works better than using the absolute minimum and maximum, because a few extreme pixels don't end up dominating the whole transformation."
+  },
+  "3c81e15d": {
+   "type": "markdown",
+   "pt_sha": "1f0ea388eb14",
+   "pt": "# Histograma e equalização\n\nUm **histograma** de imagem é só a contagem de quantos pixels têm cada valor de intensidade (0 a 255). Imagens com baixo contrast e meio embaçadas, (muito comum em imagens de satélite com neblina/bruma atmosférica) têm um histograma concentrado numa faixa estreita.\n\nDessa forma, já vimos uma das maneiras de corrigir isso que é alterando o constrate e brilho de uma image. \n\nUma outra forma bastante comum de corrigir é através da equalização do histograma. \n\n**Equalização de histograma** redistribui essas intensidades pra ocupar toda a faixa de 0-255, \"esticando\" o contraste. Vamos comparar três versões:\n- `cv2.equalizeHist` — equalização global clássica;\n- `skimage.exposure.equalize_hist` — equivalente do scikit-image;\n- `equalize_adapthist` (CLAHE) — equalização **adaptativa**, calculada em blocos da imagem. Geralmente funciona melhor quando o contraste varia de uma região pra outra (ex: nuvens de um lado, sombra do outro).",
+   "en": "# Histogram and equalization\n\nAn image **histogram** is just a count of how many pixels have each intensity value (0 to 255). Low-contrast, somewhat blurry images (very common in satellite images with atmospheric haze) have a histogram concentrated in a narrow range.\n\nWe've already seen one way to fix this: changing an image's contrast and brightness.\n\nAnother very common way is histogram equalization.\n\n**Histogram equalization** redistributes these intensities to fill the whole 0-255 range, \"stretching\" the contrast. Let's compare three versions:\n- `cv2.equalizeHist` — classic global equalization;\n- `skimage.exposure.equalize_hist` — the scikit-image equivalent;\n- `equalize_adapthist` (CLAHE) — **adaptive** equalization, computed in blocks of the image. It usually works better when contrast varies from one region to another (e.g. clouds on one side, shadow on the other)."
+  },
+  "2bb9f86e": {
+   "type": "code",
+   "pt_sha": "3a34e89cc40c",
+   "pt": "eq_cv = cv2.equalizeHist(gray_cv)\neq_sk = exposure.equalize_hist(gray_cv)\neq_clahe = exposure.equalize_adapthist(gray_cv, clip_limit=0.03)\n\nfig, axes = plt.subplots(2, 4, figsize=(16, 8))\nfor ax, imagem, titulo in zip(axes[0], [gray_cv, eq_cv, eq_sk, eq_clahe],\n                                [\"Original\", \"cv2.equalizeHist\", \"skimage.equalize_hist\", \"CLAHE (adaptativo)\"]):\n    ax.imshow(imagem, cmap=\"gray\")\n    ax.set_title(titulo)\n    ax.axis(\"off\")\n\nfor ax, imagem, titulo in zip(axes[1], [gray_cv, eq_cv, eq_sk, eq_clahe],\n                                [\"Original\", \"cv2.equalizeHist\", \"skimage.equalize_hist\", \"CLAHE (adaptativo)\"]):\n    ax.hist(np.asarray(imagem).ravel(), bins=64)\n    ax.set_title(f\"histograma — {titulo}\")\n\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "\"CLAHE (adaptativo)\"",
+     "\"CLAHE (adaptive)\""
+    ],
+    [
+     "f\"histograma — {titulo}\"",
+     "f\"histogram — {titulo}\""
+    ]
+   ]
+  },
+  "e288c627": {
+   "type": "markdown",
+   "pt_sha": "b967b8743591",
+   "pt": "## Qual a ideia matemática da normalização do histograma\n\nA equalização que acabamos de ver (`cv2.equalizeHist`, `equalize_hist`, CLAHE) não é mágica. Vamos reconstruir esse pipeline do zero, passo a passo, usando nossa imagem em escala de cinza e `uint8` com 0-255:\n\n```\nImagem\n  ↓\nHistograma\n  ↓\nHistograma normalizado (PMF)\n  ↓\nCDF\n  ↓\nFunção de mapeamento\n  ↓\nNovas intensidades\n  ↓\nImagem equalizada\n```",
+   "en": "## The math behind histogram equalization\n\nThe equalization we just saw (`cv2.equalizeHist`, `equalize_hist`, CLAHE) isn't magic. Let's rebuild the pipeline from scratch, step by step, using our grayscale `uint8` image with values 0-255:\n\n```\nImage\n  ↓\nHistogram\n  ↓\nNormalized histogram (PMF)\n  ↓\nCDF\n  ↓\nMapping function\n  ↓\nNew intensities\n  ↓\nEqualized image\n```"
+  },
+  "06fc9a68": {
+   "type": "markdown",
+   "pt_sha": "a0b79edd1a15",
+   "pt": "\nO histograma conta quantos pixels têm cada intensidade $r_k$, para $k = 0, 1, \\dots, L-1$ (com $L = 256$ níveis):\n\n$$ h(r_k) = \\#\\{(i,j) \\;:\\; I(i,j) = r_k\\} $$\n\nSomando todos os bins do histograma, recuperamos o número total de pixels da imagem ($M \\times N$):\n\n$$ \\sum_{k=0}^{L-1} h(r_k) = M \\times N $$\n",
+   "en": "\nThe histogram counts how many pixels have each intensity $r_k$, for $k = 0, 1, \\dots, L-1$ (with $L = 256$ levels):\n\n$$ h(r_k) = \\#\\{(i,j) \\;:\\; I(i,j) = r_k\\} $$\n\nSumming all the histogram bins gives back the total number of pixels in the image ($M \\times N$):\n\n$$ \\sum_{k=0}^{L-1} h(r_k) = M \\times N $$\n"
+  },
+  "d5decd41": {
+   "type": "code",
+   "pt_sha": "e39dea28d3a8",
+   "pt": "\n\nM, N = gray_cv.shape\nL = 256\n\nhistograma, bins = np.histogram(gray_cv.ravel(), bins=L, range=(0, L))\n\nprint(\"total de pixels (M x N):\", M * N)\nprint(\"soma do histograma:     \", histograma.sum())\n\nplt.figure(figsize=(8, 4))\nplt.bar(np.arange(L), histograma, width=1, color=\"steelblue\")\nplt.title(\"Histograma — $h(r_k)$\")\nplt.xlabel(\"Intensidade $r_k$\")\nplt.ylabel(\"Nº de pixels\")\nplt.show()",
+   "subs": [
+    [
+     "\"total de pixels (M x N):\"",
+     "\"total pixels (M x N):\""
+    ],
+    [
+     "\"soma do histograma:     \"",
+     "\"histogram sum:          \""
+    ],
+    [
+     "\"Histograma — $h(r_k)$\"",
+     "\"Histogram — $h(r_k)$\""
+    ],
+    [
+     "\"Intensidade $r_k$\"",
+     "\"Intensity $r_k$\""
+    ],
+    [
+     "\"Nº de pixels\"",
+     "\"Number of pixels\""
+    ]
+   ]
+  },
+  "01141587": {
+   "type": "markdown",
+   "pt_sha": "7616c789dc98",
+   "pt": "Dividindo cada $h(r_k)$ pelo total de pixels, transformamos contagens em uma **distribuição de probabilidade**. Essa distribuição de probabilidade é a chance de um pixel qualquer da imagem ter a intensidade $r_k$:\n\n$$ p(r_k) = \\frac{h(r_k)}{M \\times N} $$\n\nComo $h(r_k) \\geq 0$ e a soma de todos os $h(r_k)$ é $M \\times N$ (Passo 1), temos as duas propriedades de uma PMF válida:\n\n$$ p(r_k) \\geq 0 \\quad \\text{e} \\quad \\sum_{k=0}^{L-1} p(r_k) = 1 $$",
+   "en": "Dividing each $h(r_k)$ by the total number of pixels turns counts into a **probability distribution**: the probability that any given pixel of the image has intensity $r_k$:\n\n$$ p(r_k) = \\frac{h(r_k)}{M \\times N} $$\n\nSince $h(r_k) \\geq 0$ and the sum of all $h(r_k)$ is $M \\times N$ (Step 1), we have the two properties of a valid PMF:\n\n$$ p(r_k) \\geq 0 \\quad \\text{and} \\quad \\sum_{k=0}^{L-1} p(r_k) = 1 $$"
+  },
+  "d8cef58b": {
+   "type": "code",
+   "pt_sha": "53ff4af49d61",
+   "pt": "\npmf = histograma / (M * N)\nprint(\"soma da PMF:\", pmf.sum())  # deve dar (bem próximo de) 1.0\n\nplt.figure(figsize=(8, 4))\nplt.bar(np.arange(L), pmf, width=1, color=\"darkorange\")\nplt.title(\"Histograma normalizado — $p(r_k)$\")\nplt.xlabel(\"Intensidade $r_k$\")\nplt.ylabel(\"Probabilidade\")\nplt.show()",
+   "subs": [
+    [
+     "\"soma da PMF:\"",
+     "\"PMF sum:\""
+    ],
+    [
+     "# deve dar (bem próximo de) 1.0",
+     "# should be (very close to) 1.0"
+    ],
+    [
+     "\"Histograma normalizado — $p(r_k)$\"",
+     "\"Normalized histogram — $p(r_k)$\""
+    ],
+    [
+     "\"Intensidade $r_k$\"",
+     "\"Intensity $r_k$\""
+    ],
+    [
+     "\"Probabilidade\"",
+     "\"Probability\""
+    ]
+   ]
+  },
+  "cef50a30": {
+   "type": "markdown",
+   "pt_sha": "1c0a8c70662e",
+   "pt": "A CDF acumula a probabilidade de um pixel ter intensidade **até** $r_k$:\n\n$$ c(r_k) = \\sum_{j=0}^{k} p(r_j) $$\n\nDuas propriedades saem direto dessa soma:\n\n- **Monotonicamente não decrescente**: $c(r_k) \\geq c(r_{k-1})$, já que só somamos termos $\\geq 0$.\n- **Termina em 1**: $c(r_{L-1}) = \\sum_{j=0}^{L-1} p(r_j) = 1$ (é a soma completa da PMF do Passo 2).",
+   "en": "The CDF accumulates the probability of a pixel having intensity **up to** $r_k$:\n\n$$ c(r_k) = \\sum_{j=0}^{k} p(r_j) $$\n\nTwo properties follow directly from this sum:\n\n- **Monotonically non-decreasing**: $c(r_k) \\geq c(r_{k-1})$, since we only add terms $\\geq 0$.\n- **Ends at 1**: $c(r_{L-1}) = \\sum_{j=0}^{L-1} p(r_j) = 1$ (it's the complete sum of the PMF from Step 2)."
+  },
+  "3a789c76": {
+   "type": "code",
+   "pt_sha": "9d0b8db68547",
+   "pt": "\n\ncdf = np.cumsum(pmf)\nprint(\"c(r_0)   =\", round(cdf[0], 4))\nprint(\"c(r_255) =\", round(cdf[-1], 4))\n\nplt.figure(figsize=(8, 4))\nplt.plot(np.arange(L), cdf, color=\"seagreen\", drawstyle=\"steps-post\")\nplt.title(\"CDF — $c(r_k)$\")\nplt.xlabel(\"Intensidade $r_k$\")\nplt.ylabel(\"Probabilidade acumulada\")\nplt.ylim(0, 1.05)\nplt.show()",
+   "subs": [
+    [
+     "\"Intensidade $r_k$\"",
+     "\"Intensity $r_k$\""
+    ],
+    [
+     "\"Probabilidade acumulada\"",
+     "\"Cumulative probability\""
+    ]
+   ]
+  },
+  "397f645c": {
+   "type": "markdown",
+   "pt_sha": "77108da74d8e",
+   "pt": "A ideia da equalização é usar a própria CDF como função de transformação, reescalada para a faixa de intensidades\n\n $[0, L-1]$ (0-255):\n\n$$ T(r_k) = \\text{round}\\big((L-1)\\, c(r_k)\\big) $$\n\nEssa multiplicação da CDF pelo numero de bins, transforma a CDF em uma distribuição uniforme. Basicamente nessa etapa estamos aplicando uma função que mapeia a CDF numa distribuição uniforme. \n",
+   "en": "The idea of equalization is to use the CDF itself as the transformation function, rescaled to the intensity range\n\n $[0, L-1]$ (0-255):\n\n$$ T(r_k) = \\text{round}\\big((L-1)\\, c(r_k)\\big) $$\n\nMultiplying the CDF by the number of levels maps the intensities so that the output histogram becomes (approximately) uniform. Basically, in this step we apply a function that maps the CDF onto a uniform distribution.\n"
+  },
+  "88a73a6a": {
+   "type": "code",
+   "pt_sha": "48794bc201f5",
+   "pt": "T = np.round((L - 1) * cdf).astype(np.uint8)\n\nplt.figure(figsize=(8, 4))\nplt.plot(np.arange(L), T, color=\"firebrick\")\nplt.plot([0, L - 1], [0, L - 1], \"--\", color=\"gray\", linewidth=1, label=\"identidade (sem mudança)\")\nplt.title(\"Função de mapeamento — $T(r_k)$\")\nplt.xlabel(\"Intensidade original $r_k$\")\nplt.ylabel(\"Nova intensidade $T(r_k)$\")\nplt.legend()\nplt.show()",
+   "subs": [
+    [
+     "label=\"identidade (sem mudança)\"",
+     "label=\"identity (no change)\""
+    ],
+    [
+     "\"Função de mapeamento — $T(r_k)$\"",
+     "\"Mapping function — $T(r_k)$\""
+    ],
+    [
+     "\"Intensidade original $r_k$\"",
+     "\"Original intensity $r_k$\""
+    ],
+    [
+     "\"Nova intensidade $T(r_k)$\"",
+     "\"New intensity $T(r_k)$\""
+    ]
+   ]
+  },
+  "06aa7c8b": {
+   "type": "markdown",
+   "pt_sha": "0ae518ecebb5",
+   "pt": "Por fim, aplicamos $T$ pixel a pixel — trocando cada intensidade $r_k$ pela sua nova intensidade $T(r_k)$ (uma simples tabela de consulta, ou *lookup table*):\n\n$$ I_{eq}(i, j) = T\\big(I(i, j)\\big) $$",
+   "en": "Finally, we apply $T$ pixel by pixel, replacing each intensity $r_k$ with its new intensity $T(r_k)$ (a simple *lookup table*):\n\n$$ I_{eq}(i, j) = T\\big(I(i, j)\\big) $$"
+  },
+  "cf8f0bc5": {
+   "type": "code",
+   "pt_sha": "e8f1a3d7cd4a",
+   "pt": "gray_equalizado_na_mao = T[gray_cv]  # Look Up table - LUT: troca cada pixel pelo seu valor mapeado\n\nfig, axes = plt.subplots(2, 2, figsize=(10, 8))\naxes[0, 0].imshow(gray_cv, cmap=\"gray\")\naxes[0, 0].set_title(\"Original\")\naxes[0, 1].imshow(gray_equalizado_na_mao, cmap=\"gray\")\naxes[0, 1].set_title(\"Equalizada (na mão, passo a passo)\")\naxes[1, 0].hist(gray_cv.ravel(), bins=64, color=\"steelblue\")\naxes[1, 0].set_title(\"Histograma original\")\naxes[1, 1].hist(gray_equalizado_na_mao.ravel(), bins=64, color=\"firebrick\")\naxes[1, 1].set_title(\"Histograma equalizado (mais espalhado)\")\nfor ax in axes[0]:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()\n",
+   "subs": [
+    [
+     "# Look Up table - LUT: troca cada pixel pelo seu valor mapeado",
+     "# Lookup table - LUT: replaces each pixel with its mapped value"
+    ],
+    [
+     "\"Equalizada (na mão, passo a passo)\"",
+     "\"Equalized (by hand, step by step)\""
+    ],
+    [
+     "\"Histograma original\"",
+     "\"Original histogram\""
+    ],
+    [
+     "\"Histograma equalizado (mais espalhado)\"",
+     "\"Equalized histogram (more spread out)\""
+    ]
+   ]
+  },
+  "58133c67": {
+   "type": "markdown",
+   "pt_sha": "aef4cb7743e1",
+   "pt": "Pequeno exemplo numérico:\n\nDada a matrix M(4x4) com 16 pixels:\n\n0  0  1  1\n1  2  2  2\n3  3  4  5\n5  5  6  7\n\nO histograma dessa matriz é: \n\n| Intensity \\(r\\) | Count \\(n_r\\) |\n| --------------: | ------------: |\n|               0 |             2 |\n|               1 |             3 |\n|               2 |             3 |\n|               3 |             2 |\n|               4 |             1 |\n|               5 |             3 |\n|               6 |             1 |\n|               7 |             1 |\n\n\nNormalizando essa matrix\n\n$ p(r)=n_r/16 $\n\nLogo a tabela vira:\n| \\(r\\) | \\(p(r)\\) |    CDF |\n| ----: | -------: | -----: |\n|     0 |    0.125 |  0.125 |\n|     1 |   0.1875 | 0.3125 |\n|     2 |   0.1875 | 0.5000 |\n|     3 |    0.125 | 0.6250 |\n|     4 |   0.0625 | 0.6875 |\n|     5 |   0.1875 | 0.8750 |\n|     6 |   0.0625 | 0.9375 |\n|     7 |   0.0625 | 1.0000 |\n\nSabendo que o numero de bins de nosso histograma é 7, podemos calcular a transformada T\n\n$ T = 7×CDF(r)$\n\ne assim, nossa nova matriz equalizada fica:\n\n| Original \\(r\\) |   CDF | New \\(s\\) |\n| -------------: | ----: | --------: |\n|              0 |  .125 |      .875 |\n|              1 | .3125 |    2.1875 |\n|              2 |    .5 |       3.5 |\n|              3 |  .625 |     4.375 |\n|              4 | .6875 |    4.8125 |\n|              5 |  .875 |     6.125 |\n|              6 | .9375 |    6.5625 |\n|              7 |   1.0 |         7 |\n\nAqui, precisaríamos só arredondar esses numeros que foram mapeados.",
+   "en": "A small numerical example:\n\nGiven the 4x4 matrix M with 16 pixels:\n\n0  0  1  1\n1  2  2  2\n3  3  4  5\n5  5  6  7\n\nThe histogram of this matrix is:\n\n| Intensity \\(r\\) | Count \\(n_r\\) |\n| --------------: | ------------: |\n|               0 |             2 |\n|               1 |             3 |\n|               2 |             3 |\n|               3 |             2 |\n|               4 |             1 |\n|               5 |             3 |\n|               6 |             1 |\n|               7 |             1 |\n\n\nNormalizing this matrix\n\n$ p(r)=n_r/16 $\n\nthe table becomes:\n| \\(r\\) | \\(p(r)\\) |    CDF |\n| ----: | -------: | -----: |\n|     0 |    0.125 |  0.125 |\n|     1 |   0.1875 | 0.3125 |\n|     2 |   0.1875 | 0.5000 |\n|     3 |    0.125 | 0.6250 |\n|     4 |   0.0625 | 0.6875 |\n|     5 |   0.1875 | 0.8750 |\n|     6 |   0.0625 | 0.9375 |\n|     7 |   0.0625 | 1.0000 |\n\nSince the maximum intensity in our histogram is 7 (L-1), we can compute the transform T\n\n$ T = 7×CDF(r)$\n\nand so our new equalized matrix becomes:\n\n| Original \\(r\\) |   CDF | New \\(s\\) |\n| -------------: | ----: | --------: |\n|              0 |  .125 |      .875 |\n|              1 | .3125 |    2.1875 |\n|              2 |    .5 |       3.5 |\n|              3 |  .625 |     4.375 |\n|              4 | .6875 |    4.8125 |\n|              5 |  .875 |     6.125 |\n|              6 | .9375 |    6.5625 |\n|              7 |   1.0 |         7 |\n\nAll that's left is to round these mapped numbers."
+  },
+  "a21cdcd4": {
+   "type": "markdown",
+   "pt_sha": "af68b08c499e",
+   "pt": "# Resizing e rescaling\n\nOs dois fazem a mesma coisa no geral pois reamostram uma image para outra grade de pixels, mas possuem alguma pequena diferença:\n\n- **resize**: você diz o **tamanho final exato** (ex: `224x224`) — é o que quase toda rede neural espera como entrada;\n- **rescale**: você diz um **fator de escala** (ex: `0.5` = metade do tamanho) e a função mantém a proporção original.\n\nO resize necessita sempre um método de interpolação. Image que estamos saindo de um determinado numero de pixels para outro, portanto temos que interpolar esses pixels para pertencerem a uma nova grade.\nTambém importa o **método de interpolação**: `INTER_NEAREST` (\"quadriculado\"), `INTER_LINEAR`/`INTER_CUBIC` (mais suave), `INTER_AREA` (melhor pra *diminuir* a imagem).",
+   "en": "# Resizing and rescaling\n\nBoth do essentially the same thing, resampling an image onto another pixel grid, but with a small difference:\n\n- **resize**: you specify the **exact final size** (e.g. `224x224`), which is what almost every neural network expects as input;\n- **rescale**: you specify a **scale factor** (e.g. `0.5` = half the size) and the function keeps the original aspect ratio.\n\nResizing always needs an interpolation method: since we're going from one number of pixels to another, we have to interpolate the pixels onto the new grid.\nThe **interpolation method** also matters: `INTER_NEAREST` (\"blocky\"), `INTER_LINEAR`/`INTER_CUBIC` (smoother), `INTER_AREA` (best for *shrinking* the image)."
+  },
+  "23f52d4b": {
+   "type": "code",
+   "pt_sha": "4d837bc3ab79",
+   "pt": "resized = cv2.resize(img, \n                     (224, 224), \n                     interpolation=cv2.INTER_AREA)  # tamanho fixo\nrescaled = transform.rescale(img, \n                             0.5, \n                             channel_axis=-1, \n                             anti_aliasing=True)  # metade do tamanho, mesma proporção\n\nprint(\"original:\", img.shape)\nprint(\"resize p/ 224x224:\", resized.shape)\nprint(\"rescale por 0.5:\", rescaled.shape)\n\nfig, axes = plt.subplots(1, 3, figsize=(14, 5))\naxes[0].imshow(img)\naxes[0].set_title(f\"Original {img.shape[:2]}\")\naxes[1].imshow(resized)\naxes[1].set_title(f\"resize  {resized.shape[:2]}\")\naxes[2].imshow(rescaled)\naxes[2].set_title(f\"rescale (x0.5)  {rescaled.shape[:2]}\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# tamanho fixo",
+     "# fixed size"
+    ],
+    [
+     "# metade do tamanho, mesma proporção",
+     "# half the size, same aspect ratio"
+    ],
+    [
+     "\"resize p/ 224x224:\"",
+     "\"resize to 224x224:\""
+    ],
+    [
+     "\"rescale por 0.5:\"",
+     "\"rescale by 0.5:\""
+    ]
+   ]
+  },
+  "bdbd92b5": {
+   "type": "code",
+   "pt_sha": "fd924c770701",
+   "pt": "resized = cv2.resize(img, \n                     (224, 224), \n                     interpolation=cv2.INTER_AREA)  # tamanho fixo\nresized2 = cv2.resize(img, \n                     (512, 512), \n                     interpolation=cv2.INTER_AREA)  # metade do tamanho, mesma proporção\n\nprint(\"original:\", img.shape)\nprint(\"resize p/ 224x224:\", resized.shape)\nprint(\"rescale por 0.5:\", rescaled.shape)\n\nfig, axes = plt.subplots(1, 3, figsize=(14, 5))\naxes[0].imshow(img)\naxes[0].set_title(f\"Original {img.shape[:2]}\")\naxes[1].imshow(resized)\naxes[1].set_title(f\"{resized.shape[:2]}\")\naxes[2].imshow(resized2)\naxes[2].set_title(f\" {resized2.shape[:2]}\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# tamanho fixo",
+     "# fixed size"
+    ],
+    [
+     "# metade do tamanho, mesma proporção",
+     "# half the size, same aspect ratio"
+    ],
+    [
+     "\"resize p/ 224x224:\"",
+     "\"resize to 224x224:\""
+    ],
+    [
+     "\"rescale por 0.5:\"",
+     "\"rescale by 0.5:\""
+    ]
+   ]
+  },
+  "c09cd6a9": {
+   "type": "markdown",
+   "pt_sha": "010738fe1999",
+   "pt": "# 8. Kernels \n\nExplicação visual de Kernels: [SETOSA](https://setosa.io/ev/image-kernels/)\n\n## O que é um kernel?\n\nUm **kernel** (ou *filtro*) é só uma matriz pequena (tipo 3x3 ou 5x5) de números. A operação de **convolução** desliza esse kernel por cima de cada pixel da imagem e, em cada posição, faz uma \"média ponderada\" da vizinhança: multiplica cada pixel vizinho pelo número correspondente do kernel, soma tudo, e esse é o valor do pixel de saída.\n\nO que muda de um efeito pro outro é **só o conteúdo do kernel**:\n\n- Kernel de **borrão (box blur)**: todos os valores iguais (ex: `1/9` numa matriz 3x3). Com isso cada pixel vira a média dos vizinhos e ocasiona esse efeito de borrão.\n- Kernel de **nitidez (sharpen)**: valor bem alto no centro, negativo nas bordas. Isso exagera a diferença entre o pixel e seus vizinhos, o que ocasiona um realce dos detalhes.\n- Kernels de **borda** (Sobel, que vamos ver já já): detectam mudanças bruscas de intensidade.\n\n## E o Gaussian Blur?\n\nO \"box blur\" dá o mesmo peso pra todos os vizinhos, o que pode deixar o resultado meio \"quadriculado\". O **Gaussian blur** usa um kernel cujos pesos seguem uma **curva em sino** (distribuição normal/gaussiana): o pixel central pesa mais, e os vizinhos pesam cada vez menos quanto mais longe estão. O resultado é um borrão mais suave e \"natural\".\n\nO parâmetro `sigma` controla a largura desse sino: `sigma` pequeno = sino estreito = borrão fraco; `sigma` grande = sino largo = borrão forte. O Gaussian blur é usado o tempo todo como um **pré-processamento pra reduzir ruído** antes de outras operações (como detecção de bordas, que veremos a seguir).",
+   "en": "# 8. Kernels\n\nVisual explanation of kernels: [SETOSA](https://setosa.io/ev/image-kernels/)\n\n## What is a kernel?\n\nA **kernel** (or *filter*) is just a small matrix (like 3x3 or 5x5) of numbers. The **convolution** operation slides this kernel over every pixel of the image and, at each position, computes a \"weighted average\" of the neighborhood: it multiplies each neighboring pixel by the corresponding number in the kernel, adds everything up, and that is the output pixel's value.\n\nWhat changes from one effect to another is **only the content of the kernel**:\n\n- **Box blur** kernel: all values equal (e.g. `1/9` in a 3x3 matrix). Each pixel becomes the average of its neighbors, which produces the blur effect.\n- **Sharpen** kernel: a high value in the center, negative at the edges. This exaggerates the difference between a pixel and its neighbors, enhancing details.\n- **Edge** kernels (Sobel, which we'll see shortly): detect abrupt changes in intensity.\n\n## What about Gaussian Blur?\n\nThe \"box blur\" gives the same weight to every neighbor, which can make the result look a bit \"blocky\". **Gaussian blur** uses a kernel whose weights follow a **bell curve** (normal/Gaussian distribution): the central pixel weighs the most, and neighbors weigh less and less the farther away they are. The result is a smoother, more \"natural\" blur.\n\nThe `sigma` parameter controls the width of the bell: small `sigma` = narrow bell = weak blur; large `sigma` = wide bell = strong blur. Gaussian blur is used all the time as **preprocessing to reduce noise** before other operations (such as edge detection, which we'll see next)."
+  },
+  "23e433df": {
+   "type": "code",
+   "pt_sha": "cde4a0b7ce3f",
+   "pt": "kernels_3x3 = {\n    \"Identity\": np.array([[0, 0, 0], [0, 1, 0], [0, 0, 0]], dtype=float),\n    \"Box Blur\": np.ones((3, 3), dtype=float) / 9,\n    \"Gaussian Blur\": np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]], dtype=float) / 16,\n    \"Sharpen\": np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype=float),\n    \"Edge Detect\": np.array([[-1, -1, -1], [-1, 8, -1], [-1, -1, -1]], dtype=float),\n    \"Emboss\": np.array([[-2, -1, 0], [-1, 1, 1], [0, 1, 2]], dtype=float),\n    \"Sobel X\": np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=float),\n    \"Sobel Y\": np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=float),\n}\n\nkernels_5x5 = {\n    \"Identity\": np.array(\n        [\n            [0, 0, 0, 0, 0],\n            [0, 0, 0, 0, 0],\n            [0, 0, 1, 0, 0],\n            [0, 0, 0, 0, 0],\n            [0, 0, 0, 0, 0],\n        ],\n        dtype=float,\n    ),\n    \"Box Blur\": np.ones((5, 5), dtype=float) / 25,\n    \"Gaussian Blur\": np.array(\n        [\n            [1, 4, 6, 4, 1],\n            [4, 16, 24, 16, 4],\n            [6, 24, 36, 24, 6],\n            [4, 16, 24, 16, 4],\n            [1, 4, 6, 4, 1],\n        ],\n        dtype=float,\n    )\n    / 256,\n    \"Sharpen\": np.array(\n        [\n            [0, 0, -1, 0, 0],\n            [0, -1, -1, -1, 0],\n            [-1, -1, 13, -1, -1],\n            [0, -1, -1, -1, 0],\n            [0, 0, -1, 0, 0],\n        ],\n        dtype=float,\n    ),\n    \"Edge Detect\": np.array(\n        [\n            [-1, -1, -1, -1, -1],\n            [-1, -1, -1, -1, -1],\n            [-1, -1, 24, -1, -1],\n            [-1, -1, -1, -1, -1],\n            [-1, -1, -1, -1, -1],\n        ],\n        dtype=float,\n    ),\n    \"Emboss\": np.array(\n        [\n            [-2, -1, -1, 0, 0],\n            [-1, -1, 0, 1, 0],\n            [-1, 0, 1, 0, 1],\n            [0, -1, 0, 1, 1],\n            [0, 0, 1, 1, 2],\n        ],\n        dtype=float,\n    ),\n    \"Sobel X\": np.array(\n        [\n            [-1, -2, 0, 2, 1],\n            [-4, -8, 0, 8, 4],\n            [-6, -12, 0, 12, 6],\n            [-4, -8, 0, 8, 4],\n            [-1, -2, 0, 2, 1],\n        ],\n        dtype=float,\n    ),\n    \"Sobel Y\": np.array(\n        [\n            [-1, -4, -6, -4, -1],\n            [-2, -8, -12, -8, -2],\n            [0, 0, 0, 0, 0],\n            [2, 8, 12, 8, 2],\n            [1, 4, 6, 4, 1],\n        ],\n        dtype=float,\n    ),\n}\n\nkernels = {\"3x3\": kernels_3x3, \"5x5\": kernels_5x5}",
+   "en": null,
+   "skip": true
+  },
+  "b5e4c205": {
+   "type": "code",
+   "pt_sha": "1e00e5eab8bb",
+   "pt": "kernel_size_dropdown = mo.ui.dropdown(\n    options=[\"3x3\", \"5x5\"],\n    value=\"3x3\",\n    label=\"Kernel size\",\n)",
+   "en": null,
+   "skip": true
+  },
+  "80e9119a": {
+   "type": "code",
+   "pt_sha": "406980516012",
+   "pt": "kernel_dropdown = mo.ui.dropdown(\n    options=list(kernels[kernel_size_dropdown.value].keys()),\n    value=\"Identity\",\n    label=\"Kernel preset\",\n)",
+   "en": null,
+   "skip": true
+  },
+  "625146b9": {
+   "type": "code",
+   "pt_sha": "5f2e39a53d73",
+   "pt": "selected_kernel = kernels[kernel_size_dropdown.value][kernel_dropdown.value]\nkernel_matrix = mo.ui.matrix(\n    selected_kernel.tolist(),\n    min_value=-50,\n    max_value=50,\n    step=0.25,\n    precision=2,\n    label=f\"**{kernel_dropdown.value}** kernel\",\n)",
+   "en": null,
+   "skip": true
+  },
+  "6fd4132a": {
+   "type": "code",
+   "pt_sha": "b8d5c3251d24",
+   "pt": "loaders = {\n    \"Astronaut\": lambda: color.rgb2gray(data.astronaut()),\n    \"Camera\": lambda: data.camera() / 255.0,\n    \"Coins\": lambda: data.coins() / 255.0,\n    \"Cat\": lambda: color.rgb2gray(data.cat()),\n    \"Coffee\": lambda: color.rgb2gray(data.coffee()),\n}\n\nif image_dropdown.value == \"Custom URL\" and url_input.value:\n    with urllib.request.urlopen(url_input.value) as response:\n        img_bytes = response.read()\n    pil_img = Image.open(io.BytesIO(img_bytes)).convert(\"L\")\n    gray_image = np.array(pil_img) / 255.0\nelse:\n    loader = loaders.get(image_dropdown.value, loaders[\"Astronaut\"])\n    gray_image = loader()",
+   "en": null,
+   "skip": true
+  },
+  "a8897d7c": {
+   "type": "code",
+   "pt_sha": "fb2917643cdf",
+   "pt": "image_options = [\"Astronaut\", \"Camera\", \"Coins\", \"Cat\", \"Coffee\", \"Custom URL\"]\nimage_dropdown = mo.ui.dropdown(\n    options=image_options,\n    value=\"Astronaut\",\n    label=\"Image\",\n)\nurl_input = mo.ui.text(\n    placeholder=\"https://example.com/image.jpg\",\n    label=\"Image URL\",\n)\n\nloaders = {\n    \"Astronaut\": lambda: color.rgb2gray(data.astronaut()),\n    \"Camera\": lambda: data.camera() / 255.0,\n    \"Coins\": lambda: data.coins() / 255.0,\n    \"Cat\": lambda: color.rgb2gray(data.cat()),\n    \"Coffee\": lambda: color.rgb2gray(data.coffee()),\n}\n\nif image_dropdown.value == \"Custom URL\" and url_input.value:\n    with urllib.request.urlopen(url_input.value) as response:\n        img_bytes = response.read()\n    pil_img = Image.open(io.BytesIO(img_bytes)).convert(\"L\")\n    gray_image = np.array(pil_img) / 255.0\nelse:\n    loader = loaders.get(image_dropdown.value, loaders[\"Astronaut\"])\n    gray_image = loader()",
+   "en": null,
+   "skip": true
+  },
+  "18ce5dc9": {
+   "type": "code",
+   "pt_sha": "34b0aff92c54",
+   "pt": "kernel = np.array(kernel_matrix.value)\nconvolved = convolve2d(gray_image, kernel, mode=\"same\", boundary=\"symm\")\nconvolved_clipped = np.clip(convolved, 0, 1)\n\nfig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7, 7))\nax1.imshow(gray_image, cmap=\"gray\", vmin=0, vmax=1)\nax1.set_title(\"Original\")\nax1.axis(\"off\")\nax2.imshow(convolved_clipped, cmap=\"gray\", vmin=0, vmax=1)\nax2.set_title(\"Convolved\")\nax2.axis(\"off\")\nplt.tight_layout()",
+   "en": null,
+   "skip": true
+  },
+  "9fb85fb7": {
+   "type": "code",
+   "pt_sha": "1c05aca45f3c",
+   "pt": "controls = [image_dropdown]\nif image_dropdown.value == \"Custom URL\":\n    controls.append(url_input)",
+   "en": null,
+   "skip": true
+  },
+  "36904fb2": {
+   "type": "code",
+   "pt_sha": "541c1f5de3f1",
+   "pt": "mo.vstack(\n    [\n        mo.md(\"## Presets\"),\n        mo.hstack([kernel_size_dropdown, kernel_dropdown] + controls),\n        mo.md(\"<br>\"),\n        mo.md(\"## Effect of the Kernel\"),\n        mo.hstack([kernel_matrix, mo.hstack([fig])]),\n    ]\n)",
+   "en": null,
+   "skip": true
+  },
+  "29103e4c": {
+   "type": "code",
+   "pt_sha": "7493f2554238",
+   "pt": "# um kernel de nitidez \"na mão\", aplicado com cv2.filter2D\nkernel_sharpen = np.array([\n    [ 0, -1,  0],\n    [-1,  5, -1],\n    [ 0, -1,  0],\n])\nsharpened = cv2.filter2D(img, ddepth=-1, kernel=kernel_sharpen)\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 5))\naxes[0].imshow(img)\naxes[0].set_title(\"Original\")\naxes[1].imshow(sharpened)\naxes[1].set_title(\"cv2.filter2D + kernel de nitidez\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# um kernel de nitidez \"na mão\", aplicado com cv2.filter2D",
+     "# a sharpen kernel \"by hand\", applied with cv2.filter2D"
+    ],
+    [
+     "\"cv2.filter2D + kernel de nitidez\"",
+     "\"cv2.filter2D + sharpen kernel\""
+    ]
+   ]
+  },
+  "6d31397c": {
+   "type": "code",
+   "pt_sha": "08f3ba37a130",
+   "pt": "# comparando diferentes sigmas de Gaussian blur\nsigmas = [1, 3, 8]\n\nfig, axes = plt.subplots(1, len(sigmas) + 1, figsize=(16, 4))\naxes[0].imshow(img)\naxes[0].set_title(\"Original (sigma=0)\")\nfor ax, sigma in zip(axes[1:], sigmas):\n    borrada = cv2.GaussianBlur(img, ksize=(0, 0), sigmaX=sigma)  # ksize=(0,0) -> calculado a partir do sigma\n    ax.imshow(borrada)\n    ax.set_title(f\"Gaussian blur, sigma={sigma}\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# comparando diferentes sigmas de Gaussian blur",
+     "# comparing different Gaussian blur sigmas"
+    ],
+    [
+     "# ksize=(0,0) -> calculado a partir do sigma",
+     "# ksize=(0,0) -> computed from sigma"
+    ]
+   ]
+  },
+  "4b1f4ca6": {
+   "type": "markdown",
+   "pt_sha": "12722077daa9",
+   "pt": "## Borrando só um pedaço da imagem\n\nAté agora borramos a imagem **inteira**. Mas um kernel não sabe nada sobre \"imagem inteira\" ele só enxerga o array que você entrega pra ele. Se você entregar só um pedacinho (um slice do array), ele borra só aquele pedacinho. É exatamente assim que funciona o borrão de rosto/placa de carro que você vê no Google Street View: acha a região de interesse, aplica o blur só ali, e devolve pro lugar.\n\nVamos fazer isso de verdade, com uma imagem aérea real, e de quebra, um motivo real pra fazer esse blur seletivo: **privacidade**. Imagens de drone/aéreas capturam gente e veículos sem querer, e blur seletivo é como se anonimiza isso antes de publicar.\n\n### De onde vem a imagem: OpenAerialMap\n\nO [OpenAerialMap](https://openaerialmap.org/) (OAM) é um catálogo aberto de imagens aéreas/de drone. Vamos utilizar aqui uma API REST (`api.openaerialmap.org/meta`), através de requests.",
+   "en": "## Blurring only part of the image\n\nSo far we've blurred the **whole** image. But a kernel knows nothing about the \"whole image\": it only sees the array you give it. If you give it just a small piece (a slice of the array), it blurs only that piece. That's exactly how the face/license plate blurring you see on Google Street View works: find the region of interest, apply the blur only there, and put it back.\n\nLet's do this for real, with a real aerial image, and with a real reason for selective blurring: **privacy**. Drone/aerial images capture people and vehicles unintentionally, and selective blurring is how they are anonymized before publishing.\n\n### Where the image comes from: OpenAerialMap\n\n[OpenAerialMap](https://openaerialmap.org/) (OAM) is an open catalog of aerial/drone imagery. Here we'll use its REST API (`api.openaerialmap.org/meta`) through requests."
+  },
+  "daecfff0": {
+   "type": "code",
+   "pt_sha": "4e6dd6a39fbb",
+   "pt": "# bbox bem amplo cobrindo parte do Brasil (sudoeste do Pará)\nbbox_brasil = [-53, -11, -43, -1]\n\nresp = requests.get(\"https://api.openaerialmap.org/meta\", params={\"bbox\": \",\".join(map(str, bbox_brasil)), \"limit\": 5})\nresultados = resp.json()[\"results\"]\n\nfor r in resultados:\n    props = r[\"properties\"]\n    print(f\"{r['title']:15s} | gsd={props.get('resolution_in_meters', 0)*100:.1f} cm | \"\n          f\"dimensões={props.get('dimensions')} | {r['uuid']}\")",
+   "subs": [
+    [
+     "# bbox bem amplo cobrindo parte do Brasil (sudoeste do Pará)",
+     "# a broad bbox covering part of Brazil (southwestern Pará)"
+    ],
+    [
+     "f\"dimensões={props.get",
+     "f\"dimensions={props.get"
+    ]
+   ]
+  },
+  "9817a421": {
+   "type": "markdown",
+   "pt_sha": "ba39009ec92f",
+   "pt": "### Lendo só um pedaço, com rasterio\n\n`gb_voo13` é uma imagem de drone gigante com mais de 15.000 x 13.000 pixels (lembra do problema de RAM que vimos na aula de STAC?). De novo, vamos só acessar um pedacinho da image através `Window`, lemos só a região de interesse, direto da URL.\n\nJá procurei antes e sei que tem uma pessoa numa área de plantio, perto do pixel `(6320, 7020)`. Dessa forma, vamos ler uma janela de 500x500 pixels em volta desse ponto.",
+   "en": "### Reading just a piece, with rasterio\n\n`gb_voo13` is a giant drone image with more than 15,000 x 13,000 pixels (remember the RAM problem from the STAC class?). Again, we'll access just a small piece of the image with a `Window`, reading only the region of interest, straight from the URL.\n\nI looked earlier and know there's a person in a planted field, near pixel `(6320, 7020)`. So we'll read a 500x500 pixel window around that point."
+  },
+  "b3a72351": {
+   "type": "code",
+   "pt_sha": "0775440da899",
+   "pt": "import rasterio\nfrom rasterio.windows import Window\n\noam_url = resultados[0][\"uuid\"]  # href direto do GeoTIFF no S3, sem precisar de STAC\n\nwith rasterio.open(oam_url) as src:\n    print(\"dimensões da imagem completa:\", src.width, \"x\", src.height, f\"({src.width * src.height / 1e6:.0f} milhões de pixels)\")\n\n    col_centro, row_centro = 6320, 7020\n    janela = Window(col_centro - 250, row_centro - 250, 500, 500)\n    aerea = src.read(window=janela)  # (bandas, linhas, colunas)\n    aerea = np.transpose(aerea, (1, 2, 0))  # -> (linhas, colunas, bandas), formato que matplotlib espera\n\nprint(\"shape do pedaço lido:\", aerea.shape)\n\nplt.figure(figsize=(7, 7))\nplt.imshow(aerea)\nplt.title(\"Recorte lido por window — repare na pessoa no meio da plantação\")\nplt.axis(\"off\")\nplt.show()",
+   "subs": [
+    [
+     "# href direto do GeoTIFF no S3, sem precisar de STAC",
+     "# direct href to the GeoTIFF on S3, no STAC needed"
+    ],
+    [
+     "\"dimensões da imagem completa:\"",
+     "\"full image dimensions:\""
+    ],
+    [
+     "milhões de pixels)\")",
+     "million pixels)\")"
+    ],
+    [
+     "# (bandas, linhas, colunas)",
+     "# (bands, rows, columns)"
+    ],
+    [
+     "# -> (linhas, colunas, bandas), formato que matplotlib espera",
+     "# -> (rows, columns, bands), the format matplotlib expects"
+    ],
+    [
+     "\"shape do pedaço lido:\"",
+     "\"shape of the piece read:\""
+    ],
+    [
+     "\"Recorte lido por window — repare na pessoa no meio da plantação\"",
+     "\"Crop read by window — notice the person in the middle of the field\""
+    ]
+   ]
+  },
+  "b3d86c6e": {
+   "type": "markdown",
+   "pt_sha": "acd7ab3a0882",
+   "pt": "### Aplicando o blur só na região da pessoa\n\nPara isso precisamos:\n1. Defina a caixa (linhas/colunas) que cobre a região sensível;\n2. Recorte só esse pedaço do array (`imagem[y0:y1, x0:x1]`);\n3. Aplique o Gaussian blur **só nesse recorte**;\n4. Reatribua o resultado de volta na mesma posição do array original.\n\nO resto da imagem nunca passa pelo kernel, apenas nossa região delimitada.",
+   "en": "### Applying the blur only to the person's region\n\nTo do this we need to:\n1. Define the box (rows/columns) that covers the sensitive region;\n2. Cut out only that piece of the array (`image[y0:y1, x0:x1]`);\n3. Apply the Gaussian blur **only to that crop**;\n4. Assign the result back to the same position in the original array.\n\nThe rest of the image never goes through the kernel, only our delimited region."
+  },
+  "d1dae147": {
+   "type": "code",
+   "pt_sha": "4435c27e8ccf",
+   "pt": "# caixa (y0:y1, x0:x1) em volta da pessoa, dentro do recorte de 500x500\ny0, y1, x0, x1 = 170, 320, 130, 280\n\naerea_anonimizada = aerea.copy()\nregiao = aerea_anonimizada[y0:y1, x0:x1]\nregiao_borrada = cv2.GaussianBlur(regiao, ksize=(0, 0), sigmaX=15)\naerea_anonimizada[y0:y1, x0:x1] = regiao_borrada\n\nfig, axes = plt.subplots(1, 2, figsize=(12, 6))\naxes[0].imshow(aerea)\naxes[0].add_patch(plt.Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, edgecolor=\"red\", linewidth=2))\naxes[0].set_title(\"Original (caixa = região que vamos borrar)\")\naxes[1].imshow(aerea_anonimizada)\naxes[1].set_title(\"Só a região da pessoa foi borrada\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# caixa (y0:y1, x0:x1) em volta da pessoa, dentro do recorte de 500x500",
+     "# box (y0:y1, x0:x1) around the person, inside the 500x500 crop"
+    ],
+    [
+     "\"Original (caixa = região que vamos borrar)\"",
+     "\"Original (box = region we will blur)\""
+    ],
+    [
+     "\"Só a região da pessoa foi borrada\"",
+     "\"Only the person's region was blurred\""
+    ]
+   ]
+  },
+  "13c54d8c": {
+   "type": "code",
+   "pt_sha": "fd8bdce20b15",
+   "pt": "# de perto, pra não ter dúvida de que a pessoa ficou irreconhecível\nfig, axes = plt.subplots(1, 2, figsize=(8, 4))\naxes[0].imshow(aerea[y0:y1, x0:x1])\naxes[0].set_title(\"Antes (de perto)\")\naxes[1].imshow(aerea_anonimizada[y0:y1, x0:x1])\naxes[1].set_title(\"Depois (de perto)\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()\n\nprint(f\"pixels borrados: {(y1 - y0) * (x1 - x0)} de {aerea.shape[0] * aerea.shape[1]} \"\n      f\"({(y1 - y0) * (x1 - x0) / (aerea.shape[0] * aerea.shape[1]) * 100:.1f}% da imagem)\")",
+   "subs": [
+    [
+     "# de perto, pra não ter dúvida de que a pessoa ficou irreconhecível",
+     "# close up, to make sure the person is unrecognizable"
+    ],
+    [
+     "\"Antes (de perto)\"",
+     "\"Before (close up)\""
+    ],
+    [
+     "\"Depois (de perto)\"",
+     "\"After (close up)\""
+    ],
+    [
+     "f\"pixels borrados: {(y1 - y0) * (x1 - x0)} de",
+     "f\"blurred pixels: {(y1 - y0) * (x1 - x0)} of"
+    ],
+    [
+     "% da imagem)\")",
+     "% of the image)\")"
+    ]
+   ]
+  },
+  "b79956a5": {
+   "type": "markdown",
+   "pt_sha": "9542bbec9ace",
+   "pt": "# Detecção de bordas\n\nComo vimos, o kernel nos dá a possibilidade de aplicarmos diferentes propriedades na imagem de uma forma muito simples e rápida. Com os kernel, conseguimos detectar bordas (edges). Existem dois kernels muito famosos que servem para detecção de bordas.\n\n## Sobel\n\nUma borda é, matematicamente, um lugar onde a intensidade muda **bruscamente**. O filtro de **Sobel** é um kernel que aproxima a derivada (o \"gradiente\") da imagem um pra detectar mudanças na horizontal, outro na vertical. Onde o gradiente é grande, tem borda.\n\n## Canny\n\nO **Canny** é o detector de bordas mais usado na prática, ele faz Sobel só que com mais passos: (1) borra a imagem com Gaussian blur pra reduzir ruído, (2) calcula o gradiente (tipo Sobel), (3) afina as bordas pra ficarem com 1 pixel de largura, (4) usa dois limiares (um alto, um baixo) pra decidir o que é realmente borda.\n\nPor isso ele já \"embute\" a lição da seção anterior: **reduzir ruído com blur antes de procurar bordas** evita detectar um monte de bordas falsas (textura/ruído confundido com borda de verdade).",
+   "en": "# Edge detection\n\nAs we've seen, kernels let us apply different properties to an image very simply and quickly. With kernels we can detect edges. There are two very famous kernels used for edge detection.\n\n## Sobel\n\nAn edge is, mathematically, a place where intensity changes **abruptly**. The **Sobel** filter is a kernel that approximates the image derivative (the \"gradient\"): one to detect horizontal changes, another for vertical ones. Where the gradient is large, there's an edge.\n\n## Canny\n\n**Canny** is the most widely used edge detector in practice. It does Sobel with extra steps: (1) blurs the image with a Gaussian blur to reduce noise, (2) computes the gradient (Sobel-like), (3) thins the edges down to 1 pixel wide, (4) uses two thresholds (one high, one low) to decide what is really an edge.\n\nSo it already \"builds in\" the lesson from the previous section: **reducing noise with blur before looking for edges** avoids detecting lots of false edges (texture/noise mistaken for real edges)."
+  },
+  "ccc6d7cf": {
+   "type": "code",
+   "pt_sha": "87395151b8f0",
+   "pt": "sobel_edges = filters.sobel(gray_sk)\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 5))\naxes[0].imshow(gray_sk, cmap=\"gray\")\naxes[0].set_title(\"Escala de cinza\")\naxes[1].imshow(sobel_edges, cmap=\"gray\")\naxes[1].set_title(\"skimage.filters.sobel\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "\"Escala de cinza\"",
+     "\"Grayscale\""
+    ]
+   ]
+  },
+  "c4c0d10c": {
+   "type": "code",
+   "pt_sha": "d5b611fe2dfa",
+   "pt": "# Canny direto na imagem original vs. depois de um Gaussian blur\ncanny_sem_blur = cv2.Canny(gray_cv, threshold1=50, threshold2=150)\n\ngray_borrado = cv2.GaussianBlur(gray_cv, ksize=(0, 0), sigmaX=0.8)\ncanny_com_blur = cv2.Canny(gray_borrado, threshold1=50, threshold2=150)\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 5))\naxes[0].imshow(canny_sem_blur, cmap=\"gray\")\naxes[0].set_title(f\"Canny sem blur ({(canny_sem_blur > 0).sum()} px de borda)\")\naxes[1].imshow(canny_com_blur, cmap=\"gray\")\naxes[1].set_title(f\"Canny com blur antes (sigma=0.8) ({(canny_com_blur > 0).sum()} px de borda)\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# Canny direto na imagem original vs. depois de um Gaussian blur",
+     "# Canny directly on the original image vs. after a Gaussian blur"
+    ],
+    [
+     "f\"Canny sem blur ({(canny_sem_blur > 0).sum()} px de borda)\"",
+     "f\"Canny without blur ({(canny_sem_blur > 0).sum()} edge px)\""
+    ],
+    [
+     "f\"Canny com blur antes (sigma=0.8) ({(canny_com_blur > 0).sum()} px de borda)\"",
+     "f\"Canny with blur first (sigma=0.8) ({(canny_com_blur > 0).sum()} edge px)\""
+    ]
+   ]
+  },
+  "576e1706": {
+   "type": "markdown",
+   "pt_sha": "3fb587bb6042",
+   "pt": "# Connected Component Analysis (CCA)\n\nDepois de transformar uma imagem em binária (preto/branco), o próximo passo natural seria compreender quantos objetos distintos existem e onde eles estão. Isso é o que a análise de componentes conectados faz, ela agrupa pixels brancos que se tocam num \"blob\" só, numerado.\n\nIsso é super útil em sensoriamento remoto, serve para por exemplo contar clareiras de desmatamento, identificar talhões agrícolas, isolar nuvens, contar edificações, etc.\n\nVamos binarizar nossa imagem com **Otsu** (um método que escolhe o limiar de corte automaticamente, sem a gente precisar chutar um número) e rodar a CCA em cima.",
+   "en": "# Connected Component Analysis (CCA)\n\nAfter turning an image into a binary one (black/white), the natural next step is to find out how many distinct objects there are and where they are. That's what connected component analysis does: it groups white pixels that touch into a single numbered \"blob\".\n\nThis is super useful in remote sensing, for example to count deforestation clearings, identify crop fields, isolate clouds, count buildings, etc.\n\nWe'll binarize our image with **Otsu** (a method that picks the threshold automatically, without us having to guess a number) and run CCA on it."
+  },
+  "f725723d": {
+   "type": "code",
+   "pt_sha": "11eb591f9f27",
+   "pt": "_, binary = cv2.threshold(gray_cv, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)\nnum_labels, labels_im, stats, centroids = cv2.connectedComponentsWithStats(binary, connectivity=8)\n\nprint(f\"componentes encontrados (sem contar o fundo): {num_labels - 1}\")\n\nfig, axes = plt.subplots(1, 3, figsize=(14, 5))\naxes[0].imshow(gray_cv, cmap=\"gray\")\naxes[0].set_title(\"Escala de cinza\")\naxes[1].imshow(binary, cmap=\"gray\")\naxes[1].set_title(\"Binarizada (limiar de Otsu)\")\naxes[2].imshow(labels_im, cmap=\"nipy_spectral\")\naxes[2].set_title(f\"{num_labels - 1} componentes (cada cor = 1 objeto)\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "f\"componentes encontrados (sem contar o fundo):",
+     "f\"components found (not counting the background):"
+    ],
+    [
+     "\"Escala de cinza\"",
+     "\"Grayscale\""
+    ],
+    [
+     "\"Binarizada (limiar de Otsu)\"",
+     "\"Binarized (Otsu threshold)\""
+    ],
+    [
+     "componentes (cada cor = 1 objeto)\"",
+     "components (each color = 1 object)\""
+    ]
+   ]
+  },
+  "407a5fb3": {
+   "type": "markdown",
+   "pt_sha": "95aa049570af",
+   "pt": "Repare que deu um número **enorme** de componentes. Muito provavelmente isso é textura/ruído virando \"objetos\" de 1-2 pixels, não objetos de verdade. Na prática, quase sempre filtramos por **área mínima** pra ficar só com os componentes relevantes.",
+   "en": "Notice that we got a **huge** number of components. Most likely this is texture/noise turning into 1-2 pixel \"objects\", not real objects. In practice, we almost always filter by **minimum area** to keep only the relevant components."
+  },
+  "9115d345": {
+   "type": "code",
+   "pt_sha": "e436318238e0",
+   "pt": "area_minima = 50  # em pixels\n\nlabels_limpo = labels_im.copy()\nfor rotulo in range(1, num_labels):  # rotulo 0 é o fundo, pula ele\n    if stats[rotulo, cv2.CC_STAT_AREA] < area_minima:\n        labels_limpo[labels_limpo == rotulo] = 0\n\ncomponentes_validos = [r for r in range(1, num_labels) if stats[r, cv2.CC_STAT_AREA] >= area_minima]\nprint(f\"componentes antes do filtro: {num_labels - 1}  |  depois (área >= {area_minima}px): {len(componentes_validos)}\")\n\nfig, ax = plt.subplots(figsize=(8, 5))\nax.imshow(gray_cv, cmap=\"gray\")\nax.imshow(np.ma.masked_where(labels_limpo == 0, labels_limpo), cmap=\"nipy_spectral\", alpha=0.7)\nax.set_title(f\"{len(componentes_validos)} componentes relevantes (área >= {area_minima} px)\")\nax.axis(\"off\")\nplt.show()\n\n# as 5 maiores manchas: centro e área\nmaiores = sorted(componentes_validos, key=lambda r: stats[r, cv2.CC_STAT_AREA], reverse=True)[:5]\nfor r in maiores:\n    area = stats[r, cv2.CC_STAT_AREA]\n    cx, cy = centroids[r]\n    print(f\"componente {r}: área={area}px, centro=({cx:.0f}, {cy:.0f})\")",
+   "subs": [
+    [
+     "# em pixels",
+     "# in pixels"
+    ],
+    [
+     "# rotulo 0 é o fundo, pula ele",
+     "# label 0 is the background, skip it"
+    ],
+    [
+     "f\"componentes antes do filtro: {num_labels - 1}  |  depois (área >=",
+     "f\"components before filtering: {num_labels - 1}  |  after (area >="
+    ],
+    [
+     "componentes relevantes (área >=",
+     "relevant components (area >="
+    ],
+    [
+     "# as 5 maiores manchas: centro e área",
+     "# the 5 largest blobs: center and area"
+    ],
+    [
+     "f\"componente {r}: área={area}px, centro=",
+     "f\"component {r}: area={area}px, center="
+    ]
+   ]
+  },
+  "40471f3e": {
+   "type": "markdown",
+   "pt_sha": "1d33197158d2",
+   "pt": "# Pré-processamento para redes neurais\n\nSe você já viu (ou vai ver) uma rede neural convolucional (CNN) sendo treinada, a etapa de \"preparar os dados\" **é literalmente** um monte das operações que acabamos de fazer:\n\n| O que fizemos hoje | Por que aparece antes de treinar uma rede |\n|---|---|\n| Resize | Toda CNN espera uma entrada de tamanho **fixo** (ex: 224x224) |\n| Normalização de brilho/contraste | Pixels em `float32` entre `0` e `1` (ou padronizados) treinam muito melhor do que `uint8` cru |\n| Crop | \"Random crop\" é uma técnica de *data augmentation* — recorta pedaços aleatórios pra rede não decorar a posição exata dos objetos |\n| Blur / brilho / contraste | Também viram *augmentation*: aplicar blur, mudar brilho aleatoriamente, etc. durante o treino ensina a rede a ser robusta a essas variações |\n| Grayscale/canais | Algumas arquiteturas trabalham com 1 canal só, outras esperam sempre 3 — sempre confira o que seu modelo espera |\n\nNa prática, isso tudo já vem empacotado em bibliotecas como `torchvision.transforms`, `albumentations.",
+   "en": "# Preprocessing for neural networks\n\nIf you've seen (or will see) a convolutional neural network (CNN) being trained, the \"data preparation\" step **literally is** a bunch of the operations we just did:\n\n| What we did today | Why it shows up before training a network |\n|---|---|\n| Resize | Every CNN expects an input of **fixed** size (e.g. 224x224) |\n| Brightness/contrast normalization | Pixels as `float32` between `0` and `1` (or standardized) train much better than raw `uint8` |\n| Crop | \"Random crop\" is a *data augmentation* technique: it cuts out random pieces so the network doesn't memorize the exact position of objects |\n| Blur / brightness / contrast | Also used as *augmentation*: applying blur, randomly changing brightness, etc. during training teaches the network to be robust to these variations |\n| Grayscale/channels | Some architectures work with a single channel, others always expect 3: always check what your model expects |\n\nIn practice, all of this comes packaged in libraries like `torchvision.transforms` and `albumentations`."
+  },
+  "85eaeb49": {
+   "type": "code",
+   "pt_sha": "4c293f8e3bc3",
+   "pt": "def preprocess_para_cnn(imagem_rgb, tamanho=224):\n    \"\"\"Resize + normalização, do jeito que uma CNN pré-treinada (ex: ResNet) costuma esperar.\"\"\"\n    redimensionada = cv2.resize(imagem_rgb, (tamanho, tamanho), interpolation=cv2.INTER_AREA)\n    tensor = redimensionada.astype(\"float32\") / 255.0  # 0-255 -> 0.0-1.0\n\n    # médias/desvios do ImageNet — bem comuns quando se usa um modelo pré-treinado nele\n    media = np.array([0.485, 0.456, 0.406], dtype=\"float32\")\n    desvio = np.array([0.229, 0.224, 0.225], dtype=\"float32\")\n    tensor = (tensor - media) / desvio\n    return tensor\n\n\ntensor_final = preprocess_para_cnn(img)\nprint(\"shape final:\", tensor_final.shape, \"| dtype:\", tensor_final.dtype)\nprint(\"média por canal:\", tensor_final.mean(axis=(0, 1)).round(3))\nprint(\"min/max:\", round(float(tensor_final.min()), 2), round(float(tensor_final.max()), 2))\nprint()\nprint(\"faltaria só: adicionar a dimensão de 'batch' (virar (1, 224, 224, 3) ou, no PyTorch, (1, 3, 224, 224))\")\nprint(\"...e isso já poderia entrar direto num model.predict(...) / model(tensor)\")",
+   "subs": [
+    [
+     "\"\"\"Resize + normalização, do jeito que uma CNN pré-treinada (ex: ResNet) costuma esperar.\"\"\"",
+     "\"\"\"Resize + normalization, the way a pre-trained CNN (e.g. ResNet) usually expects.\"\"\""
+    ],
+    [
+     "# médias/desvios do ImageNet — bem comuns quando se usa um modelo pré-treinado nele",
+     "# ImageNet means/stds — very common when using a model pre-trained on it"
+    ],
+    [
+     "\"média por canal:\"",
+     "\"mean per channel:\""
+    ],
+    [
+     "\"faltaria só: adicionar a dimensão de 'batch' (virar (1, 224, 224, 3) ou, no PyTorch, (1, 3, 224, 224))\"",
+     "\"all that's left: add the 'batch' dimension (making it (1, 224, 224, 3) or, in PyTorch, (1, 3, 224, 224))\""
+    ],
+    [
+     "\"...e isso já poderia entrar direto num model.predict(...) / model(tensor)\"",
+     "\"...and this could go straight into model.predict(...) / model(tensor)\""
+    ]
+   ]
+  },
+  "93e464d4": {
+   "type": "markdown",
+   "pt_sha": "beacf54c32e5",
+   "pt": "# Referências\n\n- [scikit-image — Images are numpy arrays](https://scikit-image.org/docs/stable/user_guide/numpy_images.html)\n- [Data Carpentry — Blurring Images](https://datacarpentry.github.io/image-processing/06-blurring.html)\n- [Data Carpentry — Image processing with Python](https://datacarpentry.org/image-processing/)\n- [OpenCV — Image Filtering docs](https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html)\n- [OpenCV — Canny Edge Detection](https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html)\n- [scikit-image — Connected component labeling](https://scikit-image.org/docs/stable/auto_examples/segmentation/plot_label.html)",
+   "en": "# References\n\n- [scikit-image — Images are numpy arrays](https://scikit-image.org/docs/stable/user_guide/numpy_images.html)\n- [Data Carpentry — Blurring Images](https://datacarpentry.github.io/image-processing/06-blurring.html)\n- [Data Carpentry — Image processing with Python](https://datacarpentry.org/image-processing/)\n- [OpenCV — Image Filtering docs](https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html)\n- [OpenCV — Canny Edge Detection](https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html)\n- [scikit-image — Connected component labeling](https://scikit-image.org/docs/stable/auto_examples/segmentation/plot_label.html)"
+  }
+ }
+}
