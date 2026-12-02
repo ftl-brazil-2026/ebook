@@ -1,0 +1,173 @@
+{
+ "source": "deep-learning/dl3_otimizadores.ipynb",
+ "cells": {
+  "dc19e69e": {
+   "type": "markdown",
+   "pt_sha": "ee656b4fa2b6",
+   "pt": "# Deep Learning 3\n\n## Otimizadores no PyTorch\n\nLink Colab\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/deep-learning/dl3_otimizadores.ipynb)\n\nNa aula 2 treinamos o MLP do MNIST escrevendo a atualização à mão:\n\n```python\nwith torch.no_grad():\n    for p in modelo.parameters():\n        p -= eta * p.grad\n        p.grad.zero_()\n```\n\nHoje vamos ver que um **otimizador** do PyTorch é exatamente isso: **o objeto que aplica a atualização**.\nA vantagem é que trocar a regra de atualização (SGD, *momentum*, Adam...) passa a ser trocar uma linha.\n\n**Roteiro**\n\n1. `torch.optim.SGD` é a regra da aula 2\n2. O padrão `zero_grad() → backward() → step()`, e por que o `zero_grad` existe\n3. *Momentum* e Adam na paisagem 2D da aula 2\n4. SGD × *momentum* × Adam treinando o MNIST\n5. Sensibilidade à taxa de aprendizado\n6. De volta ao Teorema da Aproximação Universal: aproximando qualquer função",
+   "en": null
+  },
+  "1883089d": {
+   "type": "code",
+   "pt_sha": "d7d1aeb2e4de",
+   "pt": "import copy\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom torchvision import datasets, transforms\nfrom torch.utils.data import DataLoader\n\n\nAZUL, LARANJA, VERDE, CINZA, TINTA = \"#2a78d6\", \"#eb6834\", \"#1baf7a\", \"#898781\", \"#52514e\"\nplt.rcParams.update({\n    \"axes.spines.top\": False, \"axes.spines.right\": False,\n    \"axes.edgecolor\": CINZA, \"axes.labelcolor\": TINTA,\n    \"xtick.color\": TINTA, \"ytick.color\": TINTA,\n    \"axes.grid\": True, \"grid.color\": \"#e6e5e1\", \"figure.dpi\": 110,\n})\n\ntorch.manual_seed(42)\n\ntreino = datasets.MNIST(root=\"data\", train=True, download=True, transform=transforms.ToTensor())\nteste = datasets.MNIST(root=\"data\", train=False, download=True, transform=transforms.ToTensor())\n\ndef cria_mlp():\n    return nn.Sequential(nn.Flatten(), nn.Linear(784, 128), nn.ReLU(), nn.Linear(128, 10))\n\ndef acuracia(modelo, dataset, n=10000):\n    x, y = next(iter(DataLoader(dataset, batch_size=n)))\n    with torch.no_grad():\n        return (modelo(x).argmax(dim=1) == y).float().mean().item()",
+   "en": null
+  },
+  "278a4fab": {
+   "type": "markdown",
+   "pt_sha": "2ca4b8de8ed8",
+   "pt": "## 1. `torch.optim.SGD` é a regra da aula 2\n\nVamos provar: duas cópias **idênticas** da rede, o mesmo lote de imagens. Na cópia A aplicamos a atualização\nà mão; na cópia B usamos `torch.optim.SGD(..., lr=0.1)`. Os pesos resultantes têm que ser iguais.",
+   "en": null
+  },
+  "c5b1f98b": {
+   "type": "code",
+   "pt_sha": "938dd3a3794b",
+   "pt": "torch.manual_seed(0)\nmodelo_a = cria_mlp()\nmodelo_b = copy.deepcopy(modelo_a)            # cópia com os mesmos pesos\nx_lote, y_lote = next(iter(DataLoader(treino, batch_size=64, shuffle=True)))\neta = 0.1\n\n# A: atualização à mão (aula 2)\nF.cross_entropy(modelo_a(x_lote), y_lote).backward()\nwith torch.no_grad():\n    for p in modelo_a.parameters():\n        p -= eta * p.grad\n\n# B: otimizador do PyTorch\notimizador = torch.optim.SGD(modelo_b.parameters(), \n                             lr=eta\n                             )\nF.cross_entropy(modelo_b(x_lote), y_lote).backward()\notimizador.step()\n\niguais = all(torch.allclose(pa, pb) for pa, pb in zip(modelo_a.parameters(), modelo_b.parameters()))\nprint(f\"Os pesos das duas redes são iguais depois da atualização? {iguais}\")",
+   "en": null
+  },
+  "646cdd27": {
+   "type": "markdown",
+   "pt_sha": "053b519a3d05",
+   "pt": "O otimizador recebe a lista de parâmetros (`modelo.parameters()`) quando é criado. Depois disso:\n\n- `otimizador.step()` aplica a regra de atualização a todos eles, usando o `.grad` de cada um;\n- `otimizador.zero_grad()` zera todos os `.grad`.\n\n## 2. O padrão de treino\n\nTodo laço de treino em PyTorch tem estas três linhas, nesta ordem:\n\n```python\notimizador.zero_grad()   # 1. apaga os gradientes do passo anterior\nperda.backward()         # 2. calcula os novos gradientes\notimizador.step()        # 3. atualiza os pesos\n```\n\n### Por que precisamos do `zero_grad()`?\n\nPorque o PyTorch **acumula** (soma) os gradientes: cada `backward()` **adiciona** ao `.grad` que já existe, em\nvez de substituir. Veja o que acontece chamando `backward()` duas vezes sem zerar:",
+   "en": null
+  },
+  "2a394a61": {
+   "type": "code",
+   "pt_sha": "e622fbd157df",
+   "pt": "torch.manual_seed(0)\nmodelo = cria_mlp()\npeso = modelo[1].weight                       # pesos da primeira camada\n\nF.cross_entropy(modelo(x_lote), y_lote).backward()\ngrad_1 = peso.grad.clone()\n\nF.cross_entropy(modelo(x_lote), y_lote).backward()      # mesmo lote, sem zerar\ngrad_2 = peso.grad.clone()\n\nprint(f\"depois do 1º backward: soma |grad| = {grad_1.abs().sum():.4f}\")\nprint(f\"depois do 2º backward: soma |grad| = {grad_2.abs().sum():.4f}\")\nprint(f\"razão: {grad_2.abs().sum() / grad_1.abs().sum():.2f}  (o gradiente dobrou!)\")\n\notimizador = torch.optim.SGD(modelo.parameters(), lr=0.1)\notimizador.zero_grad()\nprint(f\"\\ndepois do zero_grad(): {peso.grad}\")",
+   "en": null
+  },
+  "72d710ee": {
+   "type": "markdown",
+   "pt_sha": "6053b8ffc7da",
+   "pt": "Sem o `zero_grad()`, cada passo usaria a soma de **todos** os gradientes anteriores: os passos ficariam cada vez\nmaiores e apontando para direções antigas. O treino degringola. (Esse acúmulo é útil em um caso avançado,\n*gradient accumulation*, para simular lotes grandes demais para a memória. Por isso o PyTorch não zera sozinho.)\n\n## *Momentum* e Adam\n\nNa aula 2, a descida do gradiente fazia **zigue-zague** no vale alongado. Os otimizadores modernos mudam a\nregra de atualização para lidar com isso.\n\n### SGD com *momentum*: uma bola rolando morro abaixo\n\nEm vez de usar só o gradiente do passo atual, acumulamos uma **velocidade** $v$, uma média dos gradientes\nrecentes:\n\n$$v \\leftarrow \\beta\\, v + \\nabla L(\\theta) \\qquad \\theta \\leftarrow \\theta - \\eta\\, v$$\n\nCom $\\beta$ (tipicamente 0,9), os componentes que **trocam de sinal** a cada passo (o zigue-zague) se\ncancelam, e os que **apontam sempre para o mesmo lado** se somam e aceleram.\n\n### Adam: uma taxa de aprendizado para cada parâmetro\n\nO Adam guarda duas médias móveis por parâmetro: a do gradiente $m$ (como o *momentum*) e a do gradiente **ao\nquadrado** $s$. A atualização divide uma pela outra:\n\n$$\\theta \\leftarrow \\theta - \\eta \\, \\frac{m}{\\sqrt{s} + \\epsilon}$$\n\nParâmetros com gradientes grandes dão passos menores; parâmetros com gradientes pequenos dão passos\nmaiores. Na prática, cada parâmetro tem sua própria taxa de aprendizado. O Adam é o **padrão sensato** para\ncomeçar qualquer projeto (com `lr=1e-3`).\n\n### Comparando na paisagem da aula 2\n\nMesma perda $L(\\theta_1, \\theta_2) = \\theta_1^2 + 25\\,\\theta_2^2$, mesmo ponto de partida e 60 passos de cada\notimizador. Aqui os otimizadores do PyTorch atualizam um tensor com 2 parâmetros, exatamente como fariam com os\npesos de uma rede.",
+   "en": null
+  },
+  "9f031fbe": {
+   "type": "code",
+   "pt_sha": "fa8b15dfcb05",
+   "pt": "def perda_2d(t):\n    return t[0] ** 2 + 25 * t[1] ** 2\n\ndef trajetoria(cria_otimizador, passos=60):\n    theta = torch.tensor([-4.5, 1.0], requires_grad=True)\n    otimizador = cria_otimizador([theta])\n    caminho, perdas = [theta.detach().clone()], []\n    for _ in range(passos):\n        otimizador.zero_grad()\n        perda = perda_2d(theta)\n        perda.backward()\n        otimizador.step()\n        caminho.append(theta.detach().clone())\n        perdas.append(perda.item())\n    return torch.stack(caminho).numpy(), np.array(perdas)\n\nconfigs_2d = {\n    \"SGD (η = 0,035)\": (lambda p: torch.optim.SGD(p, lr=0.035), CINZA),\n    \"SGD + momentum (η = 0,02, β = 0,7)\": (lambda p: torch.optim.SGD(p, lr=0.02, momentum=0.7), AZUL),\n    \"Adam (η = 0,2)\": (lambda p: torch.optim.Adam(p, lr=0.2), LARANJA),\n}\nresultados_2d = {nome: trajetoria(f) for nome, (f, _) in configs_2d.items()}\n\nT1, T2 = np.meshgrid(np.linspace(-5, 2, 300), np.linspace(-1.3, 1.3, 300))\nfig, axes = plt.subplots(1, 2, figsize=(15, 4.5), width_ratios=[1.6, 1])\naxes[0].contour(T1, T2, T1 ** 2 + 25 * T2 ** 2, levels=np.logspace(-1, 1.8, 12), colors=CINZA, linewidths=0.6, alpha=0.6)\nfor nome, (caminho, perdas) in resultados_2d.items():\n    cor = configs_2d[nome][1]\n    axes[0].plot(caminho[:, 0], caminho[:, 1], color=cor, marker=\"o\", ms=3, lw=1.5, label=nome)\n    axes[1].plot(perdas, color=cor, lw=2, label=nome)\naxes[0].scatter(0, 0, marker=\"*\", s=250, color=VERDE, zorder=3)\naxes[0].set(xlabel=\"θ₁\", ylabel=\"θ₂\", title=\"Caminho de cada otimizador (60 passos)\")\naxes[0].set_aspect(\"equal\")\naxes[0].grid(False)\naxes[0].legend(frameon=False, loc=\"upper center\", bbox_to_anchor=(0.5, -0.18), ncols=3)\naxes[1].set(yscale=\"log\", xlabel=\"passo\", ylabel=\"perda (escala log)\", title=\"Perda ao longo dos passos\")\nplt.tight_layout()\nplt.show()\n\nfor nome, (_, perdas) in resultados_2d.items():\n    print(f\"{nome:<36} perda após 20 passos = {perdas[19]:.3f}   após 60 = {perdas[-1]:.5f}\")",
+   "en": null
+  },
+  "9406e3c8": {
+   "type": "markdown",
+   "pt_sha": "903dec552d41",
+   "pt": "**Leitura:**\n\n- **SGD** faz zigue-zague na direção íngreme ($\\theta_2$). Não dá para aumentar η sem divergir nessa direção, e\n  por isso ele anda devagar na direção plana ($\\theta_1$).\n- **Momentum** também oscila no começo, mas as oscilações se cancelam rapidamente enquanto a velocidade se\n  acumula na direção plana: depois de 20 passos, a perda já é dezenas de vezes menor que a do SGD.\n- **Adam** começa andando na **diagonal**: como ele normaliza cada parâmetro pelo tamanho do próprio gradiente, os\n  primeiros passos têm o mesmo tamanho nas duas direções. Nesta paisagem simples ele não é o mais rápido. A\n  vantagem real do Adam aparece em redes de verdade, com milhares de parâmetros em escalas diferentes, e na\n  **robustez à escolha de η**, como veremos no MNIST.\n\n## SGD × *momentum* × Adam treinando o MNIST\n\nAgora a comparação que importa: o mesmo MLP, **os mesmos pesos iniciais**, os mesmos lotes na mesma ordem,\n2 épocas para cada otimizador. Uma **época** é uma passada completa pelas 60 mil imagens de treino (938 lotes de 64).\n\nRepare que o laço de treino é **idêntico** para os três: só muda a linha que cria o otimizador.",
+   "en": null
+  },
+  "14ddf81b": {
+   "type": "code",
+   "pt_sha": "8b178fa9e364",
+   "pt": "torch.manual_seed(0)\npesos_iniciais = cria_mlp().state_dict()     # todos os otimizadores partem dos mesmos pesos\n\ndef treina(cria_otimizador, epocas=2, seed=0):\n    modelo = cria_mlp()\n    modelo.load_state_dict(pesos_iniciais)\n    otimizador = cria_otimizador(modelo.parameters())\n    gerador = torch.Generator().manual_seed(seed)          # mesma ordem de lotes para todos\n    carregador = DataLoader(treino, batch_size=64, shuffle=True, generator=gerador)\n    historico = []\n    for _ in range(epocas):\n        for x, y in carregador:\n            otimizador.zero_grad()                         # 1\n            perda = F.cross_entropy(modelo(x), y)\n            perda.backward()                               # 2\n            otimizador.step()                              # 3\n            historico.append(perda.item())\n    return modelo, np.array(historico)\n\nconfigs_mnist = {\n    \"SGD (lr = 0,05)\": (lambda p: torch.optim.SGD(p, lr=0.05), CINZA),\n    \"SGD + momentum (lr = 0,05, β = 0,9)\": (lambda p: torch.optim.SGD(p, lr=0.05, momentum=0.9), AZUL),\n    \"Adam (lr = 0,001)\": (lambda p: torch.optim.Adam(p, lr=1e-3), LARANJA),\n}\nresultados_mnist = {}\nfor nome, (cria_otimizador, _) in configs_mnist.items():\n    modelo, historico = treina(cria_otimizador)\n    resultados_mnist[nome] = (modelo, historico)\n    print(f\"{nome:<36} acurácia no teste = {acuracia(modelo, teste):.2%}\")",
+   "en": null
+  },
+  "27a6ddde": {
+   "type": "code",
+   "pt_sha": "f81cd2d51a2f",
+   "pt": "def suaviza(serie, janela=50):\n    return np.convolve(serie, np.ones(janela) / janela, mode=\"valid\")\n\nfig, axes = plt.subplots(1, 2, figsize=(14, 4.5))\nfor nome, (_, historico) in resultados_mnist.items():\n    cor = configs_mnist[nome][1]\n    for ax in axes:\n        ax.plot(np.arange(len(suaviza(historico))) + 49, suaviza(historico), color=cor, lw=2, label=nome)\nlotes_por_epoca = len(historico) // 2\nfor ax in axes:\n    ax.axvline(lotes_por_epoca, color=CINZA, ls=\":\", lw=1)\n    ax.set(xlabel=\"passo (lote de 64 imagens)\", ylabel=\"entropia cruzada (média móvel de 50 lotes)\")\naxes[0].set_title(\"Perda de treino: 2 épocas\")\naxes[0].text(lotes_por_epoca, axes[0].get_ylim()[1] * 0.95, \" fim da 1ª época\", color=TINTA, fontsize=9, va=\"top\")\naxes[1].set(title=\"Zoom nos primeiros 300 passos\", xlim=(40, 300))\naxes[1].legend(frameon=False)\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "1ebbd3d0": {
+   "type": "markdown",
+   "pt_sha": "771ac3caeae0",
+   "pt": "## Sensibilidade à taxa de aprendizado\n\nA comparação acima depende do η escolhido para cada otimizador. Para uma comparação justa, treinamos 1 época\ncom várias taxas de aprendizado e olhamos a acurácia no teste. (Esta célula leva cerca de 20 segundos.)",
+   "en": null
+  },
+  "918c3f65": {
+   "type": "code",
+   "pt_sha": "0e5338b4228a",
+   "pt": "taxas = [1e-4, 1e-3, 1e-2, 1e-1, 1.0]\notimizadores = {\n    \"SGD\": lambda p, lr: torch.optim.SGD(p, lr=lr),\n    \"SGD + momentum\": lambda p, lr: torch.optim.SGD(p, lr=lr, momentum=0.9),\n    \"Adam\": lambda p, lr: torch.optim.Adam(p, lr=lr),\n}\ngrade = pd.DataFrame(index=otimizadores, columns=[f\"{lr:g}\" for lr in taxas], dtype=float)\nfor nome, f in otimizadores.items():\n    for lr in taxas:\n        modelo, _ = treina(lambda p: f(p, lr), epocas=1)\n        grade.loc[nome, f\"{lr:g}\"] = acuracia(modelo, teste)\n\nfig, ax = plt.subplots(figsize=(9, 3.2))\nim = ax.imshow(grade.values, cmap=\"Blues\", vmin=0, vmax=1, aspect=\"auto\")\nfor i in range(grade.shape[0]):\n    for j in range(grade.shape[1]):\n        v = grade.iloc[i, j]\n        ax.text(j, i, f\"{v:.0%}\", ha=\"center\", va=\"center\", color=\"white\" if v > 0.6 else TINTA, fontsize=11)\nax.set(xticks=range(len(taxas)), xticklabels=grade.columns, yticks=range(len(otimizadores)), yticklabels=grade.index,\n       xlabel=\"taxa de aprendizado (lr)\", title=\"Acurácia no teste após 1 época\")\nax.grid(False)\nplt.colorbar(im, ax=ax, format=lambda v, _: f\"{v:.0%}\")\nplt.show()",
+   "en": null
+  },
+  "70ee8557": {
+   "type": "markdown",
+   "pt_sha": "c3f274601b4e",
+   "pt": "**Leitura:**\n\n- Cada otimizador tem a sua **faixa boa** de taxa de aprendizado: o SGD puro precisa de η grande (0,1 a 1),\n  o *momentum* funciona melhor com η uma ordem de grandeza menor, e o Adam vai bem entre 0,001 e 0,01.\n- O Adam é o mais **tolerante**: ele já passa de 90% com η = 0,0001, enquanto o SGD puro fica perto do chute.\n- Fora da faixa, todos falham: η pequeno demais não sai do lugar em 1 época; η grande demais diverge (o Adam\n  com lr = 1 fica no chute aleatório).\n- O padrão `Adam(lr=1e-3)` funciona bem \"de primeira\" na maioria dos problemas. Por isso ele é o ponto de\n  partida recomendado.",
+   "en": null
+  },
+  "1b69644f": {
+   "type": "markdown",
+   "pt_sha": "b836b34c3e52",
+   "pt": "## De volta ao Teorema da Aproximação Universal\n\nNa aula 1 vimos o teorema:\n\n> Uma rede com **uma camada escondida** e uma ativação não linear aproxima **qualquer função contínua** em um\n> intervalo limitado, desde que tenha neurônios suficientes.\n\nLá, a função `treina` era uma caixa-preta. Agora sabemos exatamente o que ela faz: é o padrão\n`zero_grad() depois backward() por fim isso é step()` com um otimizador. Vamos escrever uma função aproxima que recebe **qualquer\nfunção** $f(x)$ e tenta aproximá-la com uma rede $1 \\to n \\to 1$ com ReLU:\n\n1. sorteamos pontos $x$ no intervalo e calculamos $y = f(x)$: esse é o nosso \"dataset\";\n2. criamos a rede com $n$ neurônios escondidos;\n3. treinamos com a perda MSE (regressão, aula 2) e o otimizador que quisermos (esta aula).",
+   "en": null
+  },
+  "91cf2b4b": {
+   "type": "code",
+   "pt_sha": "97d213bcf10d",
+   "pt": "def aproxima(f, n_neuronios=64, intervalo=(-2, 2), passos=3000, n_pontos=500,\n             cria_otimizador=lambda p: torch.optim.Adam(p, lr=0.01), seed=0):\n    \"\"\"Aproxima uma função f qualquer com uma rede 1 → n_neuronios → 1 (ReLU).\"\"\"\n    torch.manual_seed(seed)\n    x = torch.linspace(*intervalo, n_pontos).unsqueeze(1)       # (n_pontos, 1)\n    y = f(x)\n    rede = nn.Sequential(nn.Linear(1, n_neuronios), nn.ReLU(), nn.Linear(n_neuronios, 1))\n    otimizador = cria_otimizador(rede.parameters())\n    historico = []\n    for _ in range(passos):\n        otimizador.zero_grad()\n        perda = F.mse_loss(rede(x), y)\n        perda.backward()\n        otimizador.step()\n        historico.append(perda.item())\n    return rede, np.array(historico)",
+   "en": null
+  },
+  "91ce3c56": {
+   "type": "markdown",
+   "pt_sha": "214710059f6f",
+   "pt": "### Uma galeria de funções\n\nSeis funções bem diferentes: suaves, com \"bico\", cheias de oscilações e até **descontínuas** (que o teorema\n**não** cobre). Cada uma é aproximada com 4, 32 e 256 neurônios. (Esta célula leva ~15 segundos.)",
+   "en": null
+  },
+  "c7dff848": {
+   "type": "code",
+   "pt_sha": "f5f1c025d815",
+   "pt": "funcoes = {\n    \"|x|\": torch.abs,\n    \"x³ − 2x\": lambda x: x ** 3 - 2 * x,\n    \"e^(−x²)\": lambda x: torch.exp(-x ** 2),\n    \"sin(3x) + 0,5·cos(7x)\": lambda x: torch.sin(3 * x) + 0.5 * torch.cos(7 * x),\n    \"degrau (descontínua)\": lambda x: (x > 0).float(),\n    \"dente de serra (descontínua)\": lambda x: x - torch.floor(x),\n}\nlarguras = [4, 32, 256]\ncores_largura = {4: CINZA, 32: AZUL, 256: LARANJA}\n\nx_plot = torch.linspace(-2, 2, 500).unsqueeze(1)\nerros_uat = pd.DataFrame(index=list(funcoes), columns=[f\"{n} neurônios\" for n in larguras], dtype=float)\n\nfig, axes = plt.subplots(2, 3, figsize=(16, 8))\nfor ax, (nome, f) in zip(axes.flat, funcoes.items()):\n    ax.plot(x_plot, f(x_plot), color=CINZA, lw=6, alpha=0.3, label=\"função real\")\n    for n_neuronios in larguras:\n        rede, historico = aproxima(f, n_neuronios)\n        erros_uat.loc[nome, f\"{n_neuronios} neurônios\"] = historico[-1]\n        with torch.no_grad():\n            ax.plot(x_plot, rede(x_plot), color=cores_largura[n_neuronios], lw=1.8, label=f\"{n_neuronios} neurônios\")\n    ax.set(title=nome, xlabel=\"x\")\naxes[0, 0].legend(frameon=False, loc=\"upper center\")\nplt.suptitle(\"Uma camada escondida, ReLU, Adam: aproximando funções diferentes\", y=1.01)\nplt.tight_layout()\nplt.show()\n\nerros_uat.style.format(\"{:.5f}\").background_gradient(cmap=\"Blues\", axis=None)",
+   "en": null
+  },
+  "7483066b": {
+   "type": "markdown",
+   "pt_sha": "7b931d19e93d",
+   "pt": "**Leitura:**\n\n- Com **4 neurônios**, a rede só consegue fazer ~4 \"dobras\": serve para $|x|$ (uma dobra basta!), mas não\n  para funções com muitas oscilações.\n- Com **256 neurônios**, praticamente todas as funções contínuas ficam indistinguíveis da original.\n- A função com oscilações rápidas, $\\sin(3x) + 0{,}5\\cos(7x)$, é a que mais precisa de neurônios: cada subida\n  e descida consome dobras.\n- As **descontínuas** (degrau, dente de serra) estão fora do teorema. A rede faz o que pode: troca cada salto por\n  uma **rampa muito íngreme**, e o erro se concentra nos saltos.\n\n### Limite 1: só vale **dentro do intervalo**\n\nO teorema fala de um intervalo limitado. Fora dos pontos de treino, a rede não sabe nada sobre a função: com\nReLU, ela simplesmente continua em **linha reta**.",
+   "en": null
+  },
+  "7d570e5c": {
+   "type": "code",
+   "pt_sha": "a410ebcc8d40",
+   "pt": "rede_sen, _ = aproxima(torch.sin, n_neuronios=256, intervalo=(-2 * np.pi, 2 * np.pi), passos=4000)\n\nx_largo = torch.linspace(-4 * np.pi, 4 * np.pi, 800).unsqueeze(1)\nfig, ax = plt.subplots(figsize=(12, 4))\nax.axvspan(-2 * np.pi, 2 * np.pi, color=AZUL, alpha=0.08, label=\"intervalo de treino\")\nax.plot(x_largo, torch.sin(x_largo), color=CINZA, lw=5, alpha=0.4, label=\"sin(x)\")\nwith torch.no_grad():\n    ax.plot(x_largo, rede_sen(x_largo), color=LARANJA, lw=2, label=\"rede (256 neurônios)\")\nax.set(xlabel=\"x\", ylim=(-4, 4), title=\"Dentro do intervalo de treino a rede acerta; fora dele, extrapola em linha reta\")\nax.legend(frameon=False, loc=\"lower left\", ncols=3)\nplt.show()",
+   "en": null
+  },
+  "32c7ce0f": {
+   "type": "markdown",
+   "pt_sha": "c3e2461dc616",
+   "pt": "### Limite 2: existir uma solução ≠ conseguir encontrá-la\n\nO teorema garante que **existem** pesos que aproximam a função, mas não diz como encontrá-los. Quem procura é o\n**otimizador**. Mesma rede (256 neurônios), mesma função cheia de oscilações, mesmos pesos iniciais e mesmos\n3.000 passos, mudando só o otimizador:",
+   "en": null
+  },
+  "cde2437b": {
+   "type": "code",
+   "pt_sha": "b60585c3df7b",
+   "pt": "f_dificil = funcoes[\"sin(3x) + 0,5·cos(7x)\"]\nconfigs_uat = {\n    \"SGD (lr = 0,01)\": (lambda p: torch.optim.SGD(p, lr=0.01), CINZA),\n    \"SGD + momentum (lr = 0,01, β = 0,9)\": (lambda p: torch.optim.SGD(p, lr=0.01, momentum=0.9), AZUL),\n    \"Adam (lr = 0,01)\": (lambda p: torch.optim.Adam(p, lr=0.01), LARANJA),\n}\n\nfig, axes = plt.subplots(1, 2, figsize=(15, 4.5), width_ratios=[1.3, 1])\naxes[0].plot(x_plot, f_dificil(x_plot), color=CINZA, lw=6, alpha=0.3, label=\"função real\")\nfor nome, (cria_otimizador, cor) in configs_uat.items():\n    rede, historico = aproxima(f_dificil, n_neuronios=256, cria_otimizador=cria_otimizador)\n    with torch.no_grad():\n        axes[0].plot(x_plot, rede(x_plot), color=cor, lw=2, label=nome)\n    axes[1].plot(historico, color=cor, lw=2, label=nome)\n    print(f\"{nome:<38} MSE final = {historico[-1]:.5f}\")\naxes[0].set(xlabel=\"x\", title=\"Mesma rede, otimizadores diferentes\")\naxes[0].legend(frameon=False, loc=\"upper center\", bbox_to_anchor=(0.5, -0.15), ncols=2)\naxes[1].set(yscale=\"log\", xlabel=\"passo\", ylabel=\"MSE (escala log)\", title=\"Perda durante o treino\")\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "4ce5afd6": {
+   "type": "markdown",
+   "pt_sha": "a8f230e3bfd7",
+   "pt": "A rede é **a mesma** nos três casos: a capacidade de representar a função está lá. O que muda é se o\notimizador consegue chegar até os pesos certos em 3.000 passos. É por isso que o teorema, sozinho, não basta:\nna prática, a escolha do **otimizador** e da **taxa de aprendizado** decide se a solução que existe é encontrada.\n\nOs **picos** na curva do Adam são normais com uma taxa de aprendizado relativamente alta: de tempos em tempos\nele dá um passo grande demais, a perda sobe, e ele se recupera logo em seguida.\n\n### E em mais dimensões?\n\nO teorema vale para funções de várias variáveis. Basta trocar a entrada de 1 para 2 números: uma rede\n$2 \\to 256 \\to 1$ aproximando a superfície $f(x, y) = \\sin(x)\\cos(y)$.",
+   "en": null
+  },
+  "20ea0ac4": {
+   "type": "code",
+   "pt_sha": "ad71e019094e",
+   "pt": "torch.manual_seed(0)\neixo = torch.linspace(-3, 3, 60)\nX, Y = torch.meshgrid(eixo, eixo, indexing=\"xy\")\nentradas = torch.stack([X.flatten(), Y.flatten()], dim=1)       # (3600, 2): cada linha é um ponto (x, y)\nalvo = (torch.sin(X) * torch.cos(Y)).flatten().unsqueeze(1)\n\nrede_2d = nn.Sequential(nn.Linear(2, 256), nn.ReLU(), nn.Linear(256, 1))\notimizador = torch.optim.Adam(rede_2d.parameters(), lr=0.01)\nfor _ in range(3000):\n    otimizador.zero_grad()\n    perda = F.mse_loss(rede_2d(entradas), alvo)\n    perda.backward()\n    otimizador.step()\n\nwith torch.no_grad():\n    previsto = rede_2d(entradas).reshape(60, 60)\nreal = alvo.reshape(60, 60)\n\nfig, axes = plt.subplots(1, 3, figsize=(15, 4.5))\nextensao = [-3, 3, -3, 3]\nfor ax, dados, titulo, cmap, lim in [\n    (axes[0], real, \"função real: sin(x)·cos(y)\", \"RdBu_r\", 1),\n    (axes[1], previsto, \"rede 2 → 256 → 1\", \"RdBu_r\", 1),\n    (axes[2], previsto - real, f\"erro (MSE = {perda.item():.5f})\", \"RdBu_r\", 0.1),\n]:\n    im = ax.imshow(dados, extent=extensao, origin=\"lower\", cmap=cmap, vmin=-lim, vmax=lim)\n    ax.set(title=titulo, xlabel=\"x\", ylabel=\"y\")\n    ax.grid(False)\n    plt.colorbar(im, ax=ax, shrink=0.8)\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "0cac8650": {
+   "type": "markdown",
+   "pt_sha": "0a2e91dc9489",
+   "pt": "### Sua vez: aproxime qualquer função\n\nTroque `minha_funcao` por qualquer função de `x` escrita com operações do PyTorch (`torch.sin`, `torch.exp`,\n`torch.abs`, `**`, ...), escolha o número de neurônios e o intervalo, e veja até onde a rede chega.",
+   "en": null
+  },
+  "fd9aace2": {
+   "type": "code",
+   "pt_sha": "4eb57085c079",
+   "pt": "minha_funcao = lambda x: torch.sin(x ** 2) * torch.exp(-0.1 * x ** 2)   # ← troque aqui\nN_NEURONIOS = 128\nINTERVALO = (-4, 4)\n\nrede, historico = aproxima(minha_funcao, n_neuronios=N_NEURONIOS, intervalo=INTERVALO, passos=4000)\n\nx_sua = torch.linspace(*INTERVALO, 800).unsqueeze(1)\nfig, ax = plt.subplots(figsize=(11, 4))\nax.plot(x_sua, minha_funcao(x_sua), color=CINZA, lw=6, alpha=0.3, label=\"sua função\")\nwith torch.no_grad():\n    ax.plot(x_sua, rede(x_sua), color=LARANJA, lw=2, label=f\"rede ({N_NEURONIOS} neurônios)\")\nax.set(xlabel=\"x\", title=f\"MSE final = {historico[-1]:.5f}\")\nax.legend(frameon=False)\nplt.show()",
+   "en": null
+  },
+  "ea0c2bc4": {
+   "type": "markdown",
+   "pt_sha": "67783a6a879f",
+   "pt": "Com 128 neurônios e o intervalo $[-4, 4]$, a rede acerta o centro mas **não pega as oscilações rápidas das bordas**:\nali $\\sin(x^2)$ oscila cada vez mais rápido e faltam \"dobras\". Experimente aumentar `N_NEURONIOS` (ou `passos`\ndentro de `aproxima`) e veja quanto custa capturar as bordas.",
+   "en": null
+  },
+  "91c9f214": {
+   "type": "markdown",
+   "pt_sha": "ecbdddaffe9f",
+   "pt": "## 7. Discussão\n\n- O **otimizador** é o objeto que aplica a atualização dos pesos. `torch.optim.SGD` é exatamente a regra\n  $\\theta \\leftarrow \\theta - \\eta \\nabla L$ da aula 2.\n- Todo treino em PyTorch segue o padrão `zero_grad() → backward() → step()`. O `zero_grad()` é necessário porque\n  o PyTorch **soma** os gradientes a cada `backward()`.\n- O ***momentum*** acumula uma velocidade que amortece o zigue-zague e acelera nas direções consistentes.\n- O **Adam** adapta a taxa de aprendizado de cada parâmetro. É o padrão sensato para começar.\n- A **taxa de aprendizado** continua sendo o hiperparâmetro mais importante, para qualquer otimizador.\n- O **Teorema da Aproximação Universal** garante que uma rede larga o bastante *pode* representar\n  qualquer função contínua em um intervalo; é o **otimizador** que decide se essa solução é encontrada.\n  Fora do intervalo de treino, a rede não sabe nada.\n\n### Exercícios\n\n1. Na paisagem 2D, aumente o η do SGD para 0,045. O que acontece? Calcule: qual o maior η estável na direção $\\theta_2$? (Dica: o gradiente nessa direção é $50\\,\\theta_2$.)\n2. Teste o *momentum* com β = 0,99 na paisagem 2D. Por que o caminho fica tão \"solto\"?\n3. Troque o Adam por `torch.optim.AdamW` e por `torch.optim.RMSprop` no MNIST. Algum é melhor com 2 épocas?\n4. Na seção 2, em vez de zerar os gradientes, divida-os por 2 depois do segundo `backward()`. Que gradiente você\n   obtém? Essa é a ideia do *gradient accumulation*.\n5. Na célula \"Sua vez\", qual o **menor** número de neurônios que deixa o MSE abaixo de 0,001 para a função\n   $\\sin(3x) + 0{,}5\\cos(7x)$? E se você trocar `nn.ReLU()` por `nn.Tanh()` dentro de `aproxima`?",
+   "en": null
+  }
+ }
+}

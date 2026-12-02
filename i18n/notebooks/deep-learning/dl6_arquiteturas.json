@@ -1,0 +1,443 @@
+{
+ "source": "deep-learning/dl6_arquiteturas.ipynb",
+ "cells": {
+  "44ed285f": {
+   "type": "markdown",
+   "pt_sha": "3f076334bbfa",
+   "pt": "# Deep Learning 6\n\n## Arquiteturas de Redes Neurais: \n\n## Convoluções e U-Net\n\nLink Colab\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/deep-learning/dl6_arquiteturas.ipynb)\n\nAté aqui usamos redes simples: MLPs e uma CNN pequena. Hoje vamos conhecer as **arquiteturas** que marcaram a\nevolução do Deep Learning, entender **por que** cada uma surgiu e usar modelos de verdade, pré-treinados, baixados\ndo Hugging Face.\n\n**Roteiro**\n\n1. **Convoluções**: a operação que mudou a visão computacional\n2. **Empilhando convoluções**: das camadas convolucionais às camadas densas, o problema da profundidade e a **ResNet**\n   (*skip connections*)\n3. **Hugging Face**: o que é, como se conectar e como carregar uma **ResNet-50 pré-treinada**\n4. **U-Net**: escrevendo a arquitetura de segmentação do zero e usando-a para mapear uso do solo em imagens aéreas,\n   com e sem um encoder pré-treinado do Hugging Face\n\nO mecanismo de **atenção** (Transformers, ViT) e o aprendizado auto-supervisionado ficam para a aula 7\n(`dl7_atencao.ipynb`), e os **embeddings** com a redução de dimensionalidade, para a aula 8 (`dl8_embeddings.ipynb`).\n\nPara cada arquitetura há uma **ficha** 🗂️ com o ano, se é antiga ou recente, o tipo de treino, por que é\nimportante, pontos fortes e limitações.\n\n",
+   "en": null
+  },
+  "27d4860f": {
+   "type": "code",
+   "pt_sha": "de55c0586f56",
+   "pt": "# no Google Colab, o PyTorch já vem instalado; o timm pode não vir\nimport sys\nif \"google.colab\" in sys.modules:\n    !pip install -q timm",
+   "en": null
+  },
+  "5fd184fe": {
+   "type": "code",
+   "pt_sha": "f11cd05aca09",
+   "pt": "import os\nos.environ.setdefault(\"HF_HUB_DISABLE_PROGRESS_BARS\", \"1\")     # saída limpa ao baixar do Hugging Face\nos.environ.setdefault(\"HF_HUB_VERBOSITY\", \"error\")\nimport time\nimport zipfile\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.patheffects as pe\nfrom matplotlib.patches import Rectangle\nfrom matplotlib.colors import ListedColormap\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom torchvision import datasets, transforms\nfrom skimage import data, io\nfrom PIL import Image\n\n# cores e estilo dos gráficos\nAZUL, LARANJA, VERDE, CINZA, TINTA = \"#2a78d6\", \"#eb6834\", \"#1baf7a\", \"#898781\", \"#52514e\"\nplt.rcParams.update({\n    \"axes.spines.top\": False, \"axes.spines.right\": False,\n    \"axes.edgecolor\": CINZA, \"axes.labelcolor\": TINTA,\n    \"xtick.color\": TINTA, \"ytick.color\": TINTA,\n    \"axes.grid\": True, \"grid.color\": \"#e6e5e1\", \"figure.dpi\": 110,\n})\n\ntorch.manual_seed(42)\nnp.random.seed(42)\n\n# redes grandes (ResNet-50, U-Net) ganham com GPU, inclusive a do Mac (MPS); redes pequenas rodam melhor na CPU\nDEVICE = \"cuda\" if torch.cuda.is_available() else (\"mps\" if torch.backends.mps.is_available() else \"cpu\")\nDEVICE_PEQUENO = \"cuda\" if torch.cuda.is_available() else \"cpu\"\nprint(f\"PyTorch {torch.__version__} | redes grandes: {DEVICE} | redes pequenas: {DEVICE_PEQUENO}\")",
+   "en": null
+  },
+  "86e0fc84": {
+   "type": "markdown",
+   "pt_sha": "66fcd44246c8",
+   "pt": "### A evolução cronológica das arquiteturas\n\nVejamos até onde as arquiteturas de CNN, os mecanismos de residuais, o encoder-decoder e os mecanismos de atenção evoluiram com o tempo. \n\nRepare em três \"eras\": as **CNNs** (convoluções), as **redes muito profundas** com conexões residuais, e os **Transformers**, que hoje são treinados cada vez mais de\nforma **auto-supervisionada** (sem rótulos).",
+   "en": null
+  },
+  "165dfc45": {
+   "type": "code",
+   "pt_sha": "ebdc35f91bac",
+   "pt": "marcos = [  # (ano, nome, família, deslocamento vertical do rótulo)\n    (1998, \"LeNet-5\", \"CNN\", 1), (2012, \"AlexNet\", \"CNN\", 1), (2014, \"VGG\", \"CNN\", -1),\n    (2014.6, \"GoogLeNet\", \"CNN\", 1.9), (2015.2, \"ResNet\", \"Residual / encoder-decoder\", -1.9),\n    (2015.6, \"U-Net\", \"Residual / encoder-decoder\", 1), (2017, \"Transformer\", \"Atenção\", -1),\n    (2020, \"ViT\", \"Atenção\", 1), (2021, \"MAE, DINO\", \"Auto-supervisionado\", -1),\n    (2022, \"ConvNeXt\", \"CNN\", 1.9), (2023, \"DINOv2, Prithvi\", \"Auto-supervisionado\", 1),\n    (2025, \"DINOv3\", \"Auto-supervisionado\", -1),\n]\ncores_familia = {\"CNN\": AZUL, \"Residual / encoder-decoder\": VERDE, \"Atenção\": LARANJA, \"Auto-supervisionado\": \"#4a3aa7\"}\n\nfig, ax = plt.subplots(figsize=(15, 3.6))\nax.axhline(0, color=CINZA, lw=1.5, zorder=1)\nfor ano, nome, familia, dy in marcos:\n    cor = cores_familia[familia]\n    ax.plot([ano, ano], [0, dy * 0.8], color=cor, lw=1, zorder=1)\n    ax.scatter(ano, 0, s=90, color=cor, zorder=3, edgecolor=\"white\", lw=1.5)\n    ax.text(ano, dy, nome, ha=\"center\", va=\"center\", color=TINTA, fontsize=10,\n            bbox={\"boxstyle\": \"round,pad=0.3\", \"facecolor\": \"white\", \"edgecolor\": cor})\nfor familia, cor in cores_familia.items():\n    ax.scatter([], [], s=70, color=cor, label=familia)\nax.set(xlim=(1996, 2027), ylim=(-2.6, 2.6), yticks=[], title=\"Arquiteturas que marcaram o Deep Learning\")\nax.spines[\"left\"].set_visible(False)\nax.grid(False)\nax.legend(frameon=False, loc=\"upper center\", bbox_to_anchor=(0.5, -0.12), ncols=4)\nplt.show()",
+   "en": null
+  },
+  "e38fc884": {
+   "type": "markdown",
+   "pt_sha": "694c8ac0e94c",
+   "pt": "# Parte 1 — Convoluções\n\n## 1.1 Por que não usar um MLP em imagens?\n\nNas aulas anteriores, \"achatamos\" a imagem do MNIST em um vetor de 784 números.\n\nUm dos maiores problemas é perder toda a informação espacial da imagem, perdemos os objetos e seus vizinhos, jogamos fora a primeira lei de Tobler. \nAlém disso não é eficiente vetorizar imagens grandes, teríamos redes extremamente grandes que são fáceis de acontecerem um overfitting. ",
+   "en": null
+  },
+  "2abe052f": {
+   "type": "code",
+   "pt_sha": "369fa7cbff94",
+   "pt": "for nome, (h, w, c) in {\"MNIST\": (28, 28, 1), \"foto 224 × 224 RGB\": (224, 224, 3), \"imagem Sentinel-2 512 × 512, 13 bandas\": (512, 512, 13)}.items():\n    entradas = h * w * c\n    print(f\"{nome:<40} {entradas:>10,} entradas -> 1ª camada densa com 128 neurônios = {entradas * 128:>14,} pesos\")",
+   "en": null
+  },
+  "3ee516ce": {
+   "type": "markdown",
+   "pt_sha": "08e9f3401310",
+   "pt": "Dessa forma, os problemas de usar camadas densas direto nos pixels poderiam ser visto como:\n\n1. **Parâmetros demais**: centenas de milhões de pesos já na primeira camada.\n2. **Perca de noção espacial**: para a camada densa, o pixel (0, 0) e o pixel (0, 1) são tão \"distantes\" quanto\n   o (0, 0) e o (223, 223).\n3. **Sem invariância à translação**: um gato no canto esquerdo e um gato no canto direito ativam pesos\n   completamente diferentes; a rede teria que aprender \"gato\" separadamente em cada posição.\n\nA **convolução** aborda essas falhas de utilizar MLP para imagens, através do kernel ou também conhecido como filtro (exemplo 3 × 3), o mesmo filtro desliza pela imagem, e possui apenas 9 pesos referente aquele filtro. Isso cria um peso compartilhado para a imagem inteira, o que beneficia a generalização das redes. \n\n\n## 1.2 A convolução\n\nEm cada posição, multiplicamos o filtro (*kernel*) pelos pixels embaixo dele, elemento a elemento, e somamos.\nO resultado vira um pixel da saída, o **mapa de características** (*feature map*).",
+   "en": null
+  },
+  "6533805e": {
+   "type": "code",
+   "pt_sha": "865273cf6f6b",
+   "pt": "def convolucao_manual(imagem, kernel):\n    \"\"\"Convolução 2D (sem padding, passo 1).\"\"\"\n    H, W = imagem.shape\n    k = kernel.shape[0]\n    saida = torch.zeros(H - k + 1, W - k + 1)\n    for i in range(H - k + 1):\n        for j in range(W - k + 1):\n            janela = imagem[i:i + k, j:j + k]\n            saida[i, j] = (janela * kernel).sum()      # multiplica elemento a elemento e soma\n    return saida\n\nimagem = torch.tensor([[0, 0, 0, 0, 0, 0],\n                       [0, 9, 9, 9, 9, 0],\n                       [0, 9, 0, 0, 9, 0],\n                       [0, 9, 0, 0, 9, 0],\n                       [0, 9, 9, 9, 9, 0],\n                       [0, 0, 0, 0, 0, 0]], dtype=torch.float32)\n\nkernel = torch.tensor([[-1, 0, 1],\n                       [-1, 0, 1],\n                       [-1, 0, 1]], dtype=torch.float32)    # detecta bordas verticais\n\nsaida = convolucao_manual(imagem, kernel)\n\n# escrita em pytorch\nsaida_torch = F.conv2d(imagem[None, None], kernel[None, None])[0, 0]   # (lote, canal, H, W)\n\nprint(f\"entrada {tuple(imagem.shape)} * kernel {tuple(kernel.shape)} - saída {tuple(saida.shape)}\")\nprint(f\"igual ao F.conv2d do PyTorch? {torch.equal(saida, saida_torch)}\")",
+   "en": null
+  },
+  "1f347e53": {
+   "type": "code",
+   "pt_sha": "90c28561d112",
+   "pt": "def desenha_matriz(ax, m, titulo, destaque=None, cmap=\"Blues\", vmin=None, vmax=None):\n    ax.imshow(m, cmap=cmap, vmin=vmin, vmax=vmax)\n    for i in range(m.shape[0]):\n        for j in range(m.shape[1]):\n            ax.text(j, i, f\"{m[i, j]:g}\", ha=\"center\", va=\"center\", fontsize=11, color=TINTA,\n                    path_effects=[pe.withStroke(linewidth=3, foreground=\"white\")])\n    if destaque:\n        (i, j, k) = destaque\n        ax.add_patch(Rectangle((j - 0.5, i - 0.5), k, k, fill=False, edgecolor=LARANJA, lw=3))\n    ax.set(title=titulo, xticks=[], yticks=[])\n    ax.grid(False)\n\ni, j = 1, 0   # posição destacada\nfig, axes = plt.subplots(1, 3, figsize=(14, 4.5), width_ratios=[6, 3, 4])\ndesenha_matriz(axes[0], imagem.numpy(), \"entrada 6 × 6 (um quadrado)\", destaque=(i, j, 3))\ndesenha_matriz(axes[1], kernel.numpy(), \"kernel 3 × 3\\n(borda vertical)\", cmap=\"RdBu_r\", vmin=-2, vmax=2)\ndesenha_matriz(axes[2], saida.numpy(), \"saída 4 × 4 (feature map)\", destaque=(i, j, 1), cmap=\"RdBu_r\", vmin=-30, vmax=30)\njanela = imagem[i:i + 3, j:j + 3]\nplt.suptitle(f\"Posição destacada: soma(janela × kernel) = {(janela * kernel).sum():g}\", y=1.0)\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "55141ee0": {
+   "type": "markdown",
+   "pt_sha": "fb0212a30626",
+   "pt": "Repare que a saída possui um menor numero que pixel que a entrada, isso se da ao fato de que não foi utilizado **padding**.\n\n> Detalhe: o que o PyTorch chama de convolução é, matematicamente, uma **correlação** . Porém, isso é indiferente para redes neurais pois elas se limitam a aprender os pesos do kernel.\n\nA grande ideia das **CNNs** (*Convolutional Neural Networks*): em vez de desenhar os filtros à mão, deixamos os\n**valores dos kernels serem pesos treináveis**. A rede descobre sozinha, pela descida do gradiente, quais filtros\nsão úteis para a tarefa.\n",
+   "en": null
+  },
+  "812c8fec": {
+   "type": "markdown",
+   "pt_sha": "eaa3af803574",
+   "pt": "\n\n## 1.4 Anatomia de uma camada `nn.Conv2d`\n\n| Parâmetro | O que controla |\n|---|---|\n| `in_channels` | canais da entrada (1 para cinza, 3 para RGB, 13 para Sentinel-2) |\n| `out_channels` | quantos filtros a camada aprende = quantos *feature maps* ela produz |\n| `kernel_size` | tamanho do filtro (3 × 3 é o mais comum) |\n| `stride` | o passo com que o filtro desliza (2 = a saída fica com metade do tamanho) |\n| `padding` | bordas de zeros adicionadas (com `padding=1` e kernel 3, a saída tem o mesmo tamanho) |\n\nTamanho da saída: $\\text{saída} = \\left\\lfloor \\frac{\\text{entrada} + 2 \\cdot \\text{padding} - \\text{kernel}}{\\text{stride}} \\right\\rfloor + 1$\n\nNúmero de pesos: $\\text{out\\_channels} \\times (\\text{in\\_channels} \\times k \\times k) + \\text{out\\_channels}$ (vieses).\n\n\nRepare que **não depende do tamanho da imagem**.",
+   "en": null
+  },
+  "0ad47abc": {
+   "type": "code",
+   "pt_sha": "62c5b2fb072b",
+   "pt": "x = torch.randn(1, 3, 512, 512)      # uma imagem RGB 224 × 224\nconfigs = [\n    dict(in_channels=3, out_channels=16, kernel_size=3, stride=1, padding=0),\n    dict(in_channels=3, out_channels=16, kernel_size=3, stride=1, padding=1),\n    dict(in_channels=3, out_channels=32, kernel_size=5, stride=2, padding=1),\n    dict(in_channels=3, out_channels=64, kernel_size=7, stride=2, padding=3),   # a 1ª camada da ResNet-50\n]\nlinhas = []\nfor cfg in configs:\n    conv = nn.Conv2d(**cfg)\n    linhas.append({**cfg, \"pesos do kernel\": tuple(conv.weight.shape), \"nº de parâmetros\": sum(p.numel() for p in conv.parameters()),\n                   \"saída\": tuple(conv(x).shape)})\npd.DataFrame(linhas)",
+   "en": null
+  },
+  "a5e639ea": {
+   "type": "markdown",
+   "pt_sha": "e885591d8230",
+   "pt": "## 1.5 *Pooling*: Max Pooling\n\nO ***max pooling*** divide o mapa em janelas (normalmente 2 × 2) e guarda só o maior valor de cada uma. Reduz o\ntamanho pela metade, não tem pesos, e deixa a rede tolerante a pequenos deslocamentos.",
+   "en": null
+  },
+  "8f5c5371": {
+   "type": "code",
+   "pt_sha": "bef3f24542e3",
+   "pt": "m = torch.tensor([[1, 3, 2, 0],\n                  [4, 6, 1, 1],\n                  [0, 2, 9, 5],\n                  [1, 1, 3, 7]], dtype=torch.float32)\npool = F.max_pool2d(m[None, None], kernel_size=2)[0, 0]\n\nfig, axes = plt.subplots(1, 2, figsize=(8, 3.8), width_ratios=[4, 2])\ndesenha_matriz(axes[0], m.numpy(), \"entrada 4 × 4\")\nfor (i, j) in [(0, 0), (0, 2), (2, 0), (2, 2)]:\n    axes[0].add_patch(Rectangle((j - 0.5, i - 0.5), 2, 2, fill=False, edgecolor=LARANJA, lw=2.5))\ndesenha_matriz(axes[1], pool.numpy(), \"max pooling 2 × 2\")\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "20172724": {
+   "type": "markdown",
+   "pt_sha": "7e613b6baa42",
+   "pt": "> ### 🗂️ Ficha: Convolução e CNN (LeNet-5)\n>\n> | | |\n> |---|---|\n> | **Ano** | 1989 (primeira CNN treinada com backprop, LeCun) e 1998 (LeNet-5) |\n> | **Antiga ou nova?** | **Antiga**: a ideia tem mais de 35 anos, mas a convolução continua em praticamente todo modelo de visão |\n> | **Tipo de treino** | **supervisionado**: imagens com rótulos (no caso da LeNet-5, dígitos de cheques bancários) |\n> | **Por que é importante** | provou que filtros **aprendidos** superam filtros desenhados à mão; introduziu o padrão conv → pooling → camadas densas |\n> | **Pontos fortes** | poucos parâmetros (**compartilhamento de pesos**), noção de vizinhança, invariância a pequenos deslocamentos; funciona bem com poucos dados |\n> | **Limitações** | cada filtro só enxerga uma região pequena (**campo receptivo local**); relações entre partes distantes da imagem exigem muitas camadas |\n> | **Ainda é usada?** | a operação, sim, em todo lugar; a LeNet-5 em si é um exemplo didático |",
+   "en": null
+  },
+  "f18ffde1": {
+   "type": "markdown",
+   "pt_sha": "a337435ca6df",
+   "pt": "# Parte 2 — Empilhando convoluções para formação de camadas mais densas\n\n## 2.1 A anatomia de uma CNN\n\nUma CNN clássica tem duas metades:\n\n1. **Extrator de características** (*backbone*): blocos de **conv - ReLU - pooling** empilhados. A cada bloco o mapa\n   fica **menor** (pooling) e **mais profundo** (mais canais).\n2. **Classificador** (*head*): o último mapa é achatado (`Flatten`) e passa por **camadas densas**, como no MLP das\n   aulas anteriores.\n\nVamos montar a LeNet-5 e acompanhar o formato do tensor camada por camada:",
+   "en": null
+  },
+  "9d80ad4d": {
+   "type": "code",
+   "pt_sha": "a7da54e0bfdb",
+   "pt": "lenet = nn.Sequential(\n    nn.Conv2d(1, 6, kernel_size=5, padding=2), nn.ReLU(), nn.MaxPool2d(2),   # bloco 1\n    nn.Conv2d(6, 16, kernel_size=5), nn.ReLU(), nn.MaxPool2d(2),             # bloco 2\n    nn.Flatten(),                                                            # mapa  vetor #FC\n    nn.Linear(16*5*5, 120), nn.ReLU(),                                   # camadas densas FULLY CONNECTED LAYER\n    nn.Linear(120, 84), nn.ReLU(),\n    nn.Linear(84, 10),\n)\n\nx = torch.zeros(1, 1, 28, 28)\nlinhas = [{\"camada\": \"entrada\", \"formato da saída\": tuple(x.shape), \"parâmetros\": 0}]\nfor camada in lenet:\n    x = camada(x)\n    linhas.append({\"camada\": camada.__class__.__name__, \"formato da saída\": tuple(x.shape),\n                   \"parâmetros\": sum(p.numel() for p in camada.parameters())})\ntabela = pd.DataFrame(linhas)\ntabela",
+   "en": null
+  },
+  "e971f0be": {
+   "type": "code",
+   "pt_sha": "f19ad8b53c86",
+   "pt": "conv_params = sum(p.numel() for c in lenet if isinstance(c, nn.Conv2d) for p in c.parameters())\ndense_params = sum(p.numel() for c in lenet if isinstance(c, nn.Linear) for p in c.parameters())\ntotal = conv_params + dense_params\n\nfig, ax = plt.subplots(figsize=(9, 2.2))\nax.barh([0], [conv_params], color=AZUL, height=0.5, label=f\"convolucionais: {conv_params:,} ({conv_params / total:.0%})\")\nax.barh([0], [dense_params], left=[conv_params], color=LARANJA, height=0.5, label=f\"densas: {dense_params:,} ({dense_params / total:.0%})\")\nax.set(yticks=[], xlabel=\"número de parâmetros\", title=f\"Onde estão os {total:,} parâmetros da LeNet-5?\")\nax.legend(frameon=False, loc=\"upper center\", bbox_to_anchor=(0.5, -0.45), ncols=2)\nax.grid(axis=\"y\", visible=False)\nplt.show()",
+   "en": null
+  },
+  "faf571fa": {
+   "type": "markdown",
+   "pt_sha": "cea3f8548b0e",
+   "pt": "**Fatos dessa convolução sem camadas profundas:** as camadas convolucionais fazem quase todo o \"trabalho de enxergar\", mas têm só\n~4% dos parâmetros. A maior parte do modelo está nas camadas **densas** do final, logo depois do `Flatten`. Em redes\nmaiores isso piora: na VGG-16, ~90% dos 138 milhões de parâmetros estão nas três camadas densas. Veremos adiante como\nas arquiteturas modernas resolveram isso.\n\n## 2.2 O que cada camada enxerga\n\nTreinamos a LeNet-5 por uma época no MNIST (cerca de 10 segundos) e olhamos para dentro dela.",
+   "en": null
+  },
+  "ef8d850c": {
+   "type": "code",
+   "pt_sha": "f8aee45b80ba",
+   "pt": "mnist = datasets.MNIST(\"data\", train=True, download=True, transform=transforms.ToTensor())\nX_mnist = mnist.data.float().div(255).unsqueeze(1)\ny_mnist = mnist.targets\n\ntorch.manual_seed(0)\nlenet = lenet.to(DEVICE_PEQUENO)\notimizador = torch.optim.Adam(lenet.parameters(), lr=1e-3)\ninicio = time.time()\nfor lote in torch.randperm(50000).split(128):\n    otimizador.zero_grad()\n    perda = F.cross_entropy(lenet(X_mnist[lote].to(DEVICE_PEQUENO)), y_mnist[lote].to(DEVICE_PEQUENO))\n    perda.backward()\n    otimizador.step()\nwith torch.no_grad():\n    acc = (lenet(X_mnist[50000:].to(DEVICE_PEQUENO)).argmax(1).cpu() == y_mnist[50000:]).float().mean()\nprint(f\"LeNet-5, 1 época: acurácia de validação = {acc:.2%} ({time.time() - inicio:.0f} s)\")",
+   "en": null
+  },
+  "5cae2875": {
+   "type": "code",
+   "pt_sha": "73d41dcbeff9",
+   "pt": "digito = X_mnist[50000:50001].to(DEVICE_PEQUENO)    # um dígito da validação\nlenet[:3](digito).shape",
+   "en": null
+  },
+  "0587e0af": {
+   "type": "code",
+   "pt_sha": "ed24370fc724",
+   "pt": "digito = X_mnist[50000:50001].to(DEVICE_PEQUENO)\nwith torch.no_grad():\n    mapas1 = lenet[:3](digito)[0].cpu()      # depois do bloco 1: (6, 14, 14)\n    mapas2 = lenet[:6](digito)[0].cpu()      # depois do bloco 2: (16, 5, 5)\nfiltros1 = lenet[0].weight.detach().cpu()[:, 0]\n\nfig = plt.figure(figsize=(16, 6.5))\ngrade = fig.add_gridspec(3, 16, height_ratios=[1, 1, 1])\nax = fig.add_subplot(grade[:, :3]); ax.imshow(digito[0, 0].cpu(), cmap=\"gray_r\"); ax.set_title(\"entrada 28 × 28\"); ax.axis(\"off\")\nfor k in range(6):\n    ax = fig.add_subplot(grade[0, 4 + 2 * k:6 + 2 * k]); ax.imshow(filtros1[k], cmap=\"RdBu_r\"); ax.axis(\"off\")\n    if k == 0: ax.set_title(\"6 filtros aprendidos (5 × 5)\", loc=\"left\", fontsize=10)\n    ax = fig.add_subplot(grade[1, 4 + 2 * k:6 + 2 * k]); ax.imshow(mapas1[k], cmap=\"viridis\"); ax.axis(\"off\")\n    if k == 0: ax.set_title(\"bloco 1: 6 mapas 14 × 14\", loc=\"left\", fontsize=10)\nfor k in range(12):\n    ax = fig.add_subplot(grade[2, 4 + k]); ax.imshow(mapas2[k], cmap=\"viridis\"); ax.axis(\"off\")\n    if k == 0: ax.set_title(\"bloco 2: 16 mapas 5 × 5 (12 mostrados)\", loc=\"left\", fontsize=10)\nplt.suptitle(\"Feature Maps\")\nplt.show()",
+   "en": null
+  },
+  "f9932cfd": {
+   "type": "markdown",
+   "pt_sha": "bc61d95bd427",
+   "pt": "No **bloco 1**, cada mapa ainda se parece com o dígito: são versões filtradas (bordas em direções diferentes). No\n**bloco 2**, os mapas são pequenos e abstratos: cada pixel resume uma **região grande** da imagem original.\n\n### Receptive Field\n### O campo receptivo cresce com a profundidade\n\nO **campo receptivo** é o pedaço da imagem original que influencia um pixel de um mapa. Cada convolução e cada pooling\naumentam esse pedaço. É por isso que redes **profundas** conseguem reconhecer objetos inteiros com filtros pequenos:\nas primeiras camadas veem bordas, as do meio veem partes (olhos, rodas, telhados) e as últimas veem objetos.",
+   "en": null
+  },
+  "b697210b": {
+   "type": "code",
+   "pt_sha": "49a0c31b1d63",
+   "pt": "def campo_receptivo(camadas):\n    \"\"\"camadas: lista de (nome, kernel, stride). Devolve o campo receptivo depois de cada uma.\"\"\"\n    r, salto, linhas = 1, 1, []\n    for nome, k, s in camadas:\n        r = r + (k - 1) * salto\n        salto *= s\n        linhas.append({\"camada\": nome, \"campo receptivo (pixels)\": f\"{r} × {r}\"})\n    return pd.DataFrame(linhas)\n\nprint(\"LeNet-5:\")\ndisplay(campo_receptivo([(\"conv 5×5\", 5, 1), (\"pool 2×2\", 2, 2), (\"conv 5×5\", 5, 1), (\"pool 2×2\", 2, 2)]))\nprint(\"10 convoluções 3×3 seguidas, com um pool 2×2 a cada 2:\")\ndisplay(campo_receptivo([(f\"conv 3×3 #{i + 1}\" if i % 3 < 2 else \"pool 2×2\", 3 if i % 3 < 2 else 2, 1 if i % 3 < 2 else 2)\n                         for i in range(15)]).tail(4))",
+   "en": null
+  },
+  "1fab3f11": {
+   "type": "markdown",
+   "pt_sha": "8aa82ca41521",
+   "pt": "## 2.3 A evolução: mais fundo, mais dados, GPUs\n\nPor 14 anos, CNNs como a LeNet ficaram restritas a problemas pequenos. Em 2012 três coisas se juntaram: um dataset\nenorme com rótulos (**ImageNet**, 1,2 milhão de imagens, 1.000 classes), **GPUs** e algumas ideias simples (ReLU,\n*dropout*). O resultado foi a AlexNet, e a partir dela a regra parecia ser: **quanto mais fundo, melhor**.",
+   "en": null
+  },
+  "ae8514ff": {
+   "type": "markdown",
+   "pt_sha": "91abb73d08ef",
+   "pt": "> ### Ficha: AlexNet\n>\n> | | |\n> |---|---|\n> | **Ano** | 2012 (Krizhevsky, Sutskever e Hinton) |\n> | **Antiga ou nova?** | **Antiga**, mas é o marco zero do Deep Learning moderno |\n> | **Tipo de treino** | **supervisionado** no ImageNet (1,2 milhão de imagens rotuladas, 1.000 classes), em 2 GPUs |\n> | **Por que é importante** | venceu o desafio ImageNet 2012 com uma margem enorme (erro top-5 de ~15%, contra ~26% do 2º lugar) e convenceu a comunidade de que redes profundas funcionam |\n> | **Pontos fortes** | popularizou a **ReLU** (treino muito mais rápido que com sigmoide), o **dropout** e o treino em GPU |\n> | **Limitações** | 8 camadas e ~60 milhões de parâmetros, a maioria nas camadas densas; filtros grandes (11 × 11) e muitos detalhes ad hoc |\n> | **Ainda é usada?** | não em produção; tem valor histórico |",
+   "en": null
+  },
+  "2687d898": {
+   "type": "markdown",
+   "pt_sha": "e020a3537d31",
+   "pt": "> ### 🗂️ Ficha: VGG\n>\n> | | |\n> |---|---|\n> | **Ano** | 2014 (Simonyan e Zisserman, Oxford) |\n> | **Antiga ou nova?** | **Antiga** |\n> | **Tipo de treino** | **supervisionado** no ImageNet |\n> | **Por que é importante** | mostrou que **profundidade** importa (16 a 19 camadas) e que basta empilhar convoluções **3 × 3**: duas 3 × 3 têm o campo receptivo de uma 5 × 5 com menos parâmetros |\n> | **Pontos fortes** | arquitetura simples e regular, fácil de entender e de implementar; muito usada como extratora de características |\n> | **Limitações** | **pesada**: ~138 milhões de parâmetros (VGG-16), ~90% nas camadas densas; lenta; não dá para ir muito mais fundo sem o treino degradar |\n> | **Ainda é usada?** | pouco; aparece em *perceptual loss* e em exemplos didáticos |",
+   "en": null
+  },
+  "c334ed7f": {
+   "type": "markdown",
+   "pt_sha": "59f29a05182b",
+   "pt": "## 2.4 O problema da profundidade\n\nSe profundidade ajuda, por que não 100 camadas? Os autores da ResNet perceberam algo estranho: a partir de certo\nponto, redes **mais profundas** ficavam **piores**, inclusive no **treino**. Não era *overfitting*, a rede simplesmente não conseguia ser otimizada. O sinal (e o gradiente) precisa atravessar dezenas de\ncamadas, e se degrada no caminho.\n\n### A ideia da ResNet: a conexão residual (*skip connection*)\n\nEm vez de pedir para um bloco de camadas aprender a transformação completa $H(x)$, a ResNet pede para ele aprender\nsó a **diferença** (o *resíduo*) $F(x) = H(x) - x$, e soma a entrada de volta:\n\n$$\\text{saída} = \\text{ReLU}\\big(F(x) + x\\big)$$\n\n```\n        x ──────────────────────────┐   (atalho: a entrada passa direto)\n        │                           │\n        ▼                           │\n   conv 3×3 → BatchNorm → ReLU      │\n        ▼                           │\n   conv 3×3 → BatchNorm             │\n        ▼                           │\n        + ◄─────────────────────────┘\n        ▼\n      ReLU\n```\n\nDuas consequências:\n\n1. Se o melhor que o bloco pode fazer é \"não atrapalhar\", basta aprender $F(x) = 0$, o que é fácil. Então adicionar\n   blocos **nunca deveria piorar** a rede.\n2. Na retropropagação, a soma cria uma **estrada direta** para o gradiente: ele chega às primeiras camadas sem\n   precisar atravessar todas as convoluções.\n\nEm código, a diferença entre um bloco comum e um bloco residual é **um `+ x`**:",
+   "en": null
+  },
+  "221460e0": {
+   "type": "code",
+   "pt_sha": "b67f407890ae",
+   "pt": "class Bloco(nn.Module):\n    \"\"\"Bloco com duas convoluções 3×3. residual=True adiciona a skip connection.\"\"\"\n\n    def __init__(self, canais, residual=True):\n        super().__init__()\n        self.residual = residual\n        self.conv1 = nn.Conv2d(canais, canais, 3, padding=1, bias=False)\n        self.bn1 = nn.BatchNorm2d(canais)\n        self.conv2 = nn.Conv2d(canais, canais, 3, padding=1, bias=False)\n        self.bn2 = nn.BatchNorm2d(canais)\n\n    def forward(self, x):\n        y = self.bn2(self.conv2(F.relu(self.bn1(self.conv1(x)))))\n        if self.residual:\n            y = y + x                 #  skip connection: soma a entrada de volta\n        return F.relu(y)\n\n\nclass RedeProfunda(nn.Module):\n    def __init__(self, n_blocos, residual, canais=16):\n        super().__init__()\n        self.entrada = nn.Sequential(nn.Conv2d(1, canais, 3, padding=1, bias=False), nn.BatchNorm2d(canais), nn.ReLU())\n        self.blocos = nn.Sequential(*[Bloco(canais, residual) for _ in range(n_blocos)])\n        self.saida = nn.Linear(canais, 10)\n\n    def forward(self, x):\n        x = self.blocos(self.entrada(x))\n        return self.saida(x.mean(dim=(2, 3)))    # global average pooling (veja a seção 2.6)\n\nfor n_blocos in [10, 28]:\n    rede = RedeProfunda(n_blocos, residual=True)\n    print(f\"{n_blocos} blocos = {2 * n_blocos + 2} camadas com pesos, {sum(p.numel() for p in rede.parameters()):,} parâmetros\")",
+   "en": null
+  },
+  "43b9192c": {
+   "type": "markdown",
+   "pt_sha": "f5d36942b397",
+   "pt": "### O experimento: com e sem skip connections\n\nTreinamos quatro redes no MNIST (reduzido para 14 × 14, para ser rápido), com **exatamente** o mesmo número de\nparâmetros, o mesmo otimizador e os mesmos lotes:\n\n- 22 camadas, **sem** skip connections (comum) e **com** (residual)\n- 58 camadas, comum e residual\n\n(Esta célula leva cerca de 2 minutos.)",
+   "en": null
+  },
+  "c5617478": {
+   "type": "code",
+   "pt_sha": "cb689a0c5da3",
+   "pt": "X_peq = F.avg_pool2d(X_mnist[:10000], 2)      # 14 × 14 para o experimento ser rápido\ny_peq = y_mnist[:10000]\n\ndef experimento(n_blocos, residual, passos=300):\n    torch.manual_seed(0)\n    rede = RedeProfunda(n_blocos, residual).to(DEVICE_PEQUENO)\n    # norma do gradiente em cada bloco, logo no início (antes de treinar)\n    F.cross_entropy(rede(X_peq[:256].to(DEVICE_PEQUENO)), y_peq[:256].to(DEVICE_PEQUENO)).backward()\n    grad_blocos = [b.conv1.weight.grad.norm().item() for b in rede.blocos]\n    rede.zero_grad()\n\n    otimizador = torch.optim.SGD(rede.parameters(), lr=0.05, momentum=0.9)\n    gerador = torch.Generator().manual_seed(0)\n    perdas = []\n    for _ in range(passos):\n        idx = torch.randint(0, 9000, (64,), generator=gerador)\n        otimizador.zero_grad()\n        perda = F.cross_entropy(rede(X_peq[idx].to(DEVICE_PEQUENO)), y_peq[idx].to(DEVICE_PEQUENO))\n        perda.backward()\n        otimizador.step()\n        perdas.append(perda.item())\n    rede.eval()\n    with torch.no_grad():\n        acc = (rede(X_peq[9000:].to(DEVICE_PEQUENO)).argmax(1).cpu() == y_peq[9000:]).float().mean().item()\n    return {\"perdas\": np.array(perdas), \"grad\": grad_blocos, \"acc\": acc}\n\ninicio = time.time()\nresultados = {}\nfor n_blocos in [10, 28]:\n    for residual in [False, True]:\n        nome = f\"{2 * n_blocos + 2} camadas, {'residual' if residual else 'comum'}\"\n        resultados[nome] = experimento(n_blocos, residual)\n        print(f\"{nome:<26} acurácia de validação = {resultados[nome]['acc']:.1%}\")\nprint(f\"({time.time() - inicio:.0f} s)\")",
+   "en": null
+  },
+  "96e66ed6": {
+   "type": "code",
+   "pt_sha": "7ebb306b357b",
+   "pt": "estilos = {\"22 camadas, comum\": (CINZA, \"--\"), \"22 camadas, residual\": (CINZA, \"-\"),\n           \"58 camadas, comum\": (LARANJA, \"--\"), \"58 camadas, residual\": (AZUL, \"-\")}\nsuaviza = lambda s, j=20: np.convolve(s, np.ones(j) / j, mode=\"valid\")\n\nfig, axes = plt.subplots(1, 3, figsize=(17, 4.5), width_ratios=[1.3, 1, 0.8])\nfor nome, r in resultados.items():\n    cor, ls = estilos[nome]\n    axes[0].plot(suaviza(r[\"perdas\"]), color=cor, ls=ls, lw=2, label=nome)\naxes[0].set(xlabel=\"passo de treino\", ylabel=\"perda de treino (média móvel)\", title=\"Perda de TREINO\")\naxes[0].legend(frameon=False)\n\nfor nome in [\"58 camadas, comum\", \"58 camadas, residual\"]:\n    cor, ls = estilos[nome]\n    axes[1].plot(range(1, 29), resultados[nome][\"grad\"], color=cor, ls=ls, lw=2, marker=\"o\", ms=4, label=nome)\naxes[1].set(yscale=\"log\", xlabel=\"bloco (1 = perto da entrada)\", ylabel=\"norma do gradiente\",\n            title=\"Gradiente em cada bloco, no início\")\naxes[1].legend(frameon=False)\n\nnomes = list(resultados)\naccs = [resultados[k][\"acc\"] for k in nomes]\naxes[2].barh(nomes[::-1], accs[::-1], color=[estilos[k][0] for k in nomes[::-1]], height=0.6)\nfor y, v in enumerate(accs[::-1]):\n    axes[2].text(v + 0.01, y, f\"{v:.0%}\", va=\"center\", color=TINTA)\naxes[2].set(xlim=(0, 1.1), xlabel=\"acurácia de validação\", title=\"Resultado\")\naxes[2].grid(axis=\"y\", visible=False)\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "29bffa52": {
+   "type": "markdown",
+   "pt_sha": "f46b4640811f",
+   "pt": "**Leitura:**\n\n- **Sem skip connections, mais camadas pioram a rede**: a de 58 camadas fica muito pior que a de 22, e a perda de\n  **treino** dela mal cai. É o *problema da degradação* descrito pelos autores da ResNet.\n- O gráfico do meio mostra o porquê: na rede comum de 58 camadas, o gradiente nos primeiros blocos é **descontrolado**\n  (milhares de vezes maior que o dos últimos): cada camada distorce um pouco o sinal, e as distorções se multiplicam. Com as skip connections, ele fica estável em toda a profundidade.\n- **Com skip connections, a rede de 58 camadas treina tão bem quanto (ou melhor que) a de 22.** Profundidade volta a\n  ser uma vantagem, não um obstáculo.\n\n## 2.5 Os blocos da ResNet de verdade\n\nDois detalhes que aparecem nas ResNets reais:\n\n1. **Atalho com projeção**: quando o bloco muda o número de canais ou reduz o tamanho (`stride=2`), $x$ e $F(x)$\n   não têm o mesmo formato e não podem ser somados. A solução é passar $x$ por uma convolução **1 × 1** no atalho.\n2. **Bloco *bottleneck*** (ResNet-50 e maiores): `conv 1×1` (reduz canais) -> `conv 3×3` -> `conv 1×1` (expande).\n   Fica mais barato que duas convoluções 3 × 3 com muitos canais.",
+   "en": null
+  },
+  "d1a328b2": {
+   "type": "code",
+   "pt_sha": "ec4e1d8ce464",
+   "pt": "class BlocoBottleneck(nn.Module):\n    \"\"\"Bloco da ResNet-50: 1×1 (reduz) - 3×3 - 1×1 (expande), com projeção no atalho se necessário.\"\"\"\n\n    def __init__(self, entrada, meio, saida, stride=1):\n        super().__init__()\n        self.ramo = nn.Sequential(\n            nn.Conv2d(entrada, meio, 1, bias=False), nn.BatchNorm2d(meio), nn.ReLU(),\n            nn.Conv2d(meio, meio, 3, stride=stride, padding=1, bias=False), nn.BatchNorm2d(meio), nn.ReLU(),\n            nn.Conv2d(meio, saida, 1, bias=False), nn.BatchNorm2d(saida),\n        )\n        self.atalho = nn.Identity()\n        if stride != 1 or entrada != saida:             # formatos diferentes: projeção 1×1 no atalho\n            self.atalho = nn.Sequential(nn.Conv2d(entrada, saida, 1, stride=stride, bias=False), nn.BatchNorm2d(saida))\n\n    def forward(self, x):\n        return F.relu(self.ramo(x) + self.atalho(x))\n\nx = torch.randn(1, 256, 56, 56)\nfor nome, bloco in {\"mesmo formato (atalho = identidade)\": BlocoBottleneck(256, 64, 256),\n                    \"reduz e aprofunda (atalho = conv 1×1, stride 2)\": BlocoBottleneck(256, 128, 512, stride=2)}.items():\n    print(f\"{nome:<48} {tuple(x.shape)} → {tuple(bloco(x).shape)}   {sum(p.numel() for p in bloco.parameters()):,} parâmetros\")\n\ndois_3x3 = 2 * (256 * 256 * 9)\nprint(f\"\\ncomparação: duas convoluções 3×3 com 256 canais teriam {dois_3x3:,} parâmetros\")",
+   "en": null
+  },
+  "78ae464f": {
+   "type": "markdown",
+   "pt_sha": "6df51e5f6f4e",
+   "pt": "## 2.6  *global average pooling*\n\nLembra que na LeNet e na VGG quase todos os parâmetros estavam nas camadas densas depois do `Flatten`? \n\nA ResNet troca isso pelo ***global average pooling*** (GAP): tira a **média de cada mapa inteiro**, transformando\n`(2048, 7, 7)` em um vetor de 2.048 números, e só então aplica **uma** camada linear.",
+   "en": null
+  },
+  "c71cbe3b": {
+   "type": "code",
+   "pt_sha": "56a4792f8e0f",
+   "pt": "canais, h, w, classes = 2048, 7, 7, 1000\nflatten_denso = canais * h * w * classes\ngap_denso = canais * classes\nprint(f\"Flatten (2048 × 7 × 7 = {canais * h * w:,}) → densa de 1000: {flatten_denso:>12,} pesos\")\nprint(f\"GAP     (2048)                    → densa de 1000: {gap_denso:>12,} pesos   ({flatten_denso // gap_denso}× menos)\")",
+   "en": null
+  },
+  "093624a9": {
+   "type": "markdown",
+   "pt_sha": "96aaf90f50ea",
+   "pt": "> ### 🗂️ Ficha: ResNet (Residual Network)\n>\n> | | |\n> |---|---|\n> | **Ano** | 2015 (He, Zhang, Ren e Sun, Microsoft Research) |\n> | **Antiga ou nova?** | **Clássica**: tem 10 anos e ainda é uma das redes mais usadas como ponto de partida |\n> | **Tipo de treino** | **supervisionado** no ImageNet; hoje existem versões treinadas de forma auto-supervisionada |\n> | **Por que é importante** | as **skip connections** resolveram o problema da degradação e permitiram treinar redes com **50, 101, 152 e até 1.000 camadas**; venceu o ImageNet 2015 (erro top-5 de 3,6%, abaixo do estimado para humanos). A ideia residual está hoje em praticamente toda arquitetura, **inclusive nos Transformers** |\n> | **Pontos fortes** | treina de forma estável em grande profundidade; GAP em vez de densas gigantes (ResNet-50 tem ~25 milhões de parâmetros, contra 138 da VGG-16); ótimo *backbone* para outras tarefas (detecção, segmentação) |\n> | **Limitações** | continua sendo uma CNN: campo receptivo local, relações de longa distância só nas camadas finais; em grandes volumes de dados, Transformers costumam superá-la |\n> | **Ainda é usada?** | **muito**: como *baseline*, como *backbone* de U-Nets e detectores, e em sensoriamento remoto |",
+   "en": null
+  },
+  "733fd427": {
+   "type": "markdown",
+   "pt_sha": "f7439e3c01ed",
+   "pt": "# Parte 3 — Hugging Face\n\n## 3.1 O que é o Hugging Face?\n\nO **[Hugging Face](https://huggingface.co)** é o \"GitHub dos modelos de IA\". O **Hub** hospeda, de forma aberta:\n\n| O quê | Exemplos |\n|---|---|\n| **Modelos** (mais de um milhão) | ResNets, ViTs, LLMs, modelos de fundação para observação da Terra (Prithvi, Clay, DOFA) |\n| **Datasets** | imagens rotuladas, textos, séries temporais, imagens de satélite |\n| **Spaces** | aplicativos de demonstração rodando no navegador |\n\nCada modelo tem um ***model card***: quem treinou, com que dados, licença, métricas e como usar. Em vez de treinar uma\nResNet-50 do zero (dias de GPU no ImageNet), baixamos os pesos prontos em segundos.\n\nBibliotecas que conversam com o Hub:\n\n| Biblioteca | Para quê |\n|---|---|\n| `huggingface_hub` | buscar, baixar e enviar arquivos, modelos e datasets |\n| `timm` (*PyTorch Image Models*) | centenas de arquiteturas de visão (ResNet, ConvNeXt, ViT, DINOv2) com pesos pré-treinados |\n| `transformers` | modelos de linguagem, de visão e multimodais |\n| `datasets` | carregar datasets do Hub com uma linha |\n\n## 3.2 Criando uma conta e se conectando\n\nPara **baixar** modelos e datasets públicos, você **não precisa de conta**. A conta e um **token** são necessários para:\nmodelos privados ou com acesso restrito (*gated*, como alguns LLMs), **enviar** seus próprios modelos e datasets, e ter\nlimites de download maiores.\n\n1. Crie uma conta em [huggingface.co/join](https://huggingface.co/join).\n2. Gere um token em **Settings → Access Tokens** ([huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)):\n   tipo **Read** para baixar, **Write** para enviar.\n3. Conecte-se de **uma** destas formas:\n   - no terminal: `hf auth login` (o token fica salvo no computador);\n   - no notebook: `from huggingface_hub import login; login()`;\n   - pela variável de ambiente `HF_TOKEN` (por exemplo no seu `.env`). **Nunca** coloque o token no código ou no GitHub.\n\nSem token, o Hub mostra um aviso pedindo um `HF_TOKEN` para ter limites maiores. Para esta aula pode ignorar (deixamos\no aviso desligado no início do notebook).",
+   "en": null
+  },
+  "6665a4de": {
+   "type": "code",
+   "pt_sha": "e1666a71ebab",
+   "pt": "from huggingface_hub import HfApi, hf_hub_download, whoami\n\nif os.environ.get(\"HF_TOKEN\"):\n    print(f\"conectado ao Hugging Face como: {whoami()['name']}\")\nelse:\n    print(\"sem token: tudo bem para baixar modelos e datasets públicos\")",
+   "en": null
+  },
+  "f9445d3f": {
+   "type": "markdown",
+   "pt_sha": "20442f1c4e16",
+   "pt": "## 3.3 Explorando o Hub pelo Python\n\nA mesma busca do site pode ser feita no código. As ResNet-50 do `timm` mais baixadas:",
+   "en": null
+  },
+  "abf767c7": {
+   "type": "code",
+   "pt_sha": "ea4128bb2954",
+   "pt": "api = HfApi()\nfor modelo in api.list_models(search=\"resnet50\", filter=\"timm\", sort=\"downloads\", limit=6):\n    print(f\"{modelo.id:<45} {modelo.downloads:>12,} downloads\")",
+   "en": null
+  },
+  "25989d5b": {
+   "type": "markdown",
+   "pt_sha": "ea1c3b377b67",
+   "pt": "## 3.4 Baixando um dataset do Hub\n\nPara o estudo de caso vamos usar o **LandCover.ai**: ortofotos aéreas da Polônia (25–50 cm por pixel) com máscaras de\n**5 classes** (fundo, edificação, floresta, água, estrada). A versão `isaaccorley/landcoverai` tem 100 recortes de\n512 × 512 pixels (70 de treino, 15 de validação, 15 de teste), em um zip de 9 MB.\n\n`hf_hub_download` baixa o arquivo para um **cache** local: na segunda vez, não baixa de novo.\n\n> Fonte: Boguszewski et al. (2021), *LandCover.ai*, licença CC BY-NC-SA 4.0 (uso não comercial).",
+   "en": null
+  },
+  "a89b73e7": {
+   "type": "code",
+   "pt_sha": "02e216d5f70b",
+   "pt": "caminho_zip = hf_hub_download(repo_id=\"isaaccorley/landcoverai\", filename=\"landcoverai100.zip\", repo_type=\"dataset\")\nprint(f\"arquivo no cache: {caminho_zip}\")\n\nPASTA_LC = \"data/landcoverai\"\nif not os.path.exists(PASTA_LC):\n    zipfile.ZipFile(caminho_zip).extractall(PASTA_LC)\nids = {s: open(f\"{PASTA_LC}/{s}.txt\").read().split() for s in [\"train\", \"val\", \"test\"]}\nprint({s: len(v) for s, v in ids.items()})",
+   "en": null
+  },
+  "9a49b0f6": {
+   "type": "markdown",
+   "pt_sha": "13b15ea1e23e",
+   "pt": "## 3.5 Carregando uma ResNet-50 pré-treinada\n\nCom o `timm`, carregar um modelo do Hub é só uma linha.\n\nO prefixo `hf-hub:` diz de onde baixar. \n\nUsamos o\n**`timm/resnet50.a1_in1k`**: uma ResNet-50 treinada de forma **supervisionada** no ImageNet-1k (1.000 classes) com a\nreceita moderna \"A1\" do artigo *ResNet strikes back* (2021).",
+   "en": null
+  },
+  "871bcf46": {
+   "type": "code",
+   "pt_sha": "51873d0c9ef9",
+   "pt": "import timm\nfrom timm.data import ImageNetInfo\n\ninicio = time.time()\nresnet50 = timm.create_model(\"hf-hub:timm/resnet50.a1_in1k\", pretrained=True).eval()\nprint(f\"carregada em {time.time() - inicio:.0f} s: {sum(p.numel() for p in resnet50.parameters()) / 1e6:.1f} milhões de parâmetros\")\n\n# o próprio modelo informa como as imagens devem ser preparadas (tamanho, normalização)\nconfig = timm.data.resolve_data_config({}, model=resnet50)\ntransformacao = timm.data.create_transform(**config)\nprint(config)",
+   "en": null
+  },
+  "04c0fae3": {
+   "type": "markdown",
+   "pt_sha": "b0015f6617db",
+   "pt": "Vamos classificar quatro imagens: três fotos do `scikit-image` e um recorte **aéreo** do LandCover.ai.",
+   "en": null
+  },
+  "ace1c3fa": {
+   "type": "code",
+   "pt_sha": "ced6cf54c8a1",
+   "pt": "classes_imagenet = ImageNetInfo()\n\nimagens = {\n    \"gato\": data.chelsea(),\n    \"café\": data.coffee(),\n    \"astronauta\": data.astronaut(),\n    \"foto aérea\": io.imread(f\"{PASTA_LC}/output/{ids['test'][0]}.jpg\"),\n}\n\n# como fazer uma inferência? \n\nxdata = data.astronaut()\n\n# add o batch\nx = transformacao(Image.fromarray(xdata)).unsqueeze(0)\n\n# usamos torch no grad para evitar que calcule o gradiente, é uma maneira explicita de dizer que queremos só fazer a inferencia \nwith torch.no_grad():\n    prob = resnet50(x).softmax(dim=1)[0]\n\nprob.shape",
+   "en": null
+  },
+  "a83d8cd5": {
+   "type": "code",
+   "pt_sha": "d3ed9c861f25",
+   "pt": "fig, axes = plt.subplots(1, 4, figsize=(17, 5))\nfor ax, (nome, img) in zip(axes, imagens.items()):\n    x = transformacao(Image.fromarray(img)).unsqueeze(0)\n    with torch.no_grad():\n        prob = resnet50(x).softmax(dim=1)[0]\n    top = prob.topk(3)\n    texto = \"\\n\".join(f\"{p:.0%}  {classes_imagenet.index_to_description(int(i))[:28]}\" for p, i in zip(top.values, top.indices))\n    ax.imshow(img)\n    ax.set_title(nome, fontsize=12)\n    ax.text(0.5, -0.04, texto, transform=ax.transAxes, ha=\"center\", va=\"top\", fontsize=9.5, color=TINTA)\n    ax.axis(\"off\")\nplt.suptitle(\"ResNet-50 pré-treinada no ImageNet 1K\", y=0.98)\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "9496a117": {
+   "type": "markdown",
+   "pt_sha": "7dfeca9192b5",
+   "pt": "Para fotos do dia a dia, a ResNet-50 acerta ou chega perto: o ImageNet não tem a classe \"astronauta\", então ela\naponta o ônibus espacial ao fundo. Para a **foto aérea**, as previsões não fazem sentido: o\nImageNet tem 1.000 classes de objetos fotografados de lado (cães, xícaras, carros), e nenhuma delas é \"floresta vista\nde cima\" ou \"telhado\". \n\nÉ uma **mudança de domínio!!!** (*domain shift*).\n\nIsso significa que a ResNet-50 é inútil para imagens aéreas? **Não.** Os filtros das primeiras camadas detectam bordas,\ntexturas e cores, coisas que existem em qualquer imagem. Veja os 64 filtros 7 × 7 da primeira camada:",
+   "en": null
+  },
+  "2e43f951": {
+   "type": "code",
+   "pt_sha": "c2bce1e08226",
+   "pt": "filtros = resnet50.conv1.weight.detach()                          # (64, 3, 7, 7)\nfiltros = (filtros - filtros.amin(dim=(1, 2, 3), keepdim=True)) / (filtros.amax(dim=(1, 2, 3), keepdim=True) - filtros.amin(dim=(1, 2, 3), keepdim=True))\n\nfig, axes = plt.subplots(4, 16, figsize=(16, 4.3))\nfor ax, f in zip(axes.flat, filtros):\n    ax.imshow(f.permute(1, 2, 0))\n    ax.axis(\"off\")\nplt.suptitle(\"Os 64 filtros RGB 7 × 7 aprendidos pela 1ª camada da ResNet-50\", y=1.0)\nplt.show()",
+   "en": null
+  },
+  "32e941ce": {
+   "type": "markdown",
+   "pt_sha": "03c6618a39df",
+   "pt": "Bordas em várias direções, manchas de cor, padrões listrados: a rede **aprendeu sozinha** filtros muito parecidos com\nos da seção 1.3. Essas características genéricas são exatamente o que queremos reaproveitar. Esse é o princípio da\n**transferência de aprendizado** (*transfer learning*).\n\nNa Parte 4 vamos colocar essas características para trabalhar em um problema de segmentação de imagens aéreas.",
+   "en": null
+  },
+  "279b1cc6": {
+   "type": "markdown",
+   "pt_sha": "93d87611de26",
+   "pt": "# Parte 4 — U-Net para segmentação semântica\n\nAté aqui, todas as redes **classificaram imagens inteiras**: \"esta imagem é um 7\", \"esta imagem é um gato\". Em\nsensoriamento remoto, quase sempre queremos mais: **onde** está a floresta, **quais pixels** são água, **onde** estão\nas edificações. Isso é **segmentação semântica**: uma classe para **cada pixel**.\n\n| Tarefa | Pergunta | Saída da rede |\n|---|---|---|\n| Classificação | \"o que há nesta imagem?\" | um vetor de classes: `(lote, n_classes)` |\n| **Segmentação semântica** | \"a que classe pertence cada pixel?\" | um mapa de classes: `(lote, n_classes, H, W)` |\n\nPara isso a rede precisa fazer duas coisas que parecem contraditórias: **entender o contexto** (o que exige reduzir a\nimagem, como faz a ResNet) e **devolver a resolução original**, pixel a pixel. A U-Net resolve as duas.",
+   "en": null
+  },
+  "732ed770": {
+   "type": "markdown",
+   "pt_sha": "8b17c7598f7c",
+   "pt": "> ### 🗂️ Ficha: U-Net\n>\n> | | |\n> |---|---|\n> | **Ano** | 2015 (Ronneberger, Fischer e Brox), criada para segmentar células em imagens de microscopia |\n> | **Antiga ou nova?** | **Clássica**, mas continua no estado da arte de segmentação; é também a base dos modelos de difusão que geram imagens |\n> | **Tipo de treino** | **supervisionado**: cada pixel da imagem tem um rótulo (máscara de segmentação) |\n> | **Por que é importante** | resolveu a **segmentação semântica** (uma classe por pixel) com poucas imagens rotuladas; virou o padrão em medicina e em **sensoriamento remoto** (uso do solo, edificações, água, desmatamento, queimadas) |\n> | **Pontos fortes** | formato em **U**: o *encoder* entende **o que** há na imagem, o *decoder* recupera **onde**; as **skip connections longas** levam os detalhes finos do encoder direto ao decoder; aceita qualquer *backbone* pré-treinado como encoder |\n> | **Limitações** | precisa de máscaras rotuladas pixel a pixel (caras de produzir); o decoder pode ser pesado em imagens grandes; contexto global limitado pelo encoder convolucional |\n> | **Ainda é usada?** | **muito**: é provavelmente a arquitetura mais usada em segmentação de imagens de satélite |",
+   "en": null
+  },
+  "16bdca45": {
+   "type": "markdown",
+   "pt_sha": "ca25c4e6b949",
+   "pt": "## 4.1 A arquitetura\n\nA U-Net tem a forma de um **U**:\n\n- **Encoder** (lado esquerdo, descendo): blocos de convolução + *max pooling*. A imagem fica **menor** e mais **profunda**\n  (mais canais): a rede entende **o que** há na imagem, mas perde **onde** exatamente.\n- **Decoder** (lado direito, subindo): convoluções transpostas dobram o tamanho a cada passo até voltar à resolução original.\n- **Skip connections** (as pontes do U): o mapa de cada nível do encoder é **concatenado** ao nível correspondente do\n  decoder, devolvendo os **detalhes finos** (bordas de casas, estradas estreitas) que o pooling apagou.\n\n![unet](media/unet.png)\n\nTrês peças de código:\n\n| Peça | O que faz |\n|---|---|\n| `DuplaConv` | duas convoluções 3 × 3, cada uma com BatchNorm e ReLU: o \"tijolo\" da U-Net |\n| `nn.MaxPool2d(2)` | desce um nível: metade da altura e da largura |\n| `Subida` | `nn.ConvTranspose2d` (uma convolução que **aumenta** a imagem, com pesos aprendidos) + concatenação com a skip + `DuplaConv` |",
+   "en": null
+  },
+  "2bc145ae": {
+   "type": "code",
+   "pt_sha": "b0448c32ad71",
+   "pt": "class DuplaConv(nn.Sequential):\n    \"\"\"conv 3×3 → BatchNorm → ReLU, duas vezes. Mantém a altura e a largura.\"\"\"\n    def __init__(self, entrada, saida):\n        super().__init__(\n            nn.Conv2d(entrada, saida, 3, padding=1, bias=False), nn.BatchNorm2d(saida), nn.ReLU(inplace=True),\n            nn.Conv2d(saida, saida, 3, padding=1, bias=False), nn.BatchNorm2d(saida), nn.ReLU(inplace=True),\n        )\n\n\nclass Decoder(nn.Module):\n    \"\"\"Dobra o tamanho, concatena a skip connection do encoder e aplica uma DuplaConv.\"\"\"\n    def __init__(self, entrada, saida):\n        super().__init__()\n        self.sobe = nn.ConvTranspose2d(entrada, saida, kernel_size=2, stride=2)\n        self.conv = DuplaConv(2 * saida, saida)        # 2×: os canais que sobem + os canais da skip\n\n    def forward(self, x, skip):\n        x = self.sobe(x)\n        x = torch.cat([x, skip], dim=1)               # a skip connection da U-Net: concatenação de canais\n        return self.conv(x)\n\n\nclass UNet(nn.Module):\n    def __init__(self, canais_entrada=3, n_classes=5, base=16):\n        super().__init__()\n        c = [base, 2 * base, 4 * base, 8 * base, 16 * base]     # 16, 32, 64, 128, 256 canais\n        self.pool = nn.MaxPool2d(2)\n        self.enc1, self.enc2 = DuplaConv(canais_entrada, c[0]), DuplaConv(c[0], c[1])\n        self.enc3, self.enc4 = DuplaConv(c[1], c[2]), DuplaConv(c[2], c[3])\n        self.fundo = DuplaConv(c[3], c[4])\n        self.dec4, self.dec3 = Decoder(c[4], c[3]), Decoder(c[3], c[2])\n        self.dec2, self.dec1 = Decoder(c[2], c[1]), Decoder(c[1], c[0])\n        self.saida = nn.Conv2d(c[0], n_classes, kernel_size=1)   # um \"logit\" por classe em cada pixel\n\n    def forward(self, x, mostra=False):\n        e1 = self.enc1(x)                     # encoder: desce\n        e2 = self.enc2(self.pool(e1))\n        e3 = self.enc3(self.pool(e2))\n        e4 = self.enc4(self.pool(e3))\n        f = self.fundo(self.pool(e4))\n        d4 = self.dec4(f, e4)                 # decoder: sobe, recebendo as skips\n        d3 = self.dec3(d4, e3)\n        d2 = self.dec2(d3, e2)\n        d1 = self.dec1(d2, e1)\n        y = self.saida(d1)\n        if mostra:\n            for nome, t in [(\"entrada\", x), (\"enc1\", e1), (\"enc2\", e2), (\"enc3\", e3), (\"enc4\", e4), (\"fundo\", f),\n                            (\"dec4\", d4), (\"dec3\", d3), (\"dec2\", d2), (\"dec1\", d1), (\"saída\", y)]:\n                print(f\"{nome:<8} {str(tuple(t.shape)):<22}\")\n        return y\n\n\nunet = UNet()\nwith torch.no_grad():\n    unet(torch.zeros(1, 3, 256, 256), mostra=True)\nprint(f\"\\nparâmetros: {sum(p.numel() for p in unet.parameters()):,}  \"\n      f\"(a U-Net do artigo original, com base=64, teria {sum(p.numel() for p in UNet(base=64).parameters()):,})\")",
+   "en": null
+  },
+  "a472db9e": {
+   "type": "markdown",
+   "pt_sha": "417ddd9a3b47",
+   "pt": "Repare no formato em **U** nos números: a altura vai de 256 até 16 no fundo e volta a 256, enquanto os canais vão de 16\na 256 e voltam. A saída tem **5 canais** (um por classe) com o **mesmo tamanho da entrada**.\n\n## 4.2 Como usar uma U-Net\n\n### Os dados\n\nUsamos o LandCover.ai baixado na Parte 3: 100 ortofotos da Polônia com máscaras de 5 classes. Reduzimos as imagens\nde 512 para 256 pixels para treinar rápido.",
+   "en": null
+  },
+  "bbe793f2": {
+   "type": "code",
+   "pt_sha": "0784e7622546",
+   "pt": "NOMES_LC = [\"fundo\", \"edificação\", \"floresta\", \"água\", \"estrada\"]\nCORES_LC = [\"#d9d9d9\", \"#e34948\", \"#1baf7a\", \"#2a78d6\", \"#eda100\"]\ncmap_lc = ListedColormap(CORES_LC)\nTAMANHO = 256          # reduzimos de 512 para 256 para treinar rápido\n\ndef carrega_split(split):\n    imgs = np.stack([io.imread(f\"{PASTA_LC}/output/{i}.jpg\") for i in ids[split]])\n    mascaras = np.stack([io.imread(f\"{PASTA_LC}/output/{i}_m.png\")[..., 0] for i in ids[split]])\n    X = torch.tensor(imgs).permute(0, 3, 1, 2).float() / 255                       # (N, 3, 512, 512)\n    Y = torch.tensor(mascaras).long()                                              # (N, 512, 512)\n    X = F.interpolate(X, size=TAMANHO, mode=\"bilinear\", antialias=True)\n    Y = F.interpolate(Y[:, None].float(), size=TAMANHO, mode=\"nearest\")[:, 0].long()   # máscara: vizinho mais próximo\n    return X, Y\n\nX_tr, Y_tr = carrega_split(\"train\")\nX_te, Y_te = carrega_split(\"test\")\n# a mesma normalização usada no pré-treino da ResNet-50 (ImageNet)\nmedia, desvio = torch.tensor(config[\"mean\"])[:, None, None], torch.tensor(config[\"std\"])[:, None, None]\nnormaliza = lambda x: (x - media) / desvio\nprint(f\"treino: {tuple(X_tr.shape)} {tuple(Y_tr.shape)}   teste: {tuple(X_te.shape)}\")\n\nfrac = torch.bincount(Y_tr.flatten(), minlength=5) / Y_tr.numel()\nprint(\"fração de pixels por classe:\", {n: f\"{f:.1%}\" for n, f in zip(NOMES_LC, frac)})",
+   "en": null
+  },
+  "c9da30db": {
+   "type": "code",
+   "pt_sha": "469781c06603",
+   "pt": "fig, axes = plt.subplots(2, 5, figsize=(16, 6.8))\nfor k, idx in enumerate([0, 7, 14, 21, 35]):\n    axes[0, k].imshow(X_tr[idx].permute(1, 2, 0))\n    axes[1, k].imshow(Y_tr[idx], cmap=cmap_lc, vmin=0, vmax=4, interpolation=\"nearest\")\n    axes[0, k].axis(\"off\"); axes[1, k].axis(\"off\")\naxes[0, 0].set_title(\"imagem aérea\", loc=\"left\")\naxes[1, 0].set_title(\"máscara (rótulo de cada pixel)\", loc=\"left\")\nfor nome, cor in zip(NOMES_LC, CORES_LC):\n    axes[1, 4].scatter([], [], marker=\"s\", s=120, color=cor, label=nome)\naxes[1, 4].legend(frameon=False, loc=\"upper left\", bbox_to_anchor=(1.02, 1))\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "5d67990a": {
+   "type": "markdown",
+   "pt_sha": "41c71c75bb7c",
+   "pt": "### Da saída da rede à máscara\n\nA U-Net devolve, para cada pixel, **5 logits** (um por classe). O caminho até a máscara é o mesmo da classificação,\nsó que aplicado a cada pixel:\n\n1. `softmax` na dimensão das classes (`dim=1`) → probabilidades que somam 1 **em cada pixel**;\n2. `argmax` na mesma dimensão → a classe mais provável de cada pixel = a **máscara prevista**.\n\nA perda também é a mesma entropia cruzada da classificação, calculada em **cada pixel** e depois tirada a média. O\n`F.cross_entropy` aceita isso direto: logits `(lote, classes, H, W)` e rótulos `(lote, H, W)`.",
+   "en": null
+  },
+  "74fca2d8": {
+   "type": "code",
+   "pt_sha": "3dc35ee47b61",
+   "pt": "torch.manual_seed(0)\nunet = UNet()\nx, y = normaliza(X_tr[:4]), Y_tr[:4]\n\nwith torch.no_grad():\n    logits = unet(x)                              # (4, 5, 256, 256)\n    probs = logits.softmax(dim=1)                 # probabilidades por pixel\n    mascara = probs.argmax(dim=1)                 # (4, 256, 256): a classe de cada pixel\n    perda = F.cross_entropy(logits, y)            # média da entropia cruzada em todos os pixels\n\nprint(f\"entrada {tuple(x.shape)} → logits {tuple(logits.shape)} → máscara {tuple(mascara.shape)}\")\nprint(f\"soma das probabilidades em um pixel qualquer: {probs[0, :, 100, 100].sum():.3f}\")\nprint(f\"perda da rede ainda NÃO treinada: {perda:.3f}   (um chute uniforme entre 5 classes daria ln 5 = {np.log(5):.3f})\")\n\nfig, axes = plt.subplots(1, 3, figsize=(12, 4))\naxes[0].imshow(X_tr[0].permute(1, 2, 0)); axes[0].set_title(\"imagem\")\naxes[1].imshow(Y_tr[0], cmap=cmap_lc, vmin=0, vmax=4, interpolation=\"nearest\"); axes[1].set_title(\"rótulo real\")\naxes[2].imshow(mascara[0], cmap=cmap_lc, vmin=0, vmax=4, interpolation=\"nearest\"); axes[2].set_title(\"U-Net sem treino\")\nfor ax in axes:\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "634cb8e4": {
+   "type": "markdown",
+   "pt_sha": "405ba226b9d6",
+   "pt": "## 4.3 Treinando a U-Net do zero\n\nO loop de treino é o de sempre (como vimos aula 4), porém vamos ressaltar duas particularidades da segmentação:\n\n- a perda é calculada **em cada pixel**;\n- a **augmentation dos dados** precisa ser aplicado **igual** na imagem e na máscara. Como as fotos são vistas de cima,\n  usamos rotações de 90°: uma floresta girada continua sendo uma floresta.\n\nA função abaixo treina **só os parâmetros com `requires_grad=True`**: vamos reaproveitá-la na seção 4.4 com um\nencoder congelado. (Cerca de 1 minuto na GPU, 2–3 na CPU.)",
+   "en": null
+  },
+  "85e9a9fc": {
+   "type": "code",
+   "pt_sha": "850638740137",
+   "pt": "def treina_segmentacao(modelo, epocas=20, lote=8, lr=1e-3, nome=\"\"):\n    torch.manual_seed(0)\n    modelo = modelo.to(DEVICE)\n    otimizador = torch.optim.Adam([p for p in modelo.parameters() if p.requires_grad], lr=lr)\n    gerador = torch.Generator().manual_seed(0)\n    historico, inicio = [], time.time()\n    for epoca in range(epocas):\n        modelo.train()\n        perdas = []\n        for idx in torch.randperm(len(X_tr), generator=gerador).split(lote):\n            x, y = normaliza(X_tr[idx]), Y_tr[idx]\n            k = int(torch.randint(0, 4, (1,), generator=gerador))   #augmentation  # rotação de k × 90°, igual na imagem e na máscara\n            x, y = torch.rot90(x, k, dims=(2, 3)), torch.rot90(y, k, dims=(1, 2))\n            otimizador.zero_grad()\n            perda = F.cross_entropy(modelo(x.to(DEVICE)), y.to(DEVICE))\n            perda.backward()\n            otimizador.step()\n            perdas.append(perda.item())\n        historico.append(np.mean(perdas))\n    print(f\"{nome:<32} perda final = {historico[-1]:.3f}   ({time.time() - inicio:.0f} s)\")\n    return modelo.eval(), historico\n\n\ntorch.manual_seed(0)\nunet_zero, hist_zero = treina_segmentacao(UNet(), nome=\"U-Net do zero\")",
+   "en": null
+  },
+  "dd66447a": {
+   "type": "markdown",
+   "pt_sha": "586cec33bf8e",
+   "pt": "Vimos que podemos treinar uma Unet do zero, porém, e se utilizarmos uma rede já treinada para fazer o encoding e depois apenas treinar os parametros para o decoding??",
+   "en": null
+  },
+  "b0ff09e1": {
+   "type": "markdown",
+   "pt_sha": "ccb83da34bc9",
+   "pt": "## 4.4 U-Net com encoder pré-treinado (ResNet-50 do Hugging Face)\n\nCom apenas 70 imagens, aprender **tudo do zero** é difícil: o encoder precisa descobrir sozinho o que são bordas,\ntexturas e formas. A ideia da **transferência de aprendizado**: trocar o encoder da U-Net pela **ResNet-50 pré-treinada**\nda Parte 3, que já sabe extrair essas características, e treinar **só o decoder**.\n\nO `timm` entrega o encoder pronto com `features_only=True`: em vez da classificação, a ResNet-50 devolve os mapas de\n**5 profundidades**, exatamente os níveis que a U-Net precisa para as skip connections.\n\n```\n imagem 256×256                                                        máscara 256×256 (5 classes)\n     │                                                                        ▲\n ┌───▼──────────── ENCODER (ResNet-50 pré-treinada, congelada) ┐   ┌─── DECODER (treinado) ───┴───┐\n │  64 canais, 128×128  ─────────────── skip ───────────────────────►  concat → conv → 32 canais  │\n │  256 canais,  64×64  ─────────────── skip ───────────────────────►  concat → conv → 64 canais  │\n │  512 canais,  32×32  ─────────────── skip ───────────────────────►  concat → conv → 128 canais │\n │ 1024 canais,  16×16  ─────────────── skip ───────────────────────►  concat → conv → 256 canais │\n │ 2048 canais,   8×8   ─────────────── (fundo do U) ───────────────►  sobe (upsample) ×2        │\n └─────────────────────────────────────────────────────────────┘   └──────────────────────────────┘\n```\n\nRepare na diferença entre as duas *skip connections* que vimos nesta aula:\n\n| | ResNet | U-Net |\n|---|---|---|\n| Distância | **curta**: pula 2 ou 3 camadas | **longa**: liga o encoder ao decoder |\n| Operação | **soma** (`F(x) + x`) | **concatenação** de canais (`torch.cat`) |\n| Objetivo | o gradiente fluir em redes profundas | recuperar os **detalhes espaciais** perdidos no pooling |",
+   "en": null
+  },
+  "e53c650a": {
+   "type": "code",
+   "pt_sha": "3def416faa7a",
+   "pt": "encoder_teste = timm.create_model(\"hf-hub:timm/resnet50.a1_in1k\", pretrained=True, features_only=True)\n\nwith torch.no_grad():\n    for mapa, reducao in zip(encoder_teste(torch.zeros(1, 3, TAMANHO, TAMANHO)), encoder_teste.feature_info.reduction()):\n        print(f\"{str(tuple(mapa.shape)):<22} (1/{reducao} do tamanho)\")\ndel encoder_teste",
+   "en": null
+  },
+  "8a8001ac": {
+   "type": "code",
+   "pt_sha": "40023e1105f3",
+   "pt": "def bloco_decoder(entrada, saida):\n    return nn.Sequential(\n        nn.Conv2d(entrada, saida, 3, padding=1, bias=False), nn.BatchNorm2d(saida), nn.ReLU(inplace=True),\n        nn.Conv2d(saida, saida, 3, padding=1, bias=False), nn.BatchNorm2d(saida), nn.ReLU(inplace=True),\n    )\n\n\nclass UNetResNet50(nn.Module):\n    def __init__(self, pre_treinado=True, n_classes=5):\n        super().__init__()\n        self.encoder = timm.create_model(\"hf-hub:timm/resnet50.a1_in1k\", pretrained=pre_treinado, features_only=True)\n        for p in self.encoder.parameters():          # encoder CONGELADO: só o decoder aprende\n            p.requires_grad = False # congela o encoder \n        self.dec4 = bloco_decoder(2048 + 1024, 256)\n        self.dec3 = bloco_decoder(256 + 512, 128)\n        self.dec2 = bloco_decoder(128 + 256, 64)\n        self.dec1 = bloco_decoder(64 + 64, 32)\n        self.dec0 = bloco_decoder(32, 16)\n        self.cabeca = nn.Conv2d(16, n_classes, kernel_size=1)   # 1 canal por classe\n\n    def forward(self, x):\n        self.encoder.eval()                          # BatchNorm do encoder em modo de avaliação (congelado)\n        with torch.no_grad():\n            f1, f2, f3, f4, f5 = self.encoder(x)     # 1/2, 1/4, 1/8, 1/16, 1/32\n        sobe = lambda t: F.interpolate(t, scale_factor=2, mode=\"bilinear\", align_corners=False)\n        x = self.dec4(torch.cat([sobe(f5), f4], dim=1))   # skip connection = concatenação\n        x = self.dec3(torch.cat([sobe(x), f3], dim=1))\n        x = self.dec2(torch.cat([sobe(x), f2], dim=1))\n        x = self.dec1(torch.cat([sobe(x), f1], dim=1))\n        x = self.dec0(sobe(x))\n        return self.cabeca(x)                         # (lote, 5, 256, 256): um \"logit\" por classe e por pixel\n\n\ntorch.manual_seed(0)\nunet50 = UNetResNet50()\ntreinaveis = sum(p.numel() for p in unet50.parameters() if p.requires_grad)\ncongelados = sum(p.numel() for p in unet50.parameters() if not p.requires_grad)\nprint(f\"encoder congelado: {congelados / 1e6:.1f} M parâmetros | decoder treinável: {treinaveis / 1e6:.1f} M parâmetros\")\nunet_pre, hist_pre = treina_segmentacao(unet50, nome=\"U-Net + ResNet-50 pré-treinada\")",
+   "en": null
+  },
+  "cc22621c": {
+   "type": "markdown",
+   "pt_sha": "fe5ef6b05425",
+   "pt": "## 4.5 Avaliação no teste\n\nEm segmentação, a métrica mais usada é o **IoU** (*Intersection over Union*) de cada classe: a área onde previsão e\nrótulo concordam, dividida pela área total que qualquer um dos dois marcou. O **mIoU** é a média entre as classes.\nA acurácia por pixel engana: um modelo que chuta \"fundo\" em tudo já acerta ~60% dos pixels.\n\n$$\\text{IoU}_c = \\frac{|\\text{previsto}_c \\cap \\text{real}_c|}{|\\text{previsto}_c \\cup \\text{real}_c|}$$",
+   "en": null
+  },
+  "4ec2e572": {
+   "type": "code",
+   "pt_sha": "3cff5b981320",
+   "pt": "@torch.no_grad()\ndef prediz(modelo, X):\n    return torch.cat([modelo(normaliza(X[i:i + 5]).to(DEVICE)).argmax(dim=1).cpu() for i in range(0, len(X), 5)])\n\ndef iou_por_classe(pred, real):\n    return [((pred == c) & (real == c)).sum().item() / max(((pred == c) | (real == c)).sum().item(), 1) for c in range(5)]\n\nmodelos_seg = {\"U-Net do zero\": unet_zero, \"U-Net + ResNet-50 pré-treinada\": unet_pre}\npredicoes = {nome: prediz(m, X_te) for nome, m in modelos_seg.items()}\navaliacao = pd.DataFrame({nome: iou_por_classe(p, Y_te) + [(p == Y_te).float().mean().item()] for nome, p in predicoes.items()},\n                         index=[f\"IoU {c}\" for c in NOMES_LC] + [\"acurácia por pixel\"])\navaliacao.loc[\"mIoU\"] = avaliacao.iloc[:5].mean()\navaliacao.round(3)",
+   "en": null
+  },
+  "ab28971f": {
+   "type": "code",
+   "pt_sha": "7cb3e6dc04c9",
+   "pt": "cores_modelos = {\"U-Net do zero\": LARANJA, \"U-Net + ResNet-50 pré-treinada\": AZUL}\nfig, axes = plt.subplots(1, 2, figsize=(14, 4), width_ratios=[1, 1.4])\nfor nome, hist in [(\"U-Net do zero\", hist_zero), (\"U-Net + ResNet-50 pré-treinada\", hist_pre)]:\n    axes[0].plot(range(1, len(hist) + 1), hist, color=cores_modelos[nome], lw=2, marker=\"o\", ms=3, label=nome)\naxes[0].set(xlabel=\"época\", ylabel=\"perda de treino\", title=\"Treino\")\naxes[0].legend(frameon=False)\n\nious = avaliacao.loc[[f\"IoU {c}\" for c in NOMES_LC]]\ny = np.arange(5)\nfor desloc, nome in [(0.2, \"U-Net + ResNet-50 pré-treinada\"), (-0.2, \"U-Net do zero\")]:\n    axes[1].barh(y + desloc, ious[nome], height=0.38, color=cores_modelos[nome], label=nome)\n    for yy, v in enumerate(ious[nome]):\n        axes[1].text(v + 0.01, yy + desloc, f\"{v:.2f}\", va=\"center\", fontsize=9, color=TINTA)\naxes[1].set(yticks=y, yticklabels=NOMES_LC, xlim=(0, 1.08), xlabel=\"IoU no teste\", title=\"IoU por classe (15 imagens de teste)\")\naxes[1].invert_yaxis()\naxes[1].grid(axis=\"y\", visible=False)\naxes[1].legend(frameon=False, loc=\"lower right\")\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "73547103": {
+   "type": "code",
+   "pt_sha": "1b9f89ed1e32",
+   "pt": "fig, axes = plt.subplots(3, 4, figsize=(14, 10.5))\nfor linha, idx in enumerate([1, 6, 12]):\n    paineis = [(X_te[idx].permute(1, 2, 0), \"imagem\"), (Y_te[idx], \"rótulo real\")] + \\\n              [(predicoes[nome][idx], nome) for nome in modelos_seg]\n    for ax, (mapa, titulo) in zip(axes[linha], paineis):\n        if titulo == \"imagem\":\n            ax.imshow(mapa)\n        else:\n            ax.imshow(mapa, cmap=cmap_lc, vmin=0, vmax=4, interpolation=\"nearest\")\n        ax.axis(\"off\")\n        if linha == 0:\n            ax.set_title(titulo)\nfor nome, cor in zip(NOMES_LC, CORES_LC):\n    axes[0, 3].scatter([], [], marker=\"s\", s=120, color=cor, label=nome)\naxes[0, 3].legend(frameon=False, loc=\"upper left\", bbox_to_anchor=(1.02, 1))\nplt.tight_layout()\nplt.show()",
+   "en": null
+  },
+  "5932719d": {
+   "type": "markdown",
+   "pt_sha": "7d8f199e9abf",
+   "pt": "**Leitura:**\n\n- A **U-Net do zero**, com só 70 imagens, aprende o básico: separa **floresta** de **fundo**, mas praticamente não\n  encontra água nem estradas (mIoU por volta de 0,25). Às vezes confunde texturas: na última linha, um pomar vira floresta.\n- Trocando o encoder pela **ResNet-50 pré-treinada**, **sem treinar o encoder**, o mIoU **dobra** (por volta de 0,5):\n  floresta e água ficam bem mapeadas, e as estradas começam a aparecer. A perda de treino também cai mais rápido.\n- O que mudou não foi a quantidade de dados nem o decoder, e sim o **ponto de partida**: o encoder já sabia extrair bordas\n  e texturas aprendidas em 1,2 milhão de fotos.\n- As **edificações** (~1% dos pixels) ficam de fora nos dois modelos: em 256 × 256 as casas viram poucos pixels, e a perda\n  é dominada pelo fundo. Para melhorar: descongelar o encoder (*fine-tuning*), usar 512 × 512, mais épocas e ponderar a\n  perda pelas classes raras (exercícios).",
+   "en": null
+  },
+  "da5ab00b": {
+   "type": "markdown",
+   "pt_sha": "e9e015e24ecb",
+   "pt": "# Resumo\n\n| Arquitetura | Ano | Era | Tipo de treino | Ideia-chave | Ponto fraco |\n|---|---|---|---|---|---|\n| CNN / LeNet-5 | 1998 | antiga | supervisionado | filtros aprendidos, pesos compartilhados | contexto local |\n| AlexNet | 2012 | antiga | supervisionado (ImageNet) | profundidade + GPU + ReLU | pesada, ad hoc |\n| VGG | 2014 | antiga | supervisionado (ImageNet) | empilhar convoluções 3 × 3 | 138 M parâmetros, para de melhorar com mais camadas |\n| ResNet | 2015 | clássica, muito usada | supervisionado (ImageNet) | **skip connections** (soma) | ainda é local |\n| U-Net | 2015 | clássica, muito usada | supervisionado (máscaras) | encoder-decoder + skips longas (concatenação) | precisa de máscaras rotuladas |\n\n- **Convolução**: um filtro pequeno, com os mesmos pesos em toda a imagem.\n- **CNN**: blocos de convolução e pooling (o que enxerga) + camadas densas ou GAP (o que decide).\n- **ResNet**: a soma `F(x) + x` permite redes com dezenas ou centenas de camadas.\n- **Hugging Face**: modelos e datasets pré-treinados prontos para usar; transferência de aprendizado.\n- **U-Net**: segmentação pixel a pixel; com um encoder pré-treinado, funciona com poucas imagens rotuladas.\n\n### Exercícios\n\n1. Na seção 1.3, crie um kernel 3 × 3 que detecte bordas **diagonais**. Teste na foto.\n2. No experimento da seção 2.4, aumente para 40 blocos (82 camadas). A rede residual ainda treina? E a comum?\n3. Na `UNet` da seção 4.1, remova as skip connections (passe um tensor de zeros no lugar de `skip`). O que acontece com\n   as bordas das classes nas previsões?\n4. Na U-Net com ResNet-50, **descongele** o último estágio do encoder e treine de novo (*fine-tuning*). O mIoU melhora?\n5. Use `F.cross_entropy(..., weight=pesos)` com pesos maiores para edificação e estrada. O IoU dessas classes melhora?\n\nOs **embeddings** e a redução de dimensionalidade (PCA, t-SNE, UMAP) ficam para a aula 8 (`dl8_embeddings.ipynb`).",
+   "en": null
+  }
+ }
+}

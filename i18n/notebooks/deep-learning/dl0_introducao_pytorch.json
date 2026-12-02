@@ -1,0 +1,501 @@
+{
+ "source": "deep-learning/dl0_introducao_pytorch.ipynb",
+ "cells": {
+  "64aa5150": {
+   "type": "markdown",
+   "pt_sha": "355db88eabcb",
+   "pt": "# Deep Learning 0 \n\n##  Introdução ao PyTorch\n\nLink Colab\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/deep-learning/dl0_introducao_pytorch.ipynb)\n\nAntes de construir redes neurais, precisamos conhecer a ferramenta e o \"material\" com que elas trabalham.\n\nO **PyTorch** é a biblioteca de Deep Learning mais usada na pesquisa e cada vez mais na indústria. Ela oferece\ntrês coisas:\n\n1. **Tensors**: arrays multidimensionais, parecidos com os do NumPy, que também rodam em **GPU**;\n2. ***Autograd***: cálculo automático de derivadas (veremos na aula 2);\n3. **Blocos de redes neurais** prontos (`torch.nn`): camadas, funções de ativação, perdas, otimizadores.\n\n**Roteiro desta aula**\n\n1. O que é um tensor\n2. Dimensões: escalar, vetor, matriz e além\n3. Um tensor 2D e um tensor 3D na prática\n4. Imagens como tensores: binária (1 canal) e colorida (3 canais)\n5. O perceptron: o neurônio mais simples\n6. Um MLP aprendendo um polinômio de grau 5",
+   "en": "# Deep Learning 0\n\n##  Introduction to PyTorch\n\nColab link\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/deep-learning/dl0_introducao_pytorch.ipynb)\n\nBefore building neural networks, we need to get to know the tool and the \"material\" they work with.\n\n**PyTorch** is the most widely used deep learning library in research, and increasingly in industry. It offers\nthree things:\n\n1. **Tensors**: multidimensional arrays, similar to NumPy's, that also run on a **GPU**;\n2. ***Autograd***: automatic computation of derivatives (we'll see it in class 2);\n3. Ready-made **neural network building blocks** (`torch.nn`): layers, activation functions, losses, optimizers.\n\n**Plan for this class**\n\n1. What a tensor is\n2. Dimensions: scalar, vector, matrix and beyond\n3. A 2D tensor and a 3D tensor in practice\n4. Images as tensors: binary (1 channel) and color (3 channels)\n5. The perceptron: the simplest neuron\n6. An MLP learning a degree-5 polynomial"
+  },
+  "19e8264f": {
+   "type": "code",
+   "pt_sha": "7534b67d2647",
+   "pt": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom matplotlib.patches import Rectangle, Circle, FancyArrowPatch\nimport torch\nimport torch.nn as nn\n\n\nAZUL, LARANJA, VERDE, CINZA, TINTA = \"#2a78d6\", \"#eb6834\", \"#1baf7a\", \"#898781\", \"#52514e\"\nplt.rcParams.update({\n    \"axes.spines.top\": False, \"axes.spines.right\": False,\n    \"axes.edgecolor\": CINZA, \"axes.labelcolor\": TINTA,\n    \"xtick.color\": TINTA, \"ytick.color\": TINTA,\n    \"axes.grid\": True, \"grid.color\": \"#e6e5e1\", \"figure.dpi\": 110,\n})\n\ntorch.manual_seed(42)\nprint(f\"PyTorch {torch.__version__}\")\nprint(f\"GPU (CUDA) disponível? {torch.cuda.is_available()}\")",
+   "subs": [
+    [
+     "f\"GPU (CUDA) disponível?",
+     "f\"GPU (CUDA) available?"
+    ]
+   ]
+  },
+  "17cb9c5f": {
+   "type": "markdown",
+   "pt_sha": "dde3d56a18ab",
+   "pt": "## 1. O que é um tensor?\n\nUm **tensor** é uma coleção de números organizada em uma grade com qualquer número de **dimensões** (também\nchamadas de **eixos**). Todo dado que entra em uma rede neural (uma tabela, uma imagem, um vídeo, uma série\ntemporal) vira um tensor, e todos os pesos da rede também são tensores.\n\nCriar um tensor é parecido com criar um array do NumPy:",
+   "en": "## 1. What is a tensor?\n\nA **tensor** is a collection of numbers organized in a grid with any number of **dimensions** (also\ncalled **axes**). All data that goes into a neural network (a table, an image, a video, a time\nseries) becomes a tensor, and all of the network's weights are tensors too.\n\nCreating a tensor is similar to creating a NumPy array:"
+  },
+  "ee41a723": {
+   "type": "code",
+   "pt_sha": "ef719092aaac",
+   "pt": "t = torch.tensor([[1.0, 2.0, 3.0],\n                  [4.0, 5.0, 6.0]])\nprint(t)\nprint()\nprint(f\"shape  (formato):            {t.shape}\")\nprint(f\"ndim   (nº de dimensões):    {t.ndim}\")\nprint(f\"numel  (nº de elementos):    {t.numel()}\")\nprint(f\"dtype  (tipo dos números):   {t.dtype}\")\nprint(f\"device (onde está guardado): {t.device}\")",
+   "subs": [
+    [
+     "\"shape  (formato):            ",
+     "\"shape  (shape):              "
+    ],
+    [
+     "\"ndim   (nº de dimensões):    ",
+     "\"ndim   (no. of dimensions):  "
+    ],
+    [
+     "\"numel  (nº de elementos):    ",
+     "\"numel  (no. of elements):    "
+    ],
+    [
+     "\"dtype  (tipo dos números):   ",
+     "\"dtype  (number type):        "
+    ],
+    [
+     "\"device (onde está guardado): ",
+     "\"device (where it lives):     "
+    ]
+   ]
+  },
+  "26d43bac": {
+   "type": "markdown",
+   "pt_sha": "fc2356638e89",
+   "pt": "Os quatro atributos que você vai consultar o tempo todo:\n\n| Atributo | O que diz | Por que importa |\n|---|---|---|\n| `shape` | o tamanho de cada dimensão | a maioria dos erros em Deep Learning é de formato incompatível |\n| `ndim` | quantas dimensões | escalar = 0, vetor = 1, matriz = 2, ... |\n| `dtype` | tipo dos números (`float32`, `int64`, `uint8`, ...) | redes trabalham com `float32`; rótulos de classe com `int64` |\n| `device` | `cpu` ou `cuda` (GPU) | dois tensores só operam juntos se estiverem no mesmo lugar |\n\nTensores e arrays do NumPy se convertem facilmente:",
+   "en": "The four attributes you'll check all the time:\n\n| Attribute | What it tells you | Why it matters |\n|---|---|---|\n| `shape` | the size of each dimension | most deep learning errors are shape mismatches |\n| `ndim` | how many dimensions | scalar = 0, vector = 1, matrix = 2, ... |\n| `dtype` | the number type (`float32`, `int64`, `uint8`, ...) | networks work with `float32`; class labels with `int64` |\n| `device` | `cpu` or `cuda` (GPU) | two tensors can only be combined if they're in the same place |\n\nTensors and NumPy arrays convert easily:"
+  },
+  "b82c8cde": {
+   "type": "code",
+   "pt_sha": "987bb3d133c0",
+   "pt": "a = np.array([1, 2, 3])\nt_de_numpy = torch.from_numpy(a)           # NumPy -> PyTorch\nvolta_para_numpy = t_de_numpy.numpy()      # PyTorch -> NumPy\nprint(t_de_numpy, type(t_de_numpy))\nprint(volta_para_numpy, type(volta_para_numpy))\n\n# mover para a GPU, se houver uma (no Colab: Ambiente de execução → Alterar o tipo → GPU)\ndevice = \"cuda\" if torch.cuda.is_available() else \"cpu\"\nprint(f\"\\ntensor no dispositivo: {t.to(device).device}\")",
+   "subs": [
+    [
+     "# mover para a GPU, se houver uma (no Colab: Ambiente de execução → Alterar o tipo → GPU)",
+     "# move to the GPU, if there is one (on Colab: Runtime → Change runtime type → GPU)"
+    ],
+    [
+     "\"\\ntensor no dispositivo:",
+     "\"\\ntensor on device:"
+    ]
+   ]
+  },
+  "9b29ebfc": {
+   "type": "markdown",
+   "pt_sha": "0cef2efb55a9",
+   "pt": "## 2. Dimensões: escalar, vetor, matriz e além\n\nO número de dimensões é o número de **índices** necessários para chegar a um único número:\n\n| ndim | Nome | Exemplo de `shape` | Exemplo de dado |\n|---|---|---|---|\n| 0 | escalar | `()` | a temperatura de hoje |\n| 1 | vetor | `(4,)` | as 4 variáveis de uma amostra |\n| 2 | matriz | `(3, 4)` | uma tabela: 3 linhas × 4 colunas; uma imagem em tons de cinza |\n| 3 | tensor 3D | `(3, 3, 4)` | uma imagem colorida (canais × altura × largura) |\n| 4 | tensor 4D | `(64, 3, 28, 28)` | um **lote** de 64 imagens coloridas |",
+   "en": "## 2. Dimensions: scalar, vector, matrix and beyond\n\nThe number of dimensions is the number of **indices** needed to reach a single number:\n\n| ndim | Name | Example `shape` | Example data |\n|---|---|---|---|\n| 0 | scalar | `()` | today's temperature |\n| 1 | vector | `(4,)` | the 4 variables of one sample |\n| 2 | matrix | `(3, 4)` | a table: 3 rows × 4 columns; a grayscale image |\n| 3 | 3D tensor | `(3, 3, 4)` | a color image (channels × height × width) |\n| 4 | 4D tensor | `(64, 3, 28, 28)` | a **batch** of 64 color images |"
+  },
+  "a43f3bfd": {
+   "type": "code",
+   "pt_sha": "b5c56fbed012",
+   "pt": "def desenha_grade(ax, valores, x0=0.0, y0=0.0, cor=AZUL, alpha=0.25, tamanho=1.0, texto=True):\n    \"\"\"Desenha uma matriz como uma grade de células, com o canto superior esquerdo em (x0, y0).\"\"\"\n    valores = np.atleast_2d(valores)\n    linhas, colunas = valores.shape\n    for i in range(linhas):\n        for j in range(colunas):\n            x, y = x0 + j * tamanho, y0 - (i + 1) * tamanho\n            ax.add_patch(Rectangle((x, y), tamanho, tamanho, facecolor=cor, alpha=alpha, edgecolor=TINTA, lw=1))\n            if texto:\n                ax.text(x + tamanho / 2, y + tamanho / 2, f\"{valores[i, j]:g}\", ha=\"center\", va=\"center\",\n                        color=TINTA, fontsize=10)\n\nescalar = torch.tensor(7)\nvetor = torch.tensor([3, 1, 4, 1])\nmatriz = torch.arange(12).reshape(3, 4)\ntensor3d = torch.arange(36).reshape(3, 3, 4)\n\nfig, axes = plt.subplots(1, 4, figsize=(17, 4.2), width_ratios=[0.6, 1.3, 1.3, 1.8])\ndesenha_grade(axes[0], escalar.numpy(), 0, 1, cor=\"#cde2fb\", alpha=1)\ndesenha_grade(axes[1], vetor.numpy(), 0, 1, cor=\"#cde2fb\", alpha=1)\ndesenha_grade(axes[2], matriz.numpy(), 0, 3, cor=\"#cde2fb\", alpha=1)\nfor k, cor in zip(range(2, -1, -1), [\"#bfe9d8\", \"#f9d0bf\", \"#cde2fb\"]):   # desenha do fundo para a frente\n    desenha_grade(axes[3], tensor3d[k].numpy(), 0.6 * k, 3 + 0.6 * k, cor=cor, alpha=1, texto=(k == 0))\n\ntitulos = [f\"Escalar (0D)\\nshape {tuple(escalar.shape)}\", f\"Vetor (1D)\\nshape {tuple(vetor.shape)}\",\n           f\"Matriz (2D)\\nshape {tuple(matriz.shape)}\", f\"Tensor 3D\\nshape {tuple(tensor3d.shape)}\"]\nlimites = [(-0.3, 1.3, -0.3, 1.3), (-0.3, 4.3, -0.3, 1.3), (-0.3, 4.3, -0.3, 3.3), (-0.3, 5.7, -0.3, 4.6)]\nfor ax, titulo, (x0, x1, y0, y1) in zip(axes, titulos, limites):\n    ax.set(xlim=(x0, x1), ylim=(y0, y1), title=titulo)\n    ax.set_aspect(\"equal\")\n    ax.axis(\"off\")\naxes[2].annotate(\"\", xy=(4.15, 0), xytext=(4.15, 3), arrowprops={\"arrowstyle\": \"->\", \"color\": TINTA})\naxes[2].text(4.25, 1.5, \"dim 0\\n(linhas)\", va=\"center\", fontsize=9, color=TINTA)\naxes[2].annotate(\"\", xy=(4, -0.2), xytext=(0, -0.2), arrowprops={\"arrowstyle\": \"->\", \"color\": TINTA})\naxes[2].text(2, -0.45, \"dim 1 (colunas)\", ha=\"center\", va=\"top\", fontsize=9, color=TINTA)\naxes[3].text(2.8, 4.45, \"dim 0: 3 camadas empilhadas\", ha=\"center\", fontsize=9, color=TINTA)\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "\"\"\"Desenha uma matriz como uma grade de células, com o canto superior esquerdo em (x0, y0).\"\"\"",
+     "\"\"\"Draws a matrix as a grid of cells, with the upper-left corner at (x0, y0).\"\"\""
+    ],
+    [
+     "# desenha do fundo para a frente",
+     "# draw from back to front"
+    ],
+    [
+     "f\"Escalar (0D)\\nshape",
+     "f\"Scalar (0D)\\nshape"
+    ],
+    [
+     "f\"Vetor (1D)\\nshape",
+     "f\"Vector (1D)\\nshape"
+    ],
+    [
+     "f\"Matriz (2D)\\nshape",
+     "f\"Matrix (2D)\\nshape"
+    ],
+    [
+     "\"dim 0\\n(linhas)\"",
+     "\"dim 0\\n(rows)\""
+    ],
+    [
+     "\"dim 1 (colunas)\"",
+     "\"dim 1 (columns)\""
+    ],
+    [
+     "\"dim 0: 3 camadas empilhadas\"",
+     "\"dim 0: 3 stacked layers\""
+    ]
+   ]
+  },
+  "718cbedb": {
+   "type": "markdown",
+   "pt_sha": "61c18ea7b7fb",
+   "pt": "## 3. Tensores 2D e 3D na prática\n\n### Um tensor 2D: uma tabela\n\nImagine a temperatura máxima (°C) de 3 cidades em 4 dias. A **dimensão 0** são as cidades (linhas) e a\n**dimensão 1** são os dias (colunas).",
+   "en": "## 3. 2D and 3D tensors in practice\n\n### A 2D tensor: a table\n\nImagine the maximum temperature (°C) of 3 cities over 4 days. **Dimension 0** is the cities (rows) and\n**dimension 1** is the days (columns)."
+  },
+  "fa30d371": {
+   "type": "code",
+   "pt_sha": "6d3a7c29d465",
+   "pt": "temperaturas = torch.tensor([[31.0, 29.5, 33.2, 30.1],    # Santos\n                             [27.4, 26.8, 28.0, 25.9],    # São Paulo\n                             [35.1, 34.7, 36.3, 35.8]])   # Cuiabá\nprint(f\"shape: {tuple(temperaturas.shape)}  → 3 cidades × 4 dias\\n\")\n\nprint(f\"temperaturas[0]       = {temperaturas[0]}   ← linha 0: Santos, os 4 dias\")\nprint(f\"temperaturas[:, 2]    = {temperaturas[:, 2]}   ← coluna 2: as 3 cidades no 3º dia\")\nprint(f\"temperaturas[2, 3]    = {temperaturas[2, 3].item():.1f}                                 ← um único número: Cuiabá, 4º dia\")",
+   "subs": [
+    [
+     "→ 3 cidades × 4 dias\\n\"",
+     "→ 3 cities × 4 days\\n\""
+    ],
+    [
+     "← linha 0: Santos, os 4 dias",
+     "← row 0: Santos, all 4 days"
+    ],
+    [
+     "← coluna 2: as 3 cidades no 3º dia",
+     "← column 2: the 3 cities on day 3"
+    ],
+    [
+     "← um único número: Cuiabá, 4º dia",
+     "← a single number: Cuiabá, day 4"
+    ]
+   ]
+  },
+  "67412e24": {
+   "type": "markdown",
+   "pt_sha": "278ffd27d9f6",
+   "pt": "Muitas operações recebem um argumento `dim`: ele diz **qual dimensão desaparece** no resultado.\n\n- `dim=0` percorre as linhas → resultado por **coluna** (média de cada dia, entre as cidades)\n- `dim=1` percorre as colunas → resultado por **linha** (média de cada cidade, entre os dias)",
+   "en": "Many operations take a `dim` argument: it says **which dimension disappears** in the result.\n\n- `dim=0` runs over the rows → result per **column** (mean of each day, across cities)\n- `dim=1` runs over the columns → result per **row** (mean of each city, across days)"
+  },
+  "2a8e27bb": {
+   "type": "code",
+   "pt_sha": "7a11b1cc57ff",
+   "pt": "print(f\"média por dia    (dim=0): {temperaturas.mean(dim=0)}   shape {tuple(temperaturas.mean(dim=0).shape)}\")\nprint(f\"média por cidade (dim=1): {temperaturas.mean(dim=1)}          shape {tuple(temperaturas.mean(dim=1).shape)}\")\nprint(f\"média geral:              {temperaturas.mean():.2f}                          shape {tuple(temperaturas.mean().shape)}\")",
+   "subs": [
+    [
+     "\"média por dia    (dim=0):",
+     "\"mean per day     (dim=0):"
+    ],
+    [
+     "\"média por cidade (dim=1):",
+     "\"mean per city    (dim=1):"
+    ],
+    [
+     "\"média geral:              ",
+     "\"overall mean:             "
+    ]
+   ]
+  },
+  "2b70c9be": {
+   "type": "markdown",
+   "pt_sha": "acf40ba87261",
+   "pt": "### Um tensor 3D: várias tabelas empilhadas\n\nAgora a temperatura das 3 cidades em 4 dias, para **2 semanas**. Basta empilhar duas tabelas: a nova\ndimensão 0 são as semanas.",
+   "en": "### A 3D tensor: several stacked tables\n\nNow the temperature of the 3 cities over 4 days, for **2 weeks**. We just stack two tables: the new\ndimension 0 is the weeks."
+  },
+  "2da18288": {
+   "type": "code",
+   "pt_sha": "c63f962c2158",
+   "pt": "semana2 = temperaturas + torch.randn(3, 4)          # a 2ª semana: valores parecidos com ruído\nduas_semanas = torch.stack([temperaturas, semana2])  # empilha ao longo de uma nova dimensão 0\nprint(f\"shape: {tuple(duas_semanas.shape)}  → 2 semanas × 3 cidades × 4 dias\\n\")\n\nprint(f\"duas_semanas[1].shape        = {tuple(duas_semanas[1].shape)}    a 2ª semana inteira (uma tabela)\")\nprint(f\"duas_semanas[:, 0].shape     = {tuple(duas_semanas[:, 0].shape)}    Santos nas 2 semanas\")\nprint(f\"duas_semanas[1, 2, 0]        = {duas_semanas[1, 2, 0]:.1f}      Cuiabá, 2ª semana, 1º dia\")\nprint(f\"média por semana (dim=(1,2)) = {duas_semanas.mean(dim=(1, 2))}\")",
+   "subs": [
+    [
+     "# a 2ª semana: valores parecidos com ruído",
+     "# week 2: similar values with noise"
+    ],
+    [
+     "# empilha ao longo de uma nova dimensão 0",
+     "# stack along a new dimension 0"
+    ],
+    [
+     "→ 2 semanas × 3 cidades × 4 dias\\n\"",
+     "→ 2 weeks × 3 cities × 4 days\\n\""
+    ],
+    [
+     "a 2ª semana inteira (uma tabela)",
+     "the whole of week 2 (a table)"
+    ],
+    [
+     "Santos nas 2 semanas",
+     "Santos over the 2 weeks"
+    ],
+    [
+     "Cuiabá, 2ª semana, 1º dia",
+     "Cuiabá, week 2, day 1"
+    ],
+    [
+     "\"média por semana (dim=(1,2)) =",
+     "\"mean per week (dim=(1,2))    ="
+    ]
+   ]
+  },
+  "1f965499": {
+   "type": "markdown",
+   "pt_sha": "3a3ceab60862",
+   "pt": "**Mudar o formato** sem mudar os dados é muito comum. `reshape` reorganiza os mesmos números em outra\ngrade; `flatten` achata tudo em um vetor. A única regra: o número total de elementos não muda.",
+   "en": "**Changing the shape** without changing the data is very common. `reshape` rearranges the same numbers into another\ngrid; `flatten` squashes everything into a vector. The only rule: the total number of elements doesn't change."
+  },
+  "036f5be7": {
+   "type": "code",
+   "pt_sha": "e5ea58c7b82b",
+   "pt": "x = torch.arange(24)\nprint(f\"original:          {tuple(x.shape)}\")\nprint(f\"reshape(2, 3, 4):  {tuple(x.reshape(2, 3, 4).shape)}\")\nprint(f\"reshape(6, -1):    {tuple(x.reshape(6, -1).shape)}\")\nprint(f\"flatten de (2,3,4): {tuple(x.reshape(2, 3, 4).flatten().shape)}\")",
+   "subs": [
+    [
+     "\"flatten de (2,3,4):",
+     "\"flatten of (2,3,4):"
+    ]
+   ]
+  },
+  "bf9707b8": {
+   "type": "markdown",
+   "pt_sha": "b60e25422ebc",
+   "pt": "## 4. Imagens como tensores\n\n### Imagem binária, 1 canal\n\nUma imagem em preto e branco é uma **matriz** de pixels: 1 = pixel aceso, 0 = apagado. No PyTorch, imagens\nseguem a convenção **`(C, H, W)`**: canais, altura, largura. Uma imagem binária tem **1 canal**, então o\nformato é `(1, H, W)`.\n\nVamos desenhar à mão um dígito \"7\" em uma grade de 8 × 8:",
+   "en": "## 4. Images as tensors\n\n### Binary image, 1 channel\n\nA black-and-white image is a **matrix** of pixels: 1 = pixel on, 0 = off. In PyTorch, images\nfollow the **`(C, H, W)`** convention: channels, height, width. A binary image has **1 channel**, so its\nshape is `(1, H, W)`.\n\nLet's draw a digit \"7\" by hand on an 8 × 8 grid:"
+  },
+  "4eae8060": {
+   "type": "code",
+   "pt_sha": "869175cc9472",
+   "pt": "sete = torch.tensor([[0, 0, 0, 0, 0, 0, 0, 0],\n                     [0, 1, 1, 1, 1, 1, 1, 0],\n                     [0, 0, 0, 0, 0, 1, 1, 0],\n                     [0, 0, 0, 0, 1, 1, 0, 0],\n                     [0, 0, 0, 1, 1, 0, 0, 0],\n                     [0, 0, 0, 1, 1, 0, 0, 0],\n                     [0, 0, 1, 1, 0, 0, 0, 0],\n                     [0, 0, 0, 0, 0, 0, 0, 0]], dtype=torch.float32).unsqueeze(0)   # (8, 8) → (1, 8, 8)\n\nprint(f\"shape: {tuple(sete.shape)}  (canais, altura, largura)\")\nprint(f\"valores únicos: {sete.unique().tolist()}\")\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 4.5))\naxes[0].imshow(sete[0], cmap=\"gray_r\", vmin=0, vmax=1)\naxes[0].set_title(\"como vemos\")\nfor i in range(8):\n    for j in range(8):\n        v = int(sete[0, i, j])\n        axes[1].add_patch(Rectangle((j, 7 - i), 1, 1, facecolor=TINTA if v else \"white\", edgecolor=CINZA))\n        axes[1].text(j + 0.5, 7.5 - i, v, ha=\"center\", va=\"center\", color=\"white\" if v else TINTA)\naxes[1].set(xlim=(0, 8), ylim=(0, 8), title=\"como o computador vê: sete[0]\")\naxes[1].set_aspect(\"equal\")\nfor ax in axes:\n    ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)\naxes[0].axis(\"off\")\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "(canais, altura, largura)\")",
+     "(channels, height, width)\")"
+    ],
+    [
+     "f\"valores únicos:",
+     "f\"unique values:"
+    ],
+    [
+     "set_title(\"como vemos\")",
+     "set_title(\"how we see it\")"
+    ],
+    [
+     "title=\"como o computador vê: sete[0]\"",
+     "title=\"how the computer sees it: sete[0]\""
+    ]
+   ]
+  },
+  "5574e0e6": {
+   "type": "markdown",
+   "pt_sha": "bca1e2ea9009",
+   "pt": "### Imagem colorida, 3 canais (RGB)\n\nUma imagem colorida tem **3 canais**: vermelho (R), verde (G) e azul (B). Cada canal é uma matriz com a\nintensidade daquela cor, de 0 a 1. O formato fica `(3, H, W)`: um **tensor 3D**. A cor de cada pixel é a\nmistura dos três canais: vermelho + verde = amarelo, os três no máximo = branco.\n\nVamos montar uma imagem de 8 × 8 com quatro quadrados coloridos:",
+   "en": "### Color image, 3 channels (RGB)\n\nA color image has **3 channels**: red (R), green (G) and blue (B). Each channel is a matrix with the\nintensity of that color, from 0 to 1. The shape is `(3, H, W)`: a **3D tensor**. The color of each pixel is the\nmix of the three channels: red + green = yellow, all three at maximum = white.\n\nLet's build an 8 × 8 image with four colored squares:"
+  },
+  "63cf52d0": {
+   "type": "code",
+   "pt_sha": "e9d62142817f",
+   "pt": "rgb = torch.zeros(3, 8, 8)            # (canais, altura, largura), tudo preto\nrgb[0, :4, :4] = 1.0                  # canto superior esquerdo: só vermelho         vermelho\nrgb[1, :4, 4:] = 1.0                  # canto superior direito: só verde             verde\nrgb[2, 4:, :4] = 1.0                  # canto inferior esquerdo: só azul             amarelo\nrgb[1, 4:, 4:] = 1.0\nrgb[:, 3:5, 3:5] = 1.0                # centro: os três canais no máximo            branco\n\nprint(f\"shape: {tuple(rgb.shape)}   (canais, altura, largura)\")\n\nfig, axes = plt.subplots(1, 4, figsize=(15, 4))\nfor ax, c, nome, cmap in zip(axes, range(3), [\"canal R (vermelho)\", \"canal G (verde)\", \"canal B (azul)\"],\n                             [\"Reds\", \"Greens\", \"Blues\"]):\n    ax.imshow(rgb[c], cmap=cmap, vmin=0, vmax=1)\n    ax.set_title(f\"{nome}\\nrgb[{c}], shape {tuple(rgb[c].shape)}\")\n# o matplotlib espera (H, W, C): permute reordena as dimensões\naxes[3].imshow(rgb.permute(1, 2, 0))\naxes[3].set_title(f\"imagem combinada\\nrgb.permute(1, 2, 0), shape {tuple(rgb.permute(1, 2, 0).shape)}\")\nfor ax in axes:\n    ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# (canais, altura, largura), tudo preto",
+     "# (channels, height, width), all black"
+    ],
+    [
+     "# canto superior esquerdo: só vermelho         vermelho",
+     "# top-left corner: red only                   red"
+    ],
+    [
+     "# canto superior direito: só verde             verde",
+     "# top-right corner: green only               green"
+    ],
+    [
+     "# canto inferior esquerdo: só azul             amarelo",
+     "# bottom-left corner: blue only               yellow"
+    ],
+    [
+     "# centro: os três canais no máximo            branco",
+     "# center: all three channels at maximum      white"
+    ],
+    [
+     "(canais, altura, largura)\")",
+     "(channels, height, width)\")"
+    ],
+    [
+     "[\"canal R (vermelho)\", \"canal G (verde)\", \"canal B (azul)\"]",
+     "[\"R channel (red)\", \"G channel (green)\", \"B channel (blue)\"]"
+    ],
+    [
+     "# o matplotlib espera (H, W, C): permute reordena as dimensões",
+     "# matplotlib expects (H, W, C): permute reorders the dimensions"
+    ],
+    [
+     "f\"imagem combinada\\n",
+     "f\"combined image\\n"
+    ]
+   ]
+  },
+  "817034a5": {
+   "type": "markdown",
+   "pt_sha": "aec1dbeffce0",
+   "pt": "Repare no `permute(1, 2, 0)`: o PyTorch guarda imagens como `(C, H, W)`, mas o matplotlib (e o NumPy, o\nOpenCV, o PIL...) espera `(H, W, C)`. Reordenar as dimensões é uma das operações mais comuns do dia a dia.\n\n### Lotes de imagens: 4 dimensões\n\nRedes neurais processam várias imagens de uma vez, em um **lote** (*batch*). Empilhando imagens ganhamos mais\numa dimensão na frente: **`(N, C, H, W)`**. Uma imagem de satélite com 13 bandas (Sentinel-2) seria\n`(13, H, W)`, e um lote de 16 delas `(16, 13, H, W)`: a mesma ideia, só com mais canais.",
+   "en": "Notice the `permute(1, 2, 0)`: PyTorch stores images as `(C, H, W)`, but matplotlib (and NumPy,\nOpenCV, PIL...) expects `(H, W, C)`. Reordering dimensions is one of the most common everyday operations.\n\n### Batches of images: 4 dimensions\n\nNeural networks process several images at once, in a **batch**. Stacking images adds one more\ndimension at the front: **`(N, C, H, W)`**. A satellite image with 13 bands (Sentinel-2) would be\n`(13, H, W)`, and a batch of 16 of them `(16, 13, H, W)`: the same idea, just with more channels."
+  },
+  "9e4044d0": {
+   "type": "code",
+   "pt_sha": "e04371e0f10d",
+   "pt": "lote = torch.stack([rgb, rgb.flip(dims=[2]), rgb.flip(dims=[1]), 1 - rgb])   # 4 variações da imagem\nprint(f\"shape do lote: {tuple(lote.shape)}  → (imagens, canais, altura, largura)\")\n\nfig, axes = plt.subplots(1, 4, figsize=(10, 2.8))\nfor i, (ax, titulo) in enumerate(zip(axes, [\"original\", \"espelhada\", \"de cabeça para baixo\", \"cores invertidas\"])):\n    ax.imshow(lote[i].permute(1, 2, 0))\n    ax.set_title(f\"lote[{i}]: {titulo}\", fontsize=10)\n    ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)\nplt.tight_layout()\nplt.show()",
+   "subs": [
+    [
+     "# 4 variações da imagem",
+     "# 4 variations of the image"
+    ],
+    [
+     "f\"shape do lote: {tuple(lote.shape)}  → (imagens, canais, altura, largura)\"",
+     "f\"batch shape: {tuple(lote.shape)}  → (images, channels, height, width)\""
+    ],
+    [
+     "[\"original\", \"espelhada\", \"de cabeça para baixo\", \"cores invertidas\"]",
+     "[\"original\", \"mirrored\", \"upside down\", \"inverted colors\"]"
+    ]
+   ]
+  },
+  "e9d80164": {
+   "type": "markdown",
+   "pt_sha": "c8e4ab56475f",
+   "pt": "## 5. O perceptron: o neurônio mais simples\n\nO **perceptron** (Rosenblatt, 1958) é o ancestral de todas as redes neurais. Ele:\n\n1. recebe entradas $x_1, x_2, \\dots$;\n2. multiplica cada uma por um **peso** $w_i$ e soma, mais um **viés** $b$: $z = w_1x_1 + w_2x_2 + b$;\n3. aplica uma **função de ativação**. No perceptron original, um **degrau**: a saída é 1 se $z > 0$, senão 0.",
+   "en": "## 5. The perceptron: the simplest neuron\n\nThe **perceptron** (Rosenblatt, 1958) is the ancestor of all neural networks. It:\n\n1. receives inputs $x_1, x_2, \\dots$;\n2. multiplies each one by a **weight** $w_i$ and sums them, plus a **bias** $b$: $z = w_1x_1 + w_2x_2 + b$;\n3. applies an **activation function**. In the original perceptron, a **step**: the output is 1 if $z > 0$, otherwise 0."
+  },
+  "209016b1": {
+   "type": "code",
+   "pt_sha": "ef85ffb5d252",
+   "pt": "fig, ax = plt.subplots(figsize=(11, 4.5))\n\ndef seta(xy_de, xy_para, texto=None, pos=0.5, desloc=(0, 0.15)):\n    ax.add_patch(FancyArrowPatch(xy_de, xy_para, arrowstyle=\"-|>\", mutation_scale=15, color=CINZA, lw=1.5))\n    if texto:\n        xm = xy_de[0] + pos * (xy_para[0] - xy_de[0]) + desloc[0]\n        ym = xy_de[1] + pos * (xy_para[1] - xy_de[1]) + desloc[1]\n        ax.text(xm, ym, texto, ha=\"center\", color=LARANJA, fontsize=13)\n\nentradas = {\"x₁\": (0.5, 3.0), \"x₂\": (0.5, 1.0)}\nfor nome, (x, y) in entradas.items():\n    ax.add_patch(Circle((x, y), 0.35, color=AZUL))\n    ax.text(x, y, nome, ha=\"center\", va=\"center\", color=\"white\", fontsize=14)\nax.add_patch(Circle((0.5, -0.6), 0.3, color=CINZA, alpha=0.4))\nax.text(0.5, -0.6, \"1\", ha=\"center\", va=\"center\", color=TINTA, fontsize=12)\n\nsoma = (4.0, 1.5)\nax.add_patch(Circle(soma, 0.6, color=VERDE))\nax.text(*soma, \"Σ\", ha=\"center\", va=\"center\", color=\"white\", fontsize=22)\nseta((0.85, 3.0), (3.45, 1.75), \"w₁\", pos=0.4, desloc=(0, 0.25))\nseta((0.85, 1.0), (3.4, 1.4), \"w₂\", pos=0.4, desloc=(0, 0.15))\nseta((0.8, -0.6), (3.5, 1.15), \"b\", pos=0.4, desloc=(0, -0.35))\n\nax.add_patch(Rectangle((5.6, 0.95), 1.5, 1.1, facecolor=\"white\", edgecolor=TINTA, lw=1.5))\nxs = np.linspace(5.75, 6.95, 50)\nax.plot(xs, np.where(xs > 6.35, 1.8, 1.2), color=TINTA, lw=2)\nax.text(6.35, 0.7, \"degrau\", ha=\"center\", va=\"top\", color=TINTA)\nseta((4.6, 1.5), (5.6, 1.5))\nax.text(5.1, 1.75, \"z\", ha=\"center\", color=TINTA, fontsize=13)\n\nax.add_patch(Circle((8.6, 1.5), 0.4, color=LARANJA))\nax.text(8.6, 1.5, \"ŷ\", ha=\"center\", va=\"center\", color=\"white\", fontsize=15)\nseta((7.1, 1.5), (8.2, 1.5))\n\nax.text(4.0, -0.9, \"z = w₁x₁ + w₂x₂ + b\", ha=\"center\", color=TINTA, fontsize=12)\nax.text(8.6, 0.8, \"ŷ = 1 se z > 0\\nŷ = 0 caso contrário\", ha=\"center\", va=\"top\", color=TINTA, fontsize=11)\nax.set(xlim=(-0.2, 9.8), ylim=(-1.5, 3.7))\nax.set_aspect(\"equal\")\nax.axis(\"off\")\nax.set_title(\"O perceptron\")\nplt.show()",
+   "subs": [
+    [
+     "\"degrau\"",
+     "\"step\""
+    ],
+    [
+     "\"ŷ = 1 se z > 0\\nŷ = 0 caso contrário\"",
+     "\"ŷ = 1 if z > 0\\nŷ = 0 otherwise\""
+    ],
+    [
+     "ax.set_title(\"O perceptron\")",
+     "ax.set_title(\"The perceptron\")"
+    ]
+   ]
+  },
+  "61bb2330": {
+   "type": "markdown",
+   "pt_sha": "7588fcbb1702",
+   "pt": "### Um perceptron que calcula o \"E\" lógico\n\nCom os pesos certos, um perceptron implementa a porta lógica **E** (*AND*): a saída é 1 apenas quando as duas\nentradas são 1. Com $w_1 = w_2 = 1$ e $b = -1{,}5$:\n\n| $x_1$ | $x_2$ | $z = x_1 + x_2 - 1{,}5$ | $\\hat{y}$ |\n|---|---|---|---|\n| 0 | 0 | −1,5 | 0 |\n| 0 | 1 | −0,5 | 0 |\n| 1 | 0 | −0,5 | 0 |\n| 1 | 1 | +0,5 | 1 |",
+   "en": "### A perceptron that computes logical \"AND\"\n\nWith the right weights, a perceptron implements the **AND** logic gate: the output is 1 only when both\ninputs are 1. With $w_1 = w_2 = 1$ and $b = -1.5$:\n\n| $x_1$ | $x_2$ | $z = x_1 + x_2 - 1.5$ | $\\hat{y}$ |\n|---|---|---|---|\n| 0 | 0 | −1.5 | 0 |\n| 0 | 1 | −0.5 | 0 |\n| 1 | 0 | −0.5 | 0 |\n| 1 | 1 | +0.5 | 1 |"
+  },
+  "42f36c3d": {
+   "type": "code",
+   "pt_sha": "ebd4ea976055",
+   "pt": "class Perceptron(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.linear = nn.Linear(2, 1)                 # z = w·x + b\n\n    def forward(self, x):\n        z = self.linear(x)\n        return (z > 0).float()                        # degrau\n\nperceptron = Perceptron()\nwith torch.no_grad():                                  # definimos os pesos à mão (sem treino)\n    perceptron.linear.weight.copy_(torch.tensor([[1.0, 1.0]]))\n    perceptron.linear.bias.copy_(torch.tensor([-1.5]))\n\nentradas_and = torch.tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])\nsaidas = perceptron(entradas_and)\nfor x, y in zip(entradas_and, saidas):\n    print(f\"x = {x.tolist()}  →  ŷ = {int(y.item())}\")",
+   "subs": [
+    [
+     "# degrau",
+     "# step"
+    ],
+    [
+     "# definimos os pesos à mão (sem treino)",
+     "# set the weights by hand (no training)"
+    ]
+   ]
+  },
+  "56dff30f": {
+   "type": "markdown",
+   "pt_sha": "07bca15f1d89",
+   "pt": "Geometricamente, o perceptron traça uma **reta** ($w_1x_1 + w_2x_2 + b = 0$) e classifica cada ponto pelo lado\nem que ele cai:",
+   "en": "Geometrically, the perceptron draws a **line** ($w_1x_1 + w_2x_2 + b = 0$) and classifies each point by the side\nit falls on:"
+  },
+  "5dc86cb9": {
+   "type": "code",
+   "pt_sha": "00e50a40afc1",
+   "pt": "g1, g2 = torch.meshgrid(torch.linspace(-0.5, 1.5, 300), torch.linspace(-0.5, 1.5, 300), indexing=\"xy\")\ngrade = torch.stack([g1.flatten(), g2.flatten()], dim=1)\nwith torch.no_grad():\n    regioes = perceptron(grade).reshape(300, 300)\n\nfig, ax = plt.subplots(figsize=(5.5, 5))\nax.contourf(g1, g2, regioes, levels=[-0.5, 0.5, 1.5], colors=[AZUL, LARANJA], alpha=0.15)\nax.plot([-0.5, 1.5], [2.0, 0.0], color=TINTA, lw=2, label=\"fronteira: x₁ + x₂ − 1,5 = 0\")\nfor x, y in zip(entradas_and, saidas):\n    ax.scatter(*x, s=250, color=LARANJA if y else AZUL, edgecolor=\"white\", lw=2, zorder=3)\n    ax.annotate(f\"ŷ = {int(y)}\", x, xytext=(12, -14), textcoords=\"offset points\", color=TINTA)\nax.set(xlim=(-0.5, 1.5), ylim=(-0.5, 1.5), xlabel=\"x₁\", ylabel=\"x₂\", title=\"Perceptron calculando x₁ E x₂\")\nax.set_aspect(\"equal\")\nax.legend(frameon=False, loc=\"upper right\")\nplt.show()",
+   "subs": [
+    [
+     "label=\"fronteira: x₁ + x₂ − 1,5 = 0\"",
+     "label=\"boundary: x₁ + x₂ − 1.5 = 0\""
+    ],
+    [
+     "title=\"Perceptron calculando x₁ E x₂\"",
+     "title=\"Perceptron computing x₁ AND x₂\""
+    ]
+   ]
+  },
+  "3ab33eea": {
+   "type": "markdown",
+   "pt_sha": "bfd3132ba18c",
+   "pt": "Uma única reta é também o **limite** do perceptron: ele só separa classes que uma reta consegue separar.\nProblemas mais complicados exigem **várias camadas** de neurônios, com ativações não lineares entre elas: um\n**MLP** (*Multi-Layer Perceptron*).\n\n## 6. Um MLP aprendendo um polinômio de grau 5\n\nVamos dar ao MLP uma tarefa que nenhuma reta resolve: aprender a curva de um **polinômio de grau 5**,\n\n$$p(x) = x^5 - 5x^3 + 4x = x(x^2 - 1)(x^2 - 4)$$\n\nque cruza o zero 5 vezes. Só que a rede **não conhece a fórmula**: ela só vê 200 pontos $(x, y)$ com ruído,\ncomo se fossem medições. A rede tem 1 entrada ($x$), duas camadas escondidas de 32 neurônios e 1 saída ($\\hat{y}$).",
+   "en": "A single line is also the perceptron's **limit**: it can only separate classes that a line can separate.\nMore complicated problems require **several layers** of neurons, with non-linear activations between them: an\n**MLP** (*Multi-Layer Perceptron*).\n\n## 6. An MLP learning a degree-5 polynomial\n\nLet's give the MLP a task that no line can solve: learning the curve of a **degree-5 polynomial**,\n\n$$p(x) = x^5 - 5x^3 + 4x = x(x^2 - 1)(x^2 - 4)$$\n\nwhich crosses zero 5 times. But the network **doesn't know the formula**: it only sees 200 noisy $(x, y)$ points,\nas if they were measurements. The network has 1 input ($x$), two hidden layers of 32 neurons and 1 output ($\\hat{y}$)."
+  },
+  "f4638c6f": {
+   "type": "code",
+   "pt_sha": "571900793e8a",
+   "pt": "def desenha_mlp(ax, camadas, rotulos, titulo):\n    xs = np.linspace(0, 1, len(camadas))\n    pos = []\n    for x, n_neur in zip(xs, camadas):\n        ys = np.linspace(0.5 - 0.09 * (n_neur - 1), 0.5 + 0.09 * (n_neur - 1), n_neur)\n        pos.append([(x, y) for y in ys])\n    for a, b in zip(pos[:-1], pos[1:]):\n        for (x0, y0) in a:\n            for (x1, y1) in b:\n                ax.plot([x0, x1], [y0, y1], color=CINZA, lw=0.6, alpha=0.6, zorder=1)\n    cores = [AZUL] + [VERDE] * (len(camadas) - 2) + [LARANJA]\n    for camada, cor in zip(pos, cores):\n        for (x, y) in camada:\n            ax.scatter(x, y, s=260, color=cor, zorder=2, edgecolor=\"white\", lw=1.5)\n    for x, r in zip(xs, rotulos):\n        ax.text(x, -0.25, r, ha=\"center\", va=\"top\", color=TINTA, fontsize=10)\n    ax.set(xlim=(-0.12, 1.12), ylim=(-0.5, 1.25), title=titulo)\n    ax.axis(\"off\")\n\nfig, ax = plt.subplots(figsize=(8, 4))\ndesenha_mlp(ax, [1, 8, 8, 1], [\"entrada\\nx\", \"camada escondida 1\\n32 neurônios + ReLU\",\n                               \"camada escondida 2\\n32 neurônios + ReLU\", \"saída\\nŷ\"],\n            \"MLP 1 → 32 → 32 → 1 (desenhado com 8 neurônios por camada)\")\nplt.show()",
+   "subs": [
+    [
+     "[\"entrada\\nx\", \"camada escondida 1\\n32 neurônios + ReLU\",",
+     "[\"input\\nx\", \"hidden layer 1\\n32 neurons + ReLU\","
+    ],
+    [
+     "\"camada escondida 2\\n32 neurônios + ReLU\", \"saída\\nŷ\"]",
+     "\"hidden layer 2\\n32 neurons + ReLU\", \"output\\nŷ\"]"
+    ],
+    [
+     "\"MLP 1 → 32 → 32 → 1 (desenhado com 8 neurônios por camada)\"",
+     "\"MLP 1 → 32 → 32 → 1 (drawn with 8 neurons per layer)\""
+    ]
+   ]
+  },
+  "a7a7c003": {
+   "type": "code",
+   "pt_sha": "4bee295b5f8e",
+   "pt": "def polinomio(x):\n    return x ** 5 - 5 * x ** 3 + 4 * x\n\ntorch.manual_seed(0)\nx_dados = torch.rand(200, 1) * 4.4 - 2.2                     # 200 pontos sorteados em [-2,2; 2,2]\ny_dados = polinomio(x_dados) + 0.5 * torch.randn(200, 1)     # medições com ruído\nx_curva = torch.linspace(-2.2, 2.2, 400).unsqueeze(1)\n\nmlp = nn.Sequential(\n    nn.Linear(1, 32), nn.ReLU(),\n    nn.Linear(32, 32), nn.ReLU(),\n    nn.Linear(32, 1),\n)\nprint(mlp)\nprint(f\"parâmetros: {sum(p.numel() for p in mlp.parameters()):,}\")",
+   "subs": [
+    [
+     "# 200 pontos sorteados em [-2,2; 2,2]",
+     "# 200 random points in [-2.2, 2.2]"
+    ],
+    [
+     "# medições com ruído",
+     "# noisy measurements"
+    ],
+    [
+     "f\"parâmetros:",
+     "f\"parameters:"
+    ]
+   ]
+  },
+  "15d86439": {
+   "type": "markdown",
+   "pt_sha": "d90c0d388738",
+   "pt": "O treino abaixo usa peças que veremos em detalhe nas próximas aulas: uma **perda** que mede o erro (aula 2), o\n`backward()` que calcula como ajustar cada peso (aula 2) e um **otimizador** que aplica o ajuste (aula 3). Por\nenquanto, observe o resultado: guardamos a curva da rede em alguns momentos do treino.",
+   "en": "The training below uses pieces we'll see in detail in the next classes: a **loss** that measures the error (class 2),\n`backward()`, which computes how to adjust each weight (class 2), and an **optimizer** that applies the adjustment (class 3). For\nnow, just look at the result: we save the network's curve at a few moments during training."
+  },
+  "d6e92b24": {
+   "type": "code",
+   "pt_sha": "28cfa8b77fb6",
+   "pt": "otimizador = torch.optim.Adam(mlp.parameters(), lr=0.01)\nmomentos = [0, 50, 200, 2000]\ncurvas, perdas = {}, []\n\nfor passo in range(2001):\n    if passo in momentos:\n        with torch.no_grad():\n            curvas[passo] = mlp(x_curva).clone()\n    otimizador.zero_grad()\n    perda = ((mlp(x_dados) - y_dados) ** 2).mean()   # erro quadrático médio\n    perda.backward()\n    otimizador.step()\n    perdas.append(perda.item())\n\nprint(f\"erro quadrático médio: início = {perdas[0]:.2f}   final = {perdas[-1]:.3f}  (o ruído sozinho dá ≈ 0,25)\")",
+   "subs": [
+    [
+     "# erro quadrático médio",
+     "# mean squared error"
+    ],
+    [
+     "f\"erro quadrático médio: início = {perdas[0]:.2f}   final = {perdas[-1]:.3f}  (o ruído sozinho dá ≈ 0,25)\"",
+     "f\"mean squared error: start = {perdas[0]:.2f}   end = {perdas[-1]:.3f}  (the noise alone gives ≈ 0.25)\""
+    ]
+   ]
+  },
+  "7fb35a37": {
+   "type": "code",
+   "pt_sha": "83872c9f3d82",
+   "pt": "fig, axes = plt.subplots(1, 4, figsize=(17, 4), sharey=True)\nfor ax, passo in zip(axes, momentos):\n    ax.scatter(x_dados, y_dados, s=10, color=CINZA, alpha=0.6, label=\"dados (com ruído)\")\n    ax.plot(x_curva, polinomio(x_curva), color=AZUL, lw=2, ls=\"--\", label=\"polinômio real\")\n    ax.plot(x_curva, curvas[passo], color=LARANJA, lw=2.5, label=\"MLP\")\n    ax.set(title=f\"passo {passo}\", xlabel=\"x\", ylim=(-10, 10))\naxes[0].set_ylabel(\"y\")\naxes[0].legend(frameon=False, loc=\"lower right\", fontsize=8)\nplt.suptitle(\"O MLP aprendendo p(x) = x⁵ − 5x³ + 4x a partir dos dados\", y=1.03)\nplt.tight_layout()\nplt.show()\n\nfig, ax = plt.subplots(figsize=(8, 3))\nax.plot(perdas, color=LARANJA, lw=2)\nax.set(yscale=\"log\", xlabel=\"passo de treino\", ylabel=\"erro (escala log)\", title=\"O erro cai durante o treino\")\nplt.show()",
+   "subs": [
+    [
+     "label=\"dados (com ruído)\"",
+     "label=\"data (noisy)\""
+    ],
+    [
+     "label=\"polinômio real\"",
+     "label=\"true polynomial\""
+    ],
+    [
+     "title=f\"passo {passo}\"",
+     "title=f\"step {passo}\""
+    ],
+    [
+     "\"O MLP aprendendo p(x) = x⁵ − 5x³ + 4x a partir dos dados\"",
+     "\"The MLP learning p(x) = x⁵ − 5x³ + 4x from data\""
+    ],
+    [
+     "xlabel=\"passo de treino\", ylabel=\"erro (escala log)\", title=\"O erro cai durante o treino\"",
+     "xlabel=\"training step\", ylabel=\"error (log scale)\", title=\"The error drops during training\""
+    ]
+   ]
+  },
+  "6b145701": {
+   "type": "markdown",
+   "pt_sha": "afa0151f2076",
+   "pt": "No passo 0 a rede, com pesos aleatórios, é praticamente uma reta. Ao longo do treino ela vai \"dobrando\" a\ncurva até seguir o polinômio, **sem nunca ter visto a fórmula**: só os pontos. É isso que uma rede neural faz:\naprende uma função a partir de exemplos.\n\nRepare também que a curva final é feita de **pequenos trechos retos**: cada neurônio ReLU contribui com uma\n\"dobra\". Na aula 1 veremos por que isso funciona.\n\n## 7. Resumo\n\n- **Tensor** = grade de números com qualquer número de dimensões. Atributos-chave: `shape`, `ndim`, `dtype`, `device`.\n- Escalar (0D) → vetor (1D) → matriz (2D) → tensor 3D → 4D... Em operações como `mean(dim=...)`, `dim` diz qual\n  dimensão desaparece.\n- **Imagens** no PyTorch são `(C, H, W)`: 1 canal (cinza/binária) ou 3 canais (RGB). Lotes de imagens são\n  `(N, C, H, W)`. Para o matplotlib, use `permute(1, 2, 0)`.\n- O **perceptron** faz uma soma ponderada mais um viés e aplica um degrau: separa as classes com uma reta.\n- Um **MLP** empilha camadas de neurônios com ativações não lineares e aprende curvas complexas a partir dos dados.\n\n### Exercícios\n\n1. Crie um tensor com `shape (2, 3, 4, 5)`. Quantos elementos ele tem? Qual o `shape` de `t.mean(dim=1)`?\n2. Desenhe o seu próprio dígito (por exemplo, um \"1\" ou um \"4\") em uma grade 8 × 8 e mostre com `imshow`.\n3. Na imagem RGB, pinte o centro de **magenta** (vermelho + azul). Quais canais você precisa ligar?\n4. Mude o viés do perceptron para $b = -0{,}5$. Que porta lógica ele passa a calcular?\n5. No MLP, troque o polinômio por $\\sin(3x)$ e reduza a rede para 1 → 8 → 1. A rede ainda consegue aprender?",
+   "en": "At step 0 the network, with random weights, is practically a straight line. As training goes on it \"bends\" the\ncurve until it follows the polynomial, **without ever having seen the formula**: only the points. That's what a neural network does:\nit learns a function from examples.\n\nNotice also that the final curve is made of **small straight segments**: each ReLU neuron contributes one\n\"bend\". In class 1 we'll see why this works.\n\n## 7. Summary\n\n- **Tensor** = a grid of numbers with any number of dimensions. Key attributes: `shape`, `ndim`, `dtype`, `device`.\n- Scalar (0D) → vector (1D) → matrix (2D) → 3D tensor → 4D... In operations like `mean(dim=...)`, `dim` says which\n  dimension disappears.\n- **Images** in PyTorch are `(C, H, W)`: 1 channel (gray/binary) or 3 channels (RGB). Batches of images are\n  `(N, C, H, W)`. For matplotlib, use `permute(1, 2, 0)`.\n- The **perceptron** computes a weighted sum plus a bias and applies a step: it separates classes with a line.\n- An **MLP** stacks layers of neurons with non-linear activations and learns complex curves from data.\n\n### Exercises\n\n1. Create a tensor with `shape (2, 3, 4, 5)`. How many elements does it have? What is the `shape` of `t.mean(dim=1)`?\n2. Draw your own digit (for example a \"1\" or a \"4\") on an 8 × 8 grid and show it with `imshow`.\n3. In the RGB image, paint the center **magenta** (red + blue). Which channels do you need to turn on?\n4. Change the perceptron's bias to $b = -0.5$. Which logic gate does it compute now?\n5. In the MLP, replace the polynomial with $\\sin(3x)$ and shrink the network to 1 → 8 → 1. Can the network still learn?"
+  }
+ }
+}
