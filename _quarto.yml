@@ -24,7 +24,7 @@ website:
         href: course-info/general-info.md
       - text: "GIS & Sensoriamento Remoto"
         href: fundamentals_gis_rs/week0/index.qmd
-      - text: "ML & Deep Learning"
+      - text: "ML & DL"
         href: ml-dl/unsupervised_ml_note.ipynb
       - text: "Convidados"
         href: guest-sessions/index.md
@@ -78,7 +78,7 @@ website:
             - fundamentals_gis_rs/week4/xarray.ipynb
 
     - id: ml-dl
-      title: "ML & Deep Learning"
+      title: "ML & DL"
       contents:
         - section: "Fundamentos em Machine Learning"
           contents:
@@ -122,7 +122,7 @@ babelquarto:
       "Week 4 — Séries Temporais": "Week 4 — Time Series"
       "Fundamentos em Machine Learning": "Machine Learning Fundamentals"
       "Fundamentos em Deep Learning": "Deep Learning Fundamentals"
-      "SpaceTech Bootcamp · Build by Emanuel Goulart": "SpaceTech Bootcamp · Built by Emanuel Goulart"
+      "SpaceTech Bootcamp · Build by Emanuel Goulart": "SpaceTech Bootcamp · Developed by Emanuel Goulart"
       # language switcher: points back to Portuguese
       "EN": "PT"
       "Read in English": "Ler em português"
