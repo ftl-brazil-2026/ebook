@@ -77,6 +77,36 @@ uv run quarto preview  # live-reload preview of the full site
 
 If Quarto can't find Jupyter (it sometimes picks up a system Python instead of `.venv`), see the troubleshooting note in [course-info/setup.md](course-info/setup.md).
 
+## Translation (PT / EN)
+
+The site is in Portuguese at the root (`/ebook/`) and in English under `/ebook/en/`, with a PT/EN switcher in the navbar. Quarto has no multilingual mode, so we follow the [babelquarto](https://docs.ropensci.org/babelquarto/) approach, reimplemented in Python in [scripts/babel.py](scripts/babel.py):
+
+- Each translation sits **next to its original**, with `.en` before the extension: `setup.md` → `setup.en.md`, `dem.ipynb` → `dem.en.ipynb`, `projects.yml` → `projects.en.yml`.
+- To build English, the script copies the project to `.babel/en/` (gitignored), where every `x.en.ext` replaces `x.ext`, then renders it to `_site/en/`. A page without an `.en` file shows in Portuguese.
+- English labels for the navbar, sidebar and footer are in the `babelquarto:` block at the end of `_quarto.yml`.
+- `.en.ipynb` notebooks are saved **without outputs**. At build time, each code cell gets the outputs of the cell with the same id in the Portuguese notebook.
+
+```bash
+uv run quarto preview                       # Portuguese site
+uv run python scripts/babel.py preview en   # English site, live reload
+uv run python scripts/babel.py render       # build both: _site/ and _site/en/
+uv run python scripts/babel.py status       # missing / out-of-date translations
+```
+
+### Translating a new page or section
+
+Say you added `fundamentals_gis_rs/week5/index.md` and listed it in the sidebar under `section: "Week 5 — Radar"`:
+
+1. Create `fundamentals_gis_rs/week5/index.en.md` with the English text. Keep the same file names in links (`../week4/xarray.ipynb`, not `xarray.en.ipynb`).
+   For a notebook, copy `lesson.ipynb` to `lesson.en.ipynb`, translate the markdown and comments, and clear the outputs.
+2. Add the English label in `_quarto.yml` under `babelquarto: translations: en:`
+
+   ```yaml
+   "Week 5 — Radar": "Week 5 — Radar Imaging"
+   ```
+
+3. Check it with `uv run python scripts/babel.py preview en`.
+
 
 ## Contributions
 
