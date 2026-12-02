@@ -79,12 +79,15 @@ If Quarto can't find Jupyter (it sometimes picks up a system Python instead of `
 
 ## Translation (PT / EN)
 
-The site is in Portuguese at the root (`/ebook/`) and in English under `/ebook/en/`, with a PT/EN switcher in the navbar. Quarto has no multilingual mode, so we follow the [babelquarto](https://docs.ropensci.org/babelquarto/) approach, reimplemented in Python in [scripts/babel.py](scripts/babel.py):
+The site is in Portuguese at the root (`/ebook/`) and in English under `/ebook/en/`, with a PT/EN switcher in the navbar. Quarto has no multilingual mode, so we follow the [babelquarto](https://docs.ropensci.org/babelquarto/) approach, implemented by [Joel Nitta](https://joelnitta.com/), reimplemented with Claude in Python in [scripts/babel.py](scripts/babel.py) for generating the multi-language:
 
 - Each translation sits **next to its original**, with `.en` before the extension: `setup.md` → `setup.en.md`, `dem.ipynb` → `dem.en.ipynb`, `projects.yml` → `projects.en.yml`.
 - To build English, the script copies the project to `.babel/en/` (gitignored), where every `x.en.ext` replaces `x.ext`, then renders it to `_site/en/`. A page without an `.en` file shows in Portuguese.
 - English labels for the navbar, sidebar and footer are in the `babelquarto:` block at the end of `_quarto.yml`.
 - `.en.ipynb` notebooks are saved **without outputs**. At build time, each code cell gets the outputs of the cell with the same id in the Portuguese notebook.
+- This means that you need to write the document in two languages for a proper rendering
+
+Use the uv scripts for running and generating the website. 
 
 ```bash
 uv run quarto preview                       # Portuguese site
@@ -112,5 +115,6 @@ Say you added `fundamentals_gis_rs/week5/index.md` and listed it in the sidebar 
 
 We have a page dedicated to whom is willing of contributing into our repo. Please read [contributions](course-info/how-to-contribute.md)
 
+Developed by: Emanuel Goulart
 
 ![logos](assets/logos/union_logo.png)
