@@ -472,12 +472,12 @@
      "\"shrink and deepen (shortcut = 1×1 conv, stride 2)\""
     ],
     [
-     "parâmetros\")",
-     "parameters\")"
-    ],
-    [
      "f\"\\ncomparação: duas convoluções 3×3 com 256 canais teriam {dois_3x3:,} parâmetros\"",
      "f\"\\ncomparison: two 3×3 convolutions with 256 channels would have {dois_3x3:,} parameters\""
+    ],
+    [
+     "parâmetros\")",
+     "parameters\")"
     ]
    ]
   },

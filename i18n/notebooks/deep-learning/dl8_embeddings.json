@@ -5,199 +5,406 @@
    "type": "markdown",
    "pt_sha": "d3dd0cd555cf",
    "pt": "# Deep Learning 8\n\n## Embeddings e redução de dimensionalidade\n\nLink Colab\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/deep-learning/dl8_embeddings.ipynb)\n\nNas aulas 6 e 7 vimos que as redes neurais transformam imagens (e textos) em **vetores de muitas dimensões**. Hoje\nvamos olhar para esses vetores de perto: os ***embeddings***.\n\n**Roteiro**\n\n1. **O que é um embedding**, e como extrair um de uma ResNet-50 pré-treinada\n2. **Um conjunto de embeddings**: ~1.500 pedaços de imagens aéreas, cada um virando um vetor de 2.048 números\n3. **Redução de dimensionalidade**: por que reduzir, e como funcionam a **PCA**, o **t-SNE** e o **UMAP**\n4. **Explorando os embeddings de forma interativa**: selecione grupos de pontos com um laço e veja as imagens\n5. **Similaridade de cosseno**: buscando imagens parecidas\n6. **Embeddings como features** para os métodos de Machine Learning clássico",
-   "en": null
+   "en": "# Deep Learning 8\n\n## Embeddings and dimensionality reduction\n\nColab link\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/deep-learning/dl8_embeddings.ipynb)\n\nIn classes 6 and 7 we saw that neural networks turn images (and text) into **high-dimensional vectors**. Today\nwe'll take a close look at these vectors: ***embeddings***.\n\n**Plan**\n\n1. **What an embedding is**, and how to extract one from a pre-trained ResNet-50\n2. **A set of embeddings**: ~1,500 aerial image tiles, each turned into a vector of 2,048 numbers\n3. **Dimensionality reduction**: why reduce, and how **PCA**, **t-SNE** and **UMAP** work\n4. **Exploring the embeddings interactively**: select groups of points with a lasso and see the images\n5. **Cosine similarity**: searching for similar images\n6. **Embeddings as features** for classic Machine Learning methods"
   },
   "23e277a9": {
    "type": "code",
    "pt_sha": "946bfbd88e8e",
    "pt": "# no Google Colab, o PyTorch já vem instalado; timm e umap-learn podem não vir\nimport sys\nif \"google.colab\" in sys.modules:\n    !pip install -q timm umap-learn",
-   "en": null
+   "subs": [
+    [
+     "# no Google Colab, o PyTorch já vem instalado; timm e umap-learn podem não vir",
+     "# on Google Colab, PyTorch comes preinstalled; timm and umap-learn may not"
+    ]
+   ]
   },
   "1e42ec8a": {
    "type": "code",
    "pt_sha": "763ffb3321b0",
    "pt": "import os\nos.environ.setdefault(\"HF_HUB_DISABLE_PROGRESS_BARS\", \"1\")     # saída mais limpa ao baixar do Hugging Face\nos.environ.setdefault(\"HF_HUB_VERBOSITY\", \"error\")\nimport time\nimport base64\nimport zipfile\nimport warnings\nfrom io import BytesIO\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport torch\nimport torch.nn.functional as F\nfrom PIL import Image\nfrom skimage import data, io\nimport timm\nfrom huggingface_hub import hf_hub_download\n\n# cores e estilo dos gráficos \nAZUL, LARANJA, VERDE, CINZA, TINTA = \"#2a78d6\", \"#eb6834\", \"#1baf7a\", \"#898781\", \"#52514e\"\nplt.rcParams.update({\n    \"axes.spines.top\": False, \"axes.spines.right\": False,\n    \"axes.edgecolor\": CINZA, \"axes.labelcolor\": TINTA,\n    \"xtick.color\": TINTA, \"ytick.color\": TINTA,\n    \"axes.grid\": True, \"grid.color\": \"#e6e5e1\", \"figure.dpi\": 110,\n})\n\nwarnings.filterwarnings(\"ignore\", message=\".*n_jobs value.*\")   # aviso do UMAP ao fixar random_state\ntorch.manual_seed(0)\nDEVICE = \"cuda\" if torch.cuda.is_available() else (\"mps\" if torch.backends.mps.is_available() else \"cpu\")\n\n# o dataset LandCover.ai (aula 6): já fica no cache do Hugging Face se você rodou aquela aula\nPASTA_LC = \"data/landcoverai\"\nif not os.path.exists(PASTA_LC):\n    caminho = hf_hub_download(repo_id=\"isaaccorley/landcoverai\", filename=\"landcoverai100.zip\", repo_type=\"dataset\")\n    zipfile.ZipFile(caminho).extractall(PASTA_LC)\nids = {s: open(f\"{PASTA_LC}/{s}.txt\").read().split() for s in [\"train\", \"val\", \"test\"]}\nNOMES_LC = [\"fundo\", \"edificação\", \"floresta\", \"água\", \"estrada\"]\nCORES_LC = [\"#d9d9d9\", \"#e34948\", \"#1baf7a\", \"#2a78d6\", \"#eda100\"]\n\n# a ResNet-50 pré-treinada da aula 6\nresnet50 = timm.create_model(\"hf-hub:timm/resnet50.a1_in1k\", pretrained=True).eval()\nconfig = timm.data.resolve_data_config({}, model=resnet50)\ntransformacao = timm.data.create_transform(**config)\nmedia, desvio = torch.tensor(config[\"mean\"])[:, None, None], torch.tensor(config[\"std\"])[:, None, None]\nnormaliza = lambda x: (x - media) / desvio\nprint(f\"PyTorch {torch.__version__} | dispositivo: {DEVICE} | ResNet-50 com {sum(p.numel() for p in resnet50.parameters()) / 1e6:.1f} M parâmetros\")",
-   "en": null
+   "subs": [
+    [
+     "# saída mais limpa ao baixar do Hugging Face",
+     "# cleaner output when downloading from Hugging Face"
+    ],
+    [
+     "# cores e estilo dos gráficos ",
+     "# chart colors and style "
+    ],
+    [
+     "# aviso do UMAP ao fixar random_state",
+     "# UMAP warning when fixing random_state"
+    ],
+    [
+     "# o dataset LandCover.ai (aula 6): já fica no cache do Hugging Face se você rodou aquela aula",
+     "# the LandCover.ai dataset (class 6): already in the Hugging Face cache if you ran that class"
+    ],
+    [
+     "NOMES_LC = [\"fundo\", \"edificação\", \"floresta\", \"água\", \"estrada\"]",
+     "NOMES_LC = [\"background\", \"building\", \"forest\", \"water\", \"road\"]"
+    ],
+    [
+     "# a ResNet-50 pré-treinada da aula 6",
+     "# the pre-trained ResNet-50 from class 6"
+    ],
+    [
+     "| dispositivo: {DEVICE} | ResNet-50 com {sum(p.numel() for p in resnet50.parameters()) / 1e6:.1f} M parâmetros\"",
+     "| device: {DEVICE} | ResNet-50 with {sum(p.numel() for p in resnet50.parameters()) / 1e6:.1f} M parameters\""
+    ]
+   ]
   },
   "a01fe585": {
    "type": "markdown",
    "pt_sha": "82ea7384446b",
    "pt": "# Parte 1 — O que é um embedding\n\nTodas as arquiteturas da aula 6 fazem a mesma coisa por dentro: transformam a entrada em um **vetor num espaço hiperdimensional**. \n\nOs mapas do encoder da U-Net de 1024, o vetor de 2.048 números que a ResNet-50 produz antes da\ncamada de classificação, os tokens de um Transformer: tudo isso são **representações** da entrada.\n\nVamos focar nessa palavra **representação**, porquê de certa forma é isso o que os embeddings são, representações daquele *input* em um espaço dimensional maior. \n\nDessa forma, um objeto é representado por um vetor hiperdimensional. Esse vetor se dá ao nome de *embedding*. \n\nDiante disso, existe uma propriedade que torna embeddings úteis:\n\n> objetos **parecidos** ficam **próximos** no espaço de embeddings.\n\nIsso é diante da distância de cossenos, imagine dois simples ve\n\nEmbeddings é a mesma coisa, como um mapa, só que com 2.048 eixos em vez de 2. A realidade dessas inúmeras dimensões ainda está para ser analisado, ninguém escolhe o significado de uma dessas dimensões, elas surgem durante o treino dos modelos e criam aproximações e links que ainda estão para ser descobertos. \n\n## 1.1 O embedding de uma imagem\n\nComo já vimos no ResNet-50, o embedding é a saída do *global average pooling* (aula 6, seção 2.6): os 2.048 mapas da última camada convolucional, cada um resumido pela sua média. É a entrada da última camada linear, a que escolhe entre as 1.000 classes do ImageNet. Portanto, o embedding do resnet é um vetor de 2048 dimensões. Vamos investigar isso a seguir:",
-   "en": null
+   "en": "# Part 1 — What is an embedding\n\nAll the architectures from class 6 do the same thing inside: they turn the input into a **vector in a high-dimensional space**.\n\nThe U-Net encoder's 1024-channel maps, the vector of 2,048 numbers that ResNet-50 produces before the\nclassification layer, a Transformer's tokens: all of these are **representations** of the input.\n\nLet's focus on that word, **representation**, because in a way that's what embeddings are: representations of the *input* in a high-dimensional space.\n\nSo an object is represented by a high-dimensional vector. That vector is called an *embedding*.\n\nThere's one property that makes embeddings useful:\n\n> **similar** objects end up **close together** in the embedding space.\n\n\"Close\" here is usually measured with cosine similarity (Part 5).\n\nEmbeddings work like a map, only with 2,048 axes instead of 2. What these many dimensions actually mean is still an open question: nobody chooses the meaning of any one dimension; they emerge during model training and capture relationships that are yet to be understood.\n\n## 1.1 The embedding of an image\n\nAs we saw with ResNet-50, the embedding is the output of *global average pooling* (class 6, section 2.6): the 2,048 maps of the last convolutional layer, each summarized by its mean. It's the input of the last linear layer, the one that chooses among ImageNet's 1,000 classes. So the ResNet embedding is a 2,048-dimensional vector. Let's look into it:"
   },
   "1f560f99": {
    "type": "code",
    "pt_sha": "490cc8faf796",
    "pt": "resnet50 = resnet50.to(DEVICE).eval()\n\n@torch.no_grad()\ndef embedding(lote_imagens):\n    \"\"\"lote_imagens: (N, 3, 224, 224) já normalizado → (N, 2048).\"\"\"\n    mapas = resnet50.forward_features(lote_imagens.to(DEVICE))    # (N, 2048, 7, 7)\n    return resnet50.forward_head(mapas, pre_logits=True).cpu()     # global average pooling (N, 2048)\n\nx = transformacao(Image.fromarray(data.chelsea())).unsqueeze(0)\nwith torch.no_grad():\n    print(f\"mapas da última camada convolucional: {tuple(resnet50.forward_features(x.to(DEVICE)).shape)}\")\ne = embedding(x)\nprint(f\"embedding do gato: {tuple(e.shape)}\")\nprint(f\"primeiros 8 dos 2.048 números: {e[0, :8].numpy().round(2)}\")\nprint(f\"{(e == 0).float().mean():.0%} dos números são zero: a última camada passa por uma ReLU, e cada imagem ativa só parte dos 2.048 detectores\")",
-   "en": null
+   "subs": [
+    [
+     "\"\"\"lote_imagens: (N, 3, 224, 224) já normalizado → (N, 2048).\"\"\"",
+     "\"\"\"lote_imagens: (N, 3, 224, 224) already normalized → (N, 2048).\"\"\""
+    ],
+    [
+     "f\"mapas da última camada convolucional:",
+     "f\"maps of the last convolutional layer:"
+    ],
+    [
+     "f\"embedding do gato:",
+     "f\"cat embedding:"
+    ],
+    [
+     "f\"primeiros 8 dos 2.048 números:",
+     "f\"first 8 of the 2,048 numbers:"
+    ],
+    [
+     "dos números são zero: a última camada passa por uma ReLU, e cada imagem ativa só parte dos 2.048 detectores\"",
+     "of the numbers are zero: the last layer goes through a ReLU, and each image activates only some of the 2,048 detectors\""
+    ]
+   ]
   },
   "f0baf864": {
    "type": "markdown",
    "pt_sha": "0df14ddcab88",
    "pt": "# Criando um dataset com pedaços de imagens aereas\n\n## Caso você não tenha o dataset, rode o notebook da aula 6.\n\nCortamos as 100 imagens do LandCover.ai em pedaços de 128 × 128 pixels (16 por imagem) e calculamos o embedding de cada pedaço com a ResNet-50 pré-treinada. \n\nCada pedaço recebe como \"rótulo\" a classe\nmais frequente nos seus pixels, assim ficamos só com os pedaços em que essa classe cobre pelo menos 60% da área. Edificações e estradas são estreitas demais\npara dominar um pedaço inteiro, então nesta seção sobram três classes: fundo, floresta e água.",
-   "en": null
+   "en": "# Building a dataset of aerial image tiles\n\n## If you don't have the dataset, run the notebook from class 6.\n\nWe cut the 100 LandCover.ai images into 128 × 128 pixel tiles (16 per image) and compute the embedding of each tile with the pre-trained ResNet-50.\n\nEach tile gets as its \"label\" the most\nfrequent class among its pixels, and we keep only the tiles where that class covers at least 60% of the area. Buildings and roads are too narrow\nto dominate a whole tile, so in this section three classes remain: background, forest and water."
   },
   "ae3fa358": {
    "type": "code",
    "pt_sha": "116d598d8d41",
    "pt": "TILE = 128\ntodos_ids = ids[\"train\"] + ids[\"val\"] + ids[\"test\"]\ntiles, classes_tile, origem = [], [], []\nfor img_id in todos_ids:\n    img = torch.tensor(io.imread(f\"{PASTA_LC}/output/{img_id}.jpg\")).permute(2, 0, 1).float() / 255\n    mascara = torch.tensor(io.imread(f\"{PASTA_LC}/output/{img_id}_m.png\")[..., 0]).long()\n    for i in range(0, 512, TILE):\n        for j in range(0, 512, TILE):\n            contagem = torch.bincount(mascara[i:i + TILE, j:j + TILE].flatten(), minlength=5)\n            classe = int(contagem.argmax())\n            if contagem[classe] / contagem.sum() >= 0.6:\n                tiles.append(img[:, i:i + TILE, j:j + TILE])\n                classes_tile.append(classe)\n                split = \"train\" if img_id in ids[\"train\"] else \"teste\"\n                origem.append((img_id, split))\ntiles = torch.stack(tiles)\nclasses_tile = np.array(classes_tile)\nprint(f\"{len(tiles)} pedaços de {TILE} × {TILE}:\", {NOMES_LC[c]: int((classes_tile == c).sum()) for c in range(5)})\n\n# edificações e estradas quase nunca ocupam 60% de um pedaço: ficamos só com as classes com pelo menos 20 pedaços\nfica = np.isin(classes_tile, [c for c in range(5) if (classes_tile == c).sum() >= 20])\ntiles, classes_tile = tiles[torch.tensor(fica)], classes_tile[fica]\norigem = [o for o, f in zip(origem, fica) if f]\nsplit_tile = np.array([s for _, s in origem])\nprint(f\"ficamos com {len(tiles)} pedaços:\", {NOMES_LC[c]: int((classes_tile == c).sum()) for c in np.unique(classes_tile)})\n\ninicio = time.time()\nentrada = normaliza(F.interpolate(tiles, size=224, mode=\"bilinear\", antialias=True))   # a ResNet-50 espera 224 × 224\nembeddings = torch.cat([embedding(entrada[k:k + 64]) for k in range(0, len(entrada), 64)])\nprint(f\"embeddings: {tuple(embeddings.shape)} ({time.time() - inicio:.0f} s)\")",
-   "en": null
+   "subs": [
+    [
+     "pedaços de {TILE} × {TILE}:",
+     "tiles of {TILE} × {TILE}:"
+    ],
+    [
+     "# edificações e estradas quase nunca ocupam 60% de um pedaço: ficamos só com as classes com pelo menos 20 pedaços",
+     "# buildings and roads almost never cover 60% of a tile: we keep only classes with at least 20 tiles"
+    ],
+    [
+     "f\"ficamos com {len(tiles)} pedaços:",
+     "f\"we keep {len(tiles)} tiles:"
+    ],
+    [
+     "# a ResNet-50 espera 224 × 224",
+     "# ResNet-50 expects 224 × 224"
+    ]
+   ]
   },
   "bb5d0037": {
    "type": "markdown",
    "pt_sha": "8c36089b6b17",
    "pt": "Temos agora uma **tabela**: cada linha é um pedaço de imagem, cada uma das 2.048 colunas é uma dimensão do embedding.\nÉ o mesmo formato das tabelas das aulas de Machine Learning, só que com colunas que **ninguém escolheu**: elas foram\naprendidas pela ResNet-50.",
-   "en": null
+   "en": "We now have a **table**: each row is an image tile, each of the 2,048 columns is an embedding dimension.\nIt's the same format as the tables from the Machine Learning classes, except with columns that **nobody chose**: they were\nlearned by ResNet-50."
   },
   "11ec7d97": {
    "type": "code",
    "pt_sha": "d0286a63d43f",
    "pt": "tabela = pd.DataFrame(embeddings.numpy()[:, :8], columns=[f\"dim_{k}\" for k in range(8)])\ntabela.insert(0, \"classe\", [NOMES_LC[c] for c in classes_tile])\nprint(f\"tabela de embeddings: {embeddings.shape[0]} linhas × {embeddings.shape[1]} colunas (mostrando 8)\")\ntabela.head()",
-   "en": null
+   "subs": [
+    [
+     "f\"tabela de embeddings: {embeddings.shape[0]} linhas × {embeddings.shape[1]} colunas (mostrando 8)\"",
+     "f\"embedding table: {embeddings.shape[0]} rows × {embeddings.shape[1]} columns (showing 8)\""
+    ]
+   ]
   },
   "1c100272": {
    "type": "markdown",
    "pt_sha": "7c28d9b67452",
    "pt": "# Parte 3 — Redução de dimensionalidade\n\n## 3.1 Por que reduzir?\n\nTrabalhar com 2.048 dimensões tem três problemas:\n\n1. **Não dá para ver.** Nossos olhos entendem 2 ou 3 dimensões. Para explorar os dados, precisamos de um \"mapa\" em 2D.\n2. **Redundância e ruído.** Muitas dimensões dizem quase a mesma coisa, e algumas só carregam ruído (lembra das 53\n   features correlacionadas da aula de balneabilidade?).\n3. **A maldição da dimensionalidade.** Em muitas dimensões, **todos os pontos ficam quase à mesma distância** uns dos\n   outros, e a noção de \"vizinho mais próximo\" perde força. Veja com pontos aleatórios:",
-   "en": null
+   "en": "# Part 3 — Dimensionality reduction\n\n## 3.1 Why reduce?\n\nWorking with 2,048 dimensions has three problems:\n\n1. **You can't see it.** Our eyes understand 2 or 3 dimensions. To explore the data, we need a 2D \"map\".\n2. **Redundancy and noise.** Many dimensions say almost the same thing, and some only carry noise (remember the 53\n   correlated features from the beach water quality class?).\n3. **The curse of dimensionality.** In many dimensions, **all points end up at almost the same distance** from each\n   other, and the notion of \"nearest neighbor\" loses strength. See it with random points:"
   },
   "c47b77cd": {
    "type": "code",
    "pt_sha": "b0bde4cf638d",
    "pt": "rng = np.random.default_rng(0)\nfig, ax = plt.subplots(figsize=(10, 4))\nlinhas = []\nfor dim, cor in zip([2, 10, 100, 2048], [AZUL, VERDE, LARANJA, \"#4a3aa7\"]):\n    pontos = torch.tensor(rng.random((500, dim)))\n    dist = torch.cdist(pontos, pontos).numpy()[np.triu_indices(500, k=1)]\n    ax.hist(dist / dist.mean(), bins=80, histtype=\"step\", lw=2, color=cor, density=True, label=f\"{dim} dimensões\")\n    linhas.append({\"dimensões\": dim, \"mais perto / mais longe\": f\"{dist.min() / dist.max():.2f}\"})\nax.set(xlabel=\"distância entre pares de pontos (dividida pela distância média)\", ylabel=\"densidade\",\n       title=\"500 pontos aleatórios: em muitas dimensões, todas as distâncias ficam parecidas\", xlim=(0, 2.5))\nax.legend(frameon=False)\nplt.show()\npd.DataFrame(linhas)",
-   "en": null
+   "subs": [
+    [
+     "label=f\"{dim} dimensões\"",
+     "label=f\"{dim} dimensions\""
+    ],
+    [
+     "xlabel=\"distância entre pares de pontos (dividida pela distância média)\", ylabel=\"densidade\"",
+     "xlabel=\"distance between pairs of points (divided by the mean distance)\", ylabel=\"density\""
+    ],
+    [
+     "title=\"500 pontos aleatórios: em muitas dimensões, todas as distâncias ficam parecidas\"",
+     "title=\"500 random points: in many dimensions, all distances become similar\""
+    ]
+   ]
   },
   "b1e98d3e": {
    "type": "markdown",
    "pt_sha": "ba82c12db8ad",
    "pt": "Em 2 dimensões, há pares muito próximos e muito distantes. Em 2.048, quase todas as distâncias ficam perto da média:\no par mais próximo está a quase a mesma distância que o par mais distante.\n\nA boa notícia: embeddings de dados reais **não** são pontos aleatórios. Eles ocupam uma região bem menor do espaço (como\numa folha de papel amassada dentro de uma sala), e os métodos de redução de dimensionalidade tentam \"desamassar\" essa\nfolha. Vamos comparar os três mais usados.\n\n## 3.2 PCA (*Principal Component Analysis*)\n\nA PCA procura as **direções de maior variação** dos dados. A 1ª componente é a direção em que os pontos mais se espalham;\na 2ª é a de maior variação **perpendicular** à primeira, e assim por diante. Projetar os dados nas 2 primeiras é como\ntirar a \"foto\" mais informativa possível de um objeto 3D.\n\n- **Linear**: cada componente é uma combinação (soma ponderada) das 2.048 dimensões.\n- **Rápida e determinística**: mesmo resultado sempre.\n- **Tem `transform`**: projeta pontos **novos** no mesmo mapa.\n- **Interpretável**: diz quanto da variação total cada componente explica.\n- **Limitação**: só enxerga estruturas **lineares**; grupos que se separam de forma curva podem ficar sobrepostos.",
-   "en": null
+   "en": "In 2 dimensions, there are very close and very distant pairs. In 2,048, almost all distances are close to the mean:\nthe closest pair is almost as far apart as the farthest pair.\n\nThe good news: embeddings of real data are **not** random points. They occupy a much smaller region of the space (like\na crumpled sheet of paper inside a room), and dimensionality reduction methods try to \"uncrumple\" that\nsheet. Let's compare the three most widely used.\n\n## 3.2 PCA (*Principal Component Analysis*)\n\nPCA looks for the **directions of greatest variation** in the data. The 1st component is the direction in which the points spread the most;\nthe 2nd is the direction of greatest variation **perpendicular** to the first, and so on. Projecting the data onto the first 2 is like\ntaking the most informative possible \"photo\" of a 3D object.\n\n- **Linear**: each component is a combination (weighted sum) of the 2,048 dimensions.\n- **Fast and deterministic**: always the same result.\n- **Has `transform`**: projects **new** points onto the same map.\n- **Interpretable**: tells you how much of the total variation each component explains.\n- **Limitation**: only sees **linear** structure; groups that separate along curves may end up overlapping."
   },
   "2116dc90": {
    "type": "code",
    "pt_sha": "9760123abd7a",
    "pt": "from sklearn.decomposition import PCA\n\ninicio = time.time()\npca = PCA().fit(embeddings.numpy())\nxy_pca = pca.transform(embeddings.numpy())[:, :2]\ntempo_pca = time.time() - inicio\nvar_acum = np.cumsum(pca.explained_variance_ratio_)\nn90 = int(np.searchsorted(var_acum, 0.9)) + 1\n\nclasses_presentes = np.unique(classes_tile)\ncores_pontos = {0: \"#898781\", 1: CORES_LC[1], 2: CORES_LC[2], 3: CORES_LC[3], 4: CORES_LC[4]}   # fundo em cinza escuro\n\ndef desenha_projecao(ax, xy, titulo):\n    for c in classes_presentes:\n        m = classes_tile == c\n        ax.scatter(xy[m, 0], xy[m, 1], s=8, color=cores_pontos[c], alpha=0.7, label=NOMES_LC[c])\n    ax.set(title=titulo, xticks=[], yticks=[])\n    ax.grid(False)\n\nfig, axes = plt.subplots(1, 2, figsize=(15, 5))\naxes[0].plot(np.arange(1, len(var_acum) + 1), var_acum, color=AZUL, lw=2)\naxes[0].axhline(0.9, color=CINZA, ls=\"--\", lw=1)\naxes[0].axvline(n90, color=CINZA, ls=\"--\", lw=1)\naxes[0].text(n90 * 1.15, 0.5, f\"{n90} componentes\\nexplicam 90% da variação\", color=TINTA)\naxes[0].set(xscale=\"log\", xlabel=\"número de componentes\", ylabel=\"variação explicada (acumulada)\",\n            title=\"Quanto cada componente explica\", ylim=(0, 1.02))\ndesenha_projecao(axes[1], xy_pca, f\"PCA: 2 primeiras componentes ({var_acum[1]:.0%} da variação)\")\naxes[1].legend(frameon=False, markerscale=2.5)\nplt.tight_layout()\nplt.show()\nprint(f\"PCA em {tempo_pca:.1f} s\")",
-   "en": null
+   "subs": [
+    [
+     "# fundo em cinza escuro",
+     "# background in dark gray"
+    ],
+    [
+     "componentes\\nexplicam 90% da variação\"",
+     "components\\nexplain 90% of the variation\""
+    ],
+    [
+     "xlabel=\"número de componentes\", ylabel=\"variação explicada (acumulada)\"",
+     "xlabel=\"number of components\", ylabel=\"explained variation (cumulative)\""
+    ],
+    [
+     "title=\"Quanto cada componente explica\"",
+     "title=\"How much each component explains\""
+    ],
+    [
+     "f\"PCA: 2 primeiras componentes ({var_acum[1]:.0%} da variação)\"",
+     "f\"PCA: first 2 components ({var_acum[1]:.0%} of the variation)\""
+    ],
+    [
+     "f\"PCA em",
+     "f\"PCA in"
+    ]
+   ]
   },
   "a3e25665": {
    "type": "markdown",
    "pt_sha": "18a13b85a786",
    "pt": "**Leitura:** as 2 primeiras componentes explicam só uma pequena parte da variação total; para guardar 90% da informação\nprecisamos de cerca de 200 componentes, bem menos que 2.048. No mapa, a floresta e a água já se separam do\nfundo, mas os grupos se sobrepõem bastante: a estrutura dos embeddings não é linear.\n\n> Uso prático: a PCA raramente é o mapa final, mas é um ótimo **primeiro passo**: reduzir de 2.048 para ~50 dimensões\n> tira ruído e acelera o t-SNE e o UMAP.\n\n## 3.3 t-SNE (*t-distributed Stochastic Neighbor Embedding*)\n\nO t-SNE (2008) não tenta preservar distâncias, e sim **vizinhanças**. Em resumo:\n\n1. no espaço original, calcula para cada ponto a **probabilidade** de cada outro ser seu vizinho (vizinhos próximos = alta probabilidade);\n2. espalha os pontos em 2D e os move até que as probabilidades em 2D fiquem **parecidas** com as originais.\n\n- **Não linear**: consegue \"desamassar\" a folha de papel.\n- **Ótimo para grupos locais**: pontos vizinhos no espaço original continuam vizinhos no mapa.\n- **Cuidado**: o **tamanho** dos grupos e a **distância entre grupos** no mapa **não têm significado**; o resultado muda\n  com a semente aleatória; é lento para muitos pontos; **não tem `transform`** para pontos novos.\n- **Parâmetro principal**: a `perplexity`, aproximadamente o número de vizinhos que cada ponto \"considera\" (5 a 50).",
-   "en": null
+   "en": "**Reading the plots:** the first 2 components explain only a small part of the total variation; to keep 90% of the information\nwe need about 200 components, far fewer than 2,048. On the map, forest and water already separate from the\nbackground, but the groups overlap a lot: the structure of the embeddings isn't linear.\n\n> In practice: PCA is rarely the final map, but it's a great **first step**: reducing from 2,048 to ~50 dimensions\n> removes noise and speeds up t-SNE and UMAP.\n\n## 3.3 t-SNE (*t-distributed Stochastic Neighbor Embedding*)\n\nt-SNE (2008) doesn't try to preserve distances, but **neighborhoods**. In short:\n\n1. in the original space, it computes for each point the **probability** that each other point is its neighbor (close neighbors = high probability);\n2. it scatters the points in 2D and moves them until the 2D probabilities are **similar** to the original ones.\n\n- **Non-linear**: it can \"uncrumple\" the sheet of paper.\n- **Great for local groups**: points that are neighbors in the original space stay neighbors on the map.\n- **Caution**: the **size** of groups and the **distance between groups** on the map **have no meaning**; the result changes\n  with the random seed; it's slow for many points; it **has no `transform`** for new points.\n- **Main parameter**: `perplexity`, roughly the number of neighbors each point \"considers\" (5 to 50)."
   },
   "1fe6ad20": {
    "type": "code",
    "pt_sha": "420738cea2d9",
    "pt": "from sklearn.manifold import TSNE\n\nemb_pca50 = PCA(n_components=50, random_state=0).fit_transform(embeddings.numpy())   # PCA antes: mais rápido e menos ruído\n\nfig, axes = plt.subplots(1, 3, figsize=(16, 5))\nfor ax, perp in zip(axes, [5, 30, 100]):\n    inicio = time.time()\n    xy = TSNE(n_components=2, perplexity=perp, init=\"pca\", random_state=0).fit_transform(emb_pca50)\n    if perp == 30:\n        xy_tsne, tempo_tsne = xy, time.time() - inicio\n    desenha_projecao(ax, xy, f\"t-SNE, perplexity = {perp} ({time.time() - inicio:.1f} s)\")\naxes[0].legend(frameon=False, markerscale=2.5)\nplt.tight_layout()\nplt.show()",
-   "en": null
+   "subs": [
+    [
+     "# PCA antes: mais rápido e menos ruído",
+     "# PCA first: faster and less noise"
+    ]
+   ]
   },
   "7ae3a48c": {
    "type": "markdown",
    "pt_sha": "0e036b76717e",
    "pt": "Com `perplexity` pequena, o t-SNE quebra os dados em muitos grupinhos (só olha os vizinhos imediatos); com\n`perplexity` grande, os grupos ficam mais coesos e a organização geral aparece melhor. Não existe valor \"certo\":\nvale testar alguns.\n\n## 3.4 UMAP (*Uniform Manifold Approximation and Projection*)\n\nO UMAP (2018) tem uma ideia parecida com a do t-SNE, com outra matemática:\n\n1. constrói um **grafo de vizinhos** no espaço original (cada ponto ligado aos seus `n_neighbors` mais próximos);\n2. procura um desenho em 2D cujo grafo seja o mais parecido possível com o original.\n\n- **Não linear**, como o t-SNE, e em geral **mais rápido** para muitos pontos.\n- Costuma preservar melhor a **estrutura global** (a posição relativa dos grupos), embora ainda não se deva levar as\n  distâncias do mapa ao pé da letra.\n- **Tem `transform`**: projeta pontos novos no mapa já construído.\n- **Parâmetros principais**: `n_neighbors` (local × global, como a `perplexity`) e `min_dist` (o quanto os pontos podem se\n  amontoar no mapa).\n\n(Na primeira execução, o UMAP leva alguns segundos a mais para compilar o código.)",
-   "en": null
+   "en": "With a small `perplexity`, t-SNE breaks the data into many little groups (it only looks at immediate neighbors); with\na large `perplexity`, the groups become more cohesive and the overall organization shows up better. There's no \"right\" value:\nit's worth trying a few.\n\n## 3.4 UMAP (*Uniform Manifold Approximation and Projection*)\n\nUMAP (2018) has an idea similar to t-SNE's, with different math:\n\n1. it builds a **neighbor graph** in the original space (each point connected to its `n_neighbors` nearest);\n2. it looks for a 2D layout whose graph is as similar as possible to the original.\n\n- **Non-linear**, like t-SNE, and usually **faster** for many points.\n- It tends to preserve **global structure** (the relative position of groups) better, although you still shouldn't take the\n  map's distances literally.\n- **Has `transform`**: projects new points onto an existing map.\n- **Main parameters**: `n_neighbors` (local × global, like `perplexity`) and `min_dist` (how tightly points can\n  pack together on the map).\n\n(On the first run, UMAP takes a few extra seconds to compile its code.)"
   },
   "f5ac0734": {
    "type": "code",
    "pt_sha": "53c289e22500",
    "pt": "import umap\n\nfig, axes = plt.subplots(1, 3, figsize=(16, 5))\nfor ax, viz in zip(axes, [5, 15, 50]):\n    inicio = time.time()\n    xy = umap.UMAP(n_neighbors=viz, min_dist=0.1, random_state=0).fit_transform(emb_pca50)\n    if viz == 15:\n        xy_umap, tempo_umap = xy, time.time() - inicio\n    desenha_projecao(ax, xy, f\"UMAP, n_neighbors = {viz} ({time.time() - inicio:.1f} s)\")\naxes[0].legend(frameon=False, markerscale=2.5)\nplt.tight_layout()\nplt.show()",
-   "en": null
+   "en": null,
+   "skip": true
   },
   "2959d3b6": {
    "type": "markdown",
    "pt_sha": "8dd9400cfc69",
    "pt": "## 3.5 Comparando os três\n\nAlém de olhar, dá para **medir** a qualidade de um mapa:\n\n- **Confiabilidade** (*trustworthiness*, de 0 a 1): dos vizinhos de um ponto no mapa 2D, quantos também eram vizinhos no\n  espaço original? Valores perto de 1 = o mapa não inventa vizinhanças.\n- **k-NN no mapa**: classificamos a classe dos pedaços das fotos de teste usando só as 2 coordenadas do mapa. Se os\n  grupos do mapa correspondem às classes, o k-NN acerta.",
-   "en": null
+   "en": "## 3.5 Comparing the three\n\nBesides looking, we can **measure** the quality of a map:\n\n- **Trustworthiness** (0 to 1): of a point's neighbors on the 2D map, how many were also neighbors in the\n  original space? Values close to 1 = the map doesn't invent neighborhoods.\n- **k-NN on the map**: we classify the tiles from the test photos using only the 2 map coordinates. If the\n  map's groups correspond to the classes, k-NN gets them right."
   },
   "8a199be1": {
    "type": "code",
    "pt_sha": "60db2ba9606c",
    "pt": "from sklearn.manifold import trustworthiness\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import balanced_accuracy_score\n\ntreino_t, teste_t = split_tile == \"train\", split_tile == \"teste\"\n\ndef knn_balanceado(X):\n    knn = KNeighborsClassifier(n_neighbors=5).fit(X[treino_t], classes_tile[treino_t])\n    return balanced_accuracy_score(classes_tile[teste_t], knn.predict(X[teste_t]))\n\nmapas = {\"PCA\": (xy_pca, tempo_pca), \"t-SNE\": (xy_tsne, tempo_tsne), \"UMAP\": (xy_umap, tempo_umap)}\ncomparacao = pd.DataFrame({\n    nome: {\"tempo (s)\": tempo, \"confiabilidade (10 vizinhos)\": trustworthiness(emb_pca50, xy, n_neighbors=10),\n           \"k-NN no mapa 2D (acurácia balanceada)\": knn_balanceado(xy)}\n    for nome, (xy, tempo) in mapas.items()\n}).T\ncomparacao.loc[\"sem reduzir (2.048 dimensões)\", \"k-NN no mapa 2D (acurácia balanceada)\"] = knn_balanceado(embeddings.numpy())\n\nfig, axes = plt.subplots(1, 3, figsize=(16, 5))\nfor ax, (nome, (xy, _)) in zip(axes, mapas.items()):\n    desenha_projecao(ax, xy, f\"{nome}  (confiabilidade = {comparacao.loc[nome, 'confiabilidade (10 vizinhos)']:.2f})\")\naxes[0].legend(frameon=False, markerscale=2.5)\nplt.tight_layout()\nplt.show()\ncomparacao.round(3).fillna(\"—\")",
-   "en": null
+   "subs": [
+    [
+     "(confiabilidade =",
+     "(trustworthiness ="
+    ]
+   ]
   },
   "d4145b70": {
    "type": "markdown",
    "pt_sha": "319c75bc28e8",
    "pt": "**Leitura:**\n\n- **t-SNE e UMAP** preservam quase todas as vizinhanças (confiabilidade perto de 1) e, com apenas **2 números** por pedaço,\n  o k-NN acerta quase tanto quanto com os **2.048** originais. Os grupos que vemos no mapa são reais.\n- A **PCA em 2D** perde muito: a confiabilidade cai e o k-NN piora bastante. Duas direções lineares não bastam para\n  representar esses embeddings (lembre: as 2 primeiras componentes explicam só ~22% da variação).\n- Com ~1.500 pontos, t-SNE e UMAP levam tempos parecidos; com dezenas de milhares, o UMAP costuma ser bem mais rápido.\n- Um cuidado com o k-NN no mapa do **t-SNE**: o mapa foi construído já com os pontos de teste (o t-SNE não tem `transform`),\n  então esse número é um pouco otimista. Com o UMAP daria para ajustar o mapa só com o treino e projetar o teste depois\n  (exercício 3).\n\n| | PCA | t-SNE | UMAP |\n|---|---|---|---|\n| Tipo | linear | não linear | não linear |\n| Preserva | variância global | vizinhanças locais | vizinhanças locais e parte da estrutura global |\n| Velocidade | muito rápida | lenta para muitos pontos | rápida |\n| Determinística? | sim | não (depende da semente) | não (depende da semente) |\n| Projeta pontos novos (`transform`)? | sim | **não** | sim |\n| Distâncias no mapa têm significado? | sim (aproximadas) | **não** entre grupos | só aproximadamente |\n| Use para | pré-processar, comprimir, interpretar | visualizar grupos | visualizar grupos, pré-processar para clustering |",
-   "en": null
+   "en": "**Reading the results:**\n\n- **t-SNE and UMAP** preserve almost all neighborhoods (trustworthiness close to 1) and, with just **2 numbers** per tile,\n  k-NN is almost as accurate as with the original **2,048**. The groups we see on the map are real.\n- **PCA in 2D** loses a lot: trustworthiness drops and k-NN gets much worse. Two linear directions aren't enough to\n  represent these embeddings (remember: the first 2 components explain only ~22% of the variation).\n- With ~1,500 points, t-SNE and UMAP take similar times; with tens of thousands, UMAP is usually much faster.\n- A caveat about k-NN on the **t-SNE** map: the map was built with the test points already included (t-SNE has no `transform`),\n  so this number is a bit optimistic. With UMAP we could fit the map on the training points only and project the test points afterwards\n  (exercise 3).\n\n| | PCA | t-SNE | UMAP |\n|---|---|---|---|\n| Type | linear | non-linear | non-linear |\n| Preserves | global variance | local neighborhoods | local neighborhoods and part of the global structure |\n| Speed | very fast | slow for many points | fast |\n| Deterministic? | yes | no (depends on the seed) | no (depends on the seed) |\n| Projects new points (`transform`)? | yes | **no** | yes |\n| Do map distances mean anything? | yes (approximately) | **not** between groups | only approximately |\n| Use for | preprocessing, compressing, interpreting | visualizing groups | visualizing groups, preprocessing for clustering |"
   },
   "21706773": {
    "type": "markdown",
    "pt_sha": "71a40eed7aac",
    "pt": "# Parte 4 — Explorando os embeddings de forma interativa\n\nUm mapa só faz sentido quando conseguimos ver **o que** cada ponto representa. Abaixo, um mapa interativo feito com o\n**Bokeh**, que funciona no Jupyter, no VS Code e também na página publicada do curso (a interação roda no navegador):\n\n- **passe o mouse** sobre um ponto para ver a imagem;\n- desenhe um **laço** (*lasso*) em volta de um grupo de pontos: o painel da direita mostra as imagens selecionadas e\n  quantas são de cada classe;\n- segure **Shift** para somar seleções; clique duas vezes em uma área vazia para limpar;\n- troque a projeção (UMAP, t-SNE, PCA) nos botões acima do mapa.",
-   "en": null
+   "en": "# Part 4 — Exploring the embeddings interactively\n\nA map only makes sense when we can see **what** each point represents. Below is an interactive map made with\n**Bokeh**, which works in Jupyter, in VS Code and also on the course's published page (the interaction runs in the browser):\n\n- **hover** over a point to see the image;\n- draw a **lasso** around a group of points: the right-hand panel shows the selected images and\n  how many there are of each class;\n- hold **Shift** to add to the selection; double-click an empty area to clear it;\n- switch the projection (UMAP, t-SNE, PCA) with the buttons above the map."
   },
   "25e1a80f": {
    "type": "code",
    "pt_sha": "a6e2a5c33d9c",
    "pt": "from bokeh.plotting import figure, show, output_notebook\nfrom bokeh.models import ColumnDataSource, CustomJS, Div, HoverTool, RadioButtonGroup\nfrom bokeh.layouts import column, row\n\noutput_notebook(hide_banner=True)\n\ndef miniatura(tile, lado=64):\n    \"\"\"Converte um pedaço de imagem em uma miniatura JPEG embutida (data URI), para o navegador mostrar.\"\"\"\n    img = Image.fromarray((tile.permute(1, 2, 0).numpy() * 255).astype(\"uint8\")).resize((lado, lado))\n    buffer = BytesIO()\n    img.save(buffer, format=\"JPEG\", quality=70)\n    return \"data:image/jpeg;base64,\" + base64.b64encode(buffer.getvalue()).decode()\n\nfonte = ColumnDataSource(dict(\n    x=xy_umap[:, 0], y=xy_umap[:, 1],\n    x_umap=xy_umap[:, 0], y_umap=xy_umap[:, 1],\n    x_tsne=xy_tsne[:, 0], y_tsne=xy_tsne[:, 1],\n    x_pca=xy_pca[:, 0], y_pca=xy_pca[:, 1],\n    classe=[NOMES_LC[c] for c in classes_tile],\n    cor=[cores_pontos[c] for c in classes_tile],\n    foto=[i for i, _ in origem],\n    img=[miniatura(t) for t in tiles],\n))\n\nmapa = figure(width=620, height=560, tools=\"lasso_select,box_select,pan,wheel_zoom,reset\",\n              active_drag=\"lasso_select\", title=\"Embeddings da ResNet-50 (cada ponto é um pedaço de imagem)\",\n              toolbar_location=\"above\")\nmapa.scatter(\"x\", \"y\", source=fonte, size=6, color=\"cor\", alpha=0.75, legend_field=\"classe\",\n             selection_color=\"cor\", nonselection_alpha=0.12)\nmapa.add_tools(HoverTool(tooltips='<div><img src=\"@img\" width=\"96\" height=\"96\"><br><b>@classe</b><br>@foto</div>'))\nmapa.legend.location = \"top_left\"\nmapa.xaxis.visible = mapa.yaxis.visible = False\nmapa.grid.visible = False\n\npainel = Div(text=\"<i>Desenhe um laço em volta de alguns pontos para ver as imagens.</i>\", width=430, height=560,\n             styles={\"overflow-y\": \"auto\"})\nfonte.selected.js_on_change(\"indices\", CustomJS(args=dict(fonte=fonte, painel=painel), code=\"\"\"\n    const idx = fonte.selected.indices;\n    const d = fonte.data;\n    if (idx.length === 0) { painel.text = \"<i>Nenhum ponto selecionado.</i>\"; return; }\n    const contagem = {};\n    for (const i of idx) contagem[d.classe[i]] = (contagem[d.classe[i]] || 0) + 1;\n    let html = `<b>${idx.length} imagens selecionadas</b><br>`;\n    html += Object.entries(contagem).map(([c, n]) => `${c}: ${n} (${Math.round(100 * n / idx.length)}%)`).join(\" · \");\n    html += `<div style=\"margin-top:6px\">`;\n    for (const i of idx.slice(0, 120)) html += `<img src=\"${d.img[i]}\" width=\"64\" height=\"64\" style=\"margin:1px\" title=\"${d.classe[i]}\">`;\n    if (idx.length > 120) html += `<br><i>... e mais ${idx.length - 120}</i>`;\n    painel.text = html + \"</div>\";\n\"\"\"))\n\nbotoes = RadioButtonGroup(labels=[\"UMAP\", \"t-SNE\", \"PCA\"], active=0)\nbotoes.js_on_change(\"active\", CustomJS(args=dict(fonte=fonte), code=\"\"\"\n    const chave = [\"umap\", \"tsne\", \"pca\"][this.active];\n    const d = fonte.data;\n    d.x = d[\"x_\" + chave]; d.y = d[\"y_\" + chave];\n    fonte.selected.indices = [];\n    fonte.change.emit();\n\"\"\"))\n\nshow(column(botoes, row(mapa, painel)))",
-   "en": null
+   "subs": [
+    [
+     "\"\"\"Converte um pedaço de imagem em uma miniatura JPEG embutida (data URI), para o navegador mostrar.\"\"\"",
+     "\"\"\"Converts an image tile into an embedded JPEG thumbnail (data URI) for the browser to display.\"\"\""
+    ],
+    [
+     "title=\"Embeddings da ResNet-50 (cada ponto é um pedaço de imagem)\"",
+     "title=\"ResNet-50 embeddings (each point is an image tile)\""
+    ],
+    [
+     "\"<i>Desenhe um laço em volta de alguns pontos para ver as imagens.</i>\"",
+     "\"<i>Draw a lasso around some points to see the images.</i>\""
+    ],
+    [
+     "\"<i>Nenhum ponto selecionado.</i>\"",
+     "\"<i>No points selected.</i>\""
+    ]
+   ]
   },
   "e983937a": {
    "type": "markdown",
    "pt_sha": "450940a53f8e",
    "pt": "**Sugestões de exploração:**\n\n- Selecione os pontos de **fundo** que ficam em grupos separados. Você vai encontrar subgrupos bem definidos: plantações\n  em linhas, solo exposto, gramados, áreas urbanas. O rótulo \"fundo\" junta coisas que a ResNet-50 enxerga como diferentes!\n- Selecione os pontos de **água**: os dois grupos que aparecem correspondem a águas escuras e águas claras (esverdeadas).\n- Procure pontos \"fora do lugar\" (uma floresta no meio do fundo, por exemplo) e passe o mouse: muitos são pedaços\n  mistos, ou erros do próprio rótulo.\n\n### Uma versão estática do mapa\n\nPara impressão (ou se o mapa interativo não aparecer), o mesmo mapa UMAP com algumas imagens desenhadas sobre ele:",
-   "en": null
+   "en": "**Ideas for exploring:**\n\n- Select the **background** points that sit in separate groups. You'll find well-defined subgroups: crops\n  in rows, bare soil, lawns, urban areas. The \"background\" label lumps together things that ResNet-50 sees as different!\n- Select the **water** points: the two groups that appear correspond to dark water and light (greenish) water.\n- Look for points \"out of place\" (a forest in the middle of the background, for example) and hover over them: many are mixed\n  tiles, or errors in the label itself.\n\n### A static version of the map\n\nFor printing (or if the interactive map doesn't show up), the same UMAP map with some of the images drawn on top:"
   },
   "5379fc93": {
    "type": "code",
    "pt_sha": "7ed362295ff2",
    "pt": "fig, axes = plt.subplots(1, 2, figsize=(16, 7), width_ratios=[1, 1.15])\ndesenha_projecao(axes[0], xy_umap, \"UMAP dos embeddings, colorido pela classe\")\naxes[0].legend(frameon=False, markerscale=2.5)\n\ngerador = np.random.default_rng(0)\nmeio = 0.03 * (xy_umap.max() - xy_umap.min())          # metade do lado de cada miniatura\naxes[1].scatter(xy_umap[:, 0], xy_umap[:, 1], s=4, color=\"#e6e5e1\")\nfor k in gerador.choice(len(tiles), 60, replace=False):\n    caixa = [xy_umap[k, 0] - meio, xy_umap[k, 0] + meio, xy_umap[k, 1] - meio, xy_umap[k, 1] + meio]\n    axes[1].imshow(tiles[k].permute(1, 2, 0), extent=caixa, zorder=3)\naxes[1].set(title=\"O mesmo mapa com algumas das imagens\", xticks=[], yticks=[],\n            xlim=(xy_umap[:, 0].min() - 2 * meio, xy_umap[:, 0].max() + 2 * meio),\n            ylim=(xy_umap[:, 1].min() - 2 * meio, xy_umap[:, 1].max() + 2 * meio))\naxes[1].grid(False)\nplt.tight_layout()\nplt.show()",
-   "en": null
+   "subs": [
+    [
+     "\"UMAP dos embeddings, colorido pela classe\"",
+     "\"UMAP of the embeddings, colored by class\""
+    ],
+    [
+     "# metade do lado de cada miniatura",
+     "# half the side of each thumbnail"
+    ],
+    [
+     "title=\"O mesmo mapa com algumas das imagens\"",
+     "title=\"The same map with some of the images\""
+    ]
+   ]
   },
   "d651f290": {
    "type": "markdown",
    "pt_sha": "e7ed48bcf848",
    "pt": "# Parte 5 — Similaridade de cosseno: buscando imagens parecidas\n\nSe imagens parecidas têm embeddings próximos, dá para **buscar imagens parecidas** com uma conta simples. A medida\nmais usada é a **similaridade de cosseno**: o cosseno do ângulo entre dois vetores (1 = mesma direção, 0 = sem relação).\n\n$$\\text{sim}(a, b) = \\frac{a \\cdot b}{\\|a\\|\\,\\|b\\|}$$\n\nPara cada imagem de consulta, buscamos as 5 mais parecidas entre os pedaços de **outras** fotos (para não valer pedaços\nvizinhos da mesma foto).",
-   "en": null
+   "en": "# Part 5 — Cosine similarity: searching for similar images\n\nIf similar images have nearby embeddings, we can **search for similar images** with a simple calculation. The most\nwidely used measure is **cosine similarity**: the cosine of the angle between two vectors (1 = same direction, 0 = unrelated).\n\n$$\\text{sim}(a, b) = \\frac{a \\cdot b}{\\|a\\|\\,\\|b\\|}$$\n\nFor each query image, we look for the 5 most similar among the tiles of **other** photos (so neighboring tiles\nfrom the same photo don't count)."
   },
   "27a993db": {
    "type": "code",
    "pt_sha": "1a212cc3da7c",
    "pt": "emb_norm = F.normalize(embeddings, dim=1)                 # vetores de comprimento 1: o produto escalar vira o cosseno\nsimilaridade = emb_norm @ emb_norm.T                      # (N, N): a similaridade de cada par de pedaços\nfoto = np.array([i for i, _ in origem])\n\nconsultas = [int(np.flatnonzero(classes_tile == c)[3]) for c in [3, 2, 0]]      # água, floresta, fundo\nfig, axes = plt.subplots(len(consultas), 6, figsize=(14, 2.95 * len(consultas)))\nfor linha, q in enumerate(consultas):\n    s = similaridade[q].clone()\n    s[torch.tensor(foto == foto[q])] = -1                 # ignora pedaços da mesma foto\n    vizinhos = s.topk(5).indices\n    axes[linha, 0].imshow(tiles[q].permute(1, 2, 0))\n    axes[linha, 0].set_title(f\"consulta ({NOMES_LC[classes_tile[q]]})\", color=TINTA, fontsize=10)\n    for k, v in enumerate(vizinhos):\n        axes[linha, k + 1].imshow(tiles[v].permute(1, 2, 0))\n        axes[linha, k + 1].set_title(f\"sim = {s[v]:.2f}\\n{NOMES_LC[classes_tile[v]]}\", fontsize=9,\n                                     color=VERDE if classes_tile[v] == classes_tile[q] else LARANJA)\n    for ax in axes[linha]:\n        ax.axis(\"off\")\nplt.suptitle(\"Busca por similaridade nos embeddings (verde = mesma classe da consulta)\", y=1.0)\nplt.tight_layout()\nplt.show()",
-   "en": null
+   "subs": [
+    [
+     "# vetores de comprimento 1: o produto escalar vira o cosseno",
+     "# unit-length vectors: the dot product becomes the cosine"
+    ],
+    [
+     "# (N, N): a similaridade de cada par de pedaços",
+     "# (N, N): the similarity of each pair of tiles"
+    ],
+    [
+     "# água, floresta, fundo",
+     "# water, forest, background"
+    ],
+    [
+     "# ignora pedaços da mesma foto",
+     "# ignore tiles from the same photo"
+    ],
+    [
+     "f\"consulta (",
+     "f\"query ("
+    ],
+    [
+     "\"Busca por similaridade nos embeddings (verde = mesma classe da consulta)\"",
+     "\"Similarity search on the embeddings (green = same class as the query)\""
+    ]
+   ]
   },
   "a4864279": {
    "type": "markdown",
    "pt_sha": "5b49de082637",
    "pt": "### Quão parecidas são as classes entre si?\n\nCom a matriz de similaridade de todos os pares, podemos calcular a **similaridade média** entre os pedaços de cada par de\nclasses. Na diagonal, a similaridade **dentro** de cada classe; fora dela, **entre** classes.",
-   "en": null
+   "en": "### How similar are the classes to each other?\n\nWith the similarity matrix of all pairs, we can compute the **mean similarity** between the tiles of each pair of\nclasses. On the diagonal, the similarity **within** each class; off it, **between** classes."
   },
   "8d05c9e8": {
    "type": "code",
    "pt_sha": "f99deca9363c",
    "pt": "nomes_presentes = [NOMES_LC[c] for c in classes_presentes]\nmedia_sim = np.zeros((len(classes_presentes), len(classes_presentes)))\nfor a, ca in enumerate(classes_presentes):\n    for b, cb in enumerate(classes_presentes):\n        bloco = similaridade[np.ix_(classes_tile == ca, classes_tile == cb)]\n        if ca == cb:                                    # dentro da classe: ignora a diagonal (cada pedaço com ele mesmo)\n            n = bloco.shape[0]\n            media_sim[a, b] = (bloco.sum() - n) / (n * (n - 1))\n        else:\n            media_sim[a, b] = bloco.mean()\n\nfig, ax = plt.subplots(figsize=(5.5, 4.5))\nim = ax.imshow(media_sim, cmap=\"Blues\", vmin=0, vmax=1)\nfor a in range(len(classes_presentes)):\n    for b in range(len(classes_presentes)):\n        ax.text(b, a, f\"{media_sim[a, b]:.2f}\", ha=\"center\", va=\"center\", fontsize=12,\n                color=\"white\" if media_sim[a, b] > 0.6 else TINTA)\nax.set(xticks=range(len(nomes_presentes)), xticklabels=nomes_presentes, yticks=range(len(nomes_presentes)),\n       yticklabels=nomes_presentes, title=\"Similaridade de cosseno média\")\nax.grid(False)\nplt.colorbar(im, ax=ax, shrink=0.8)\nplt.show()",
-   "en": null
+   "subs": [
+    [
+     "# dentro da classe: ignora a diagonal (cada pedaço com ele mesmo)",
+     "# within a class: ignore the diagonal (each tile with itself)"
+    ],
+    [
+     "title=\"Similaridade de cosseno média\"",
+     "title=\"Mean cosine similarity\""
+    ]
+   ]
   },
   "952e8166": {
    "type": "markdown",
    "pt_sha": "b07bb58cc2ae",
    "pt": "**Leitura:** a similaridade **dentro** de cada classe (diagonal) é maior que **entre** classes, e é isso que faz a busca\npor similaridade e o k-NN funcionarem. A floresta é a classe mais \"homogênea\": copas de árvores vistas de cima se parecem\nmuito. O fundo é a mais variada, como vimos no mapa interativo.",
-   "en": null
+   "en": "**Reading the plot:** the similarity **within** each class (diagonal) is higher than **between** classes, and that's what makes similarity search\nand k-NN work. Forest is the most \"homogeneous\" class: tree canopies seen from above look very much\nalike. Background is the most varied, as we saw on the interactive map."
   },
   "5c480557": {
    "type": "markdown",
    "pt_sha": "7f26396aafcd",
    "pt": "# Parte 6 — Embeddings como features prontas\n\nUm embedding também é uma ótima **tabela de features** para os métodos de Machine Learning clássico. Com um simples\n**k-vizinhos mais próximos** (k-NN) sobre os embeddings, sem treinar a rede, classificamos a classe dominante dos pedaços\ndas fotos de **teste** usando só os pedaços das fotos de **treino**:",
-   "en": null
+   "en": "# Part 6 — Embeddings as ready-made features\n\nAn embedding is also a great **feature table** for classic Machine Learning methods. With a simple\n**k-nearest neighbors** (k-NN) on the embeddings, without training the network, we classify the dominant class of the tiles\nfrom the **test** photos using only the tiles from the **training** photos:"
   },
   "740350bf": {
    "type": "code",
    "pt_sha": "349fc19f27ad",
    "pt": "from sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import accuracy_score, balanced_accuracy_score\n\ntreino_t, teste_t = split_tile == \"train\", split_tile == \"teste\"\nknn = KNeighborsClassifier(n_neighbors=5, metric=\"cosine\").fit(embeddings[treino_t].numpy(), classes_tile[treino_t])\npred_knn = knn.predict(embeddings[teste_t].numpy())\nmaioria = np.bincount(classes_tile[treino_t]).argmax()\n\nprint(f\"pedaços de treino: {treino_t.sum()}, de teste: {teste_t.sum()}\")\nprint(f\"k-NN nos embeddings:  acurácia = {accuracy_score(classes_tile[teste_t], pred_knn):.1%}   \"\n      f\"acurácia balanceada = {balanced_accuracy_score(classes_tile[teste_t], pred_knn):.1%}\")\nprint(f\"chutar sempre '{NOMES_LC[maioria]}': acurácia = {(classes_tile[teste_t] == maioria).mean():.1%}\")",
-   "en": null
+   "subs": [
+    [
+     "f\"pedaços de treino: {treino_t.sum()}, de teste:",
+     "f\"training tiles: {treino_t.sum()}, test tiles:"
+    ],
+    [
+     "f\"k-NN nos embeddings:  acurácia =",
+     "f\"k-NN on embeddings:   accuracy ="
+    ],
+    [
+     "f\"acurácia balanceada =",
+     "f\"balanced accuracy ="
+    ],
+    [
+     "f\"chutar sempre '{NOMES_LC[maioria]}': acurácia =",
+     "f\"always guessing '{NOMES_LC[maioria]}': accuracy ="
+    ]
+   ]
   },
   "90ebd266": {
    "type": "markdown",
    "pt_sha": "93004c562595",
    "pt": "**Leitura:** sem treinar a rede e sem nenhum ajuste, um k-NN sobre os embeddings acerta muito mais do que chutar sempre a\nclasse mais comum. A **acurácia balanceada** (a média do acerto em cada classe) mostra que ele também acerta as classes\nmenores, não só o fundo. É por isso que embeddings de modelos pré-treinados são tão usados: transformam imagens em\ntabelas de features prontas para os métodos clássicos das aulas de Machine Learning.\n\n# Parte 7 — Embeddings em observação da Terra\n\nA mesma ideia está mudando o sensoriamento remoto: em vez de baixar e processar imagens brutas, já é possível usar\n**embeddings prontos**, calculados por modelos de fundação. Exemplos:\n\n- o **Satellite Embedding** do Google (modelo AlphaEarth Foundations, 2025), disponível no Earth Engine: um vetor de 64\n  números por pixel de 10 m, para cada ano, que resume as observações de vários satélites;\n- os modelos **Clay** e **Prithvi**, que geram embeddings de recortes de imagens de satélite, disponíveis no Hugging Face.\n\nCom embeddings, tarefas como \"encontre áreas parecidas com esta\", agrupar regiões ou treinar um classificador com\npoucos exemplos ficam rápidas e baratas. Na aula 7 vimos que os Transformers produzem um embedding para **cada**\npatch da imagem: a PCA das features do DINOv2 que fizemos lá era exatamente uma redução de\ndimensionalidade de embeddings, como as desta aula.",
-   "en": null
+   "en": "**Reading the results:** without training the network and without any tuning, a k-NN on the embeddings does much better than always guessing the\nmost common class. The **balanced accuracy** (the mean accuracy per class) shows that it also gets the smaller\nclasses right, not just the background. That's why embeddings from pre-trained models are so widely used: they turn images into\nfeature tables ready for the classic methods from the Machine Learning classes.\n\n# Part 7 — Embeddings in Earth observation\n\nThe same idea is changing remote sensing: instead of downloading and processing raw images, you can now use\n**ready-made embeddings**, computed by foundation models. Examples:\n\n- Google's **Satellite Embedding** (AlphaEarth Foundations model, 2025), available in Earth Engine: a vector of 64\n  numbers per 10 m pixel, for each year, summarizing the observations of several satellites;\n- the **Clay** and **Prithvi** models, which generate embeddings of satellite image tiles, available on Hugging Face.\n\nWith embeddings, tasks like \"find areas similar to this one\", grouping regions or training a classifier with\nfew examples become fast and cheap. In class 7 we saw that Transformers produce an embedding for **each**\nimage patch: the PCA of DINOv2 features we did there was exactly a dimensionality reduction of\nembeddings, like the ones in this class."
   },
   "78a22347": {
    "type": "markdown",
    "pt_sha": "b64999a26883",
    "pt": "# Resumo\n\n- Um **embedding** é um vetor que resume um objeto (imagem, pedaço de imagem, texto); objetos parecidos ficam próximos.\n- Redes pré-treinadas, como a ResNet-50, geram embeddings úteis **sem treino adicional**.\n- Em muitas dimensões, distâncias ficam parecidas e não dá para visualizar: daí a **redução de dimensionalidade**.\n\n| Método | Ano | Ideia | Quando usar |\n|---|---|---|---|\n| **PCA** | 1901 / 1933 | direções de maior variância (linear) | comprimir, tirar ruído, pré-processar, interpretar |\n| **t-SNE** | 2008 | preservar as vizinhanças (probabilidades) | visualizar grupos; não interpretar distâncias entre grupos |\n| **UMAP** | 2018 | preservar um grafo de vizinhos | visualizar grupos, projetar pontos novos, pré-processar para clustering |\n\n- A **similaridade de cosseno** mede o quanto dois embeddings apontam na mesma direção: é a base da busca por imagens parecidas.\n- Embeddings são **features prontas** para k-NN, regressão logística, Random Forest e clustering.\n\n### Exercícios\n\n1. Na Parte 6, troque os embeddings da ResNet-50 pelos **pixels brutos** dos pedaços (`tiles.flatten(1)`). O k-NN fica\n   melhor ou pior? O que isso diz sobre os embeddings?\n2. Rode o t-SNE com 3 sementes diferentes (`random_state`). Os grupos mudam de lugar? E o que continua igual?\n3. Use o `transform` do UMAP para projetar no mapa os pedaços das fotos de teste, ajustando o UMAP só com os de treino.\n   Os pontos de teste caem nos grupos certos?\n4. No mapa interativo, selecione um subgrupo de **fundo** e descreva o que as imagens têm em comum. Quantos \"tipos\" de\n   fundo você encontra?\n5. Aplique o **K-means** (aula de aprendizado não supervisionado) nos embeddings reduzidos pela PCA para 50 dimensões.\n   Os grupos encontrados correspondem às classes?\n6. Troque a ResNet-50 pelo **DINOv2** da aula 7 (`dino.forward_features(...)[:, 0]`, o token [CLS]) para gerar os\n   embeddings. O mapa e o k-NN ficam melhores?",
-   "en": null
+   "en": "# Summary\n\n- An **embedding** is a vector that summarizes an object (image, image tile, text); similar objects end up close together.\n- Pre-trained networks, like ResNet-50, produce useful embeddings **without additional training**.\n- In many dimensions, distances become similar and you can't visualize anything: hence **dimensionality reduction**.\n\n| Method | Year | Idea | When to use |\n|---|---|---|---|\n| **PCA** | 1901 / 1933 | directions of greatest variance (linear) | compressing, removing noise, preprocessing, interpreting |\n| **t-SNE** | 2008 | preserve neighborhoods (probabilities) | visualizing groups; don't interpret distances between groups |\n| **UMAP** | 2018 | preserve a neighbor graph | visualizing groups, projecting new points, preprocessing for clustering |\n\n- **Cosine similarity** measures how much two embeddings point in the same direction: it's the basis of similar-image search.\n- Embeddings are **ready-made features** for k-NN, logistic regression, Random Forest and clustering.\n\n### Exercises\n\n1. In Part 6, replace the ResNet-50 embeddings with the tiles' **raw pixels** (`tiles.flatten(1)`). Does k-NN get\n   better or worse? What does that say about the embeddings?\n2. Run t-SNE with 3 different seeds (`random_state`). Do the groups move around? And what stays the same?\n3. Use UMAP's `transform` to project the tiles from the test photos onto the map, fitting UMAP on the training tiles only.\n   Do the test points land in the right groups?\n4. On the interactive map, select a subgroup of **background** and describe what the images have in common. How many \"kinds\" of\n   background do you find?\n5. Apply **K-means** (unsupervised learning class) to the embeddings reduced by PCA to 50 dimensions.\n   Do the groups found correspond to the classes?\n6. Replace ResNet-50 with **DINOv2** from class 7 (`dino.forward_features(...)[:, 0]`, the [CLS] token) to generate the\n   embeddings. Do the map and k-NN get better?"
   }
  }
 }

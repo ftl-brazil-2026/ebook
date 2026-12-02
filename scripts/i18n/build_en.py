@@ -276,8 +276,9 @@ def cmd_check(args) -> int:
                 print(f"{nb}: unknown cell id {cid}"); bad += 1
             elif e.get("en") is not None and not e["en"].strip():
                 print(f"{nb}: empty translation for {cid}"); bad += 1
-            elif e.get("subs") and any(old not in e.get("pt", "") for old, _ in e["subs"]):
-                print(f"{nb}: {cid} has a 'subs' pair that does not match the PT source"); bad += 1
+            elif e.get("subs") and translate(e, e.get("pt", ""))[0] != "done":
+                print(f"{nb}: {cid} has a 'subs' pair that does not match the PT source "
+                      "(pairs are applied in order: an earlier pair may have changed the text)"); bad += 1
             elif e.get("stale_from"):
                 print(f"{nb}: {cid} still marked stale_from (remove after updating 'en')"); bad += 1
     print("ok" if not bad else f"{bad} problem(s)")
