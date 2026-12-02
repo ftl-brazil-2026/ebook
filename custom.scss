@@ -363,3 +363,9 @@ $sidebar-bg: #f7f9fb;
   .quarto-listing-category { display: none; }
   .cat-chevron { transform: rotate(-90deg); }
 }
+
+/* Navbar: smaller labels so every item (including the PT/EN switcher) fits on one line. */
+.navbar {
+  .navbar-nav .nav-link { font-size: 0.875rem; padding-left: 0.45rem; padding-right: 0.45rem; }
+  .navbar-title { font-size: 1.1rem; }
+}

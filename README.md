@@ -118,3 +118,23 @@ We have a page dedicated to whom is willing of contributing into our repo. Pleas
 Developed by: Emanuel Goulart
 
 ![logos](assets/logos/union_logo.png)
+
+## Reminder for myself
+
+When deploying the translation page from a branch:
+
+The page shows the README because GitHub Pages publishes the branch's files as they are, and translate only holds the Quarto source. The built site isn't stored on any source branch: the publish workflow builds it and pushes the HTML to the gh-pages branch. Pages should serve gh-pages.
+
+To deploy the translate branch:
+
+Point Pages back to gh-pages. In the repo, go to Settings → Pages → Build and deployment. Set Source to "Deploy from a branch", choose gh-pages and / (root), then save.
+Run the publish workflow on translate. Go to the Actions tab → Publish site → Run workflow. In the "Use workflow from" dropdown, pick translate, then click Run workflow.
+This works because publish.yml already exists on main, which is what makes the Run workflow button appear. The run itself uses the translate copy of the workflow, which builds both PT and EN.
+After it finishes (a few minutes), the site is at https://ftl-brazil-2026.github.io/ebook/ and the English version at /ebook/en/.
+Watch out: there's only one Pages site per repo. This run overwrites the live site that students are using with the translate version. If you'd rather not touch the live site yet, you have two options:
+
+Merge translate into main once you're happy with it. The workflow then runs automatically on push.
+Check it locally first with uv run python scripts/babel.py render and python3 -m http.server -d _site, then open http://localhost:8000.
+The next push to main rebuilds the site from main and replaces the translate version. So if you deploy translate now, merge it before anyone pushes to main, or the English site will disappear.
+
+I couldn't check your current Pages settings or start the run from here because the GitHub CLI (gh) isn't installed, so do these steps in the browser. origin/translate already has the workflow changes
