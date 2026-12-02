@@ -1,0 +1,452 @@
+{
+ "source": "fundamentals_gis_rs/week0/space_tech_ecossystem.ipynb",
+ "cells": {
+  "71272376": {
+   "type": "markdown",
+   "pt_sha": "db6818a0b1fe",
+   "pt": "# Sessao 0 - 19/08/2026\n\n## Ecosistema Geoespacial",
+   "en": "# Session 0 - 08/19/2026\n\n## The Geospatial Ecosystem"
+  },
+  "2b476b52": {
+   "type": "markdown",
+   "pt_sha": "85d46201e6b7",
+   "pt": "Link Colab\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/fundamentals_gis_rs/week0/space_tech_ecossystem.ipynb)",
+   "en": "Colab link\n\n[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/fundamentals_gis_rs/week0/space_tech_ecossystem.ipynb)"
+  },
+  "6eb1a48f": {
+   "type": "code",
+   "pt_sha": "ed0d3de6c946",
+   "pt": "# rode isso apenas se voce estiver no colab! \n# git clone https://github.com/ftl-brazil-2026/ebook.git\n# pip install -r requirements.txt",
+   "subs": [
+    [
+     "# rode isso apenas se voce estiver no colab! ",
+     "# only run this if you are on Colab! "
+    ]
+   ]
+  },
+  "3dc180f8": {
+   "type": "markdown",
+   "pt_sha": "687294ac62eb",
+   "pt": "Antes de mergulharmos na amplitude dos ecossistemas geoespaciais, vamos compreender melhor a nossa comunidade FTL Brasil. \n\n### Quem somos? De onde somos? ",
+   "en": "Before diving into the breadth of geospatial ecosystems, let's get to know our FTL Brasil community a little better.\n\n### Who are we? Where are we from? "
+  },
+  "5f77727d": {
+   "type": "code",
+   "pt_sha": "74e88faea3cb",
+   "pt": "# lets read our csv with the location of everyone\ndf = pd.read_excel('data/NOS-FTL-Brasil.xlsx')\n\ndf.head()",
+   "en": null,
+   "skip": true
+  },
+  "d6ba5f61": {
+   "type": "markdown",
+   "pt_sha": "83a9176b8b2f",
+   "pt": "## Limpeza de dados\n\nAquilo que todo cientista de dados ama.\n\nComo o texto livre tem bastante variação, como separadores diferentes (`/`, `-`, `,`), estado abreviado vs. nome completo, prefixos tipo \"Sou de...\" — fazemos só uma limpeza leve antes de geocodificar. Não tentamos separar cidade/estado manualmente: casos como `\"Minas - Pouso Alegre\"` (ordem invertida!) tornariam isso frágil. Em vez disso, mandamos a string inteira para o Nominatim, que já é bom em interpretar texto livre e na prática resolve isso para gente.",
+   "en": "## Data cleaning\n\nEvery data scientist's favorite thing.\n\nFree text varies a lot: different separators (`/`, `-`, `,`), abbreviated vs. full state names, prefixes like \"Sou de...\" (\"I'm from...\"). So we only do a light cleanup before geocoding. We don't try to split city/state by hand: cases like `\"Minas - Pouso Alegre\"` (reversed order!) would make that fragile. Instead, we send the whole string to Nominatim, which is already good at interpreting free text and in practice solves this for us."
+  },
+  "3915808b": {
+   "type": "code",
+   "pt_sha": "c3de3a6e84aa",
+   "pt": "place= df.columns[1]\ndf.rename(columns={place:'lugar'},inplace=True)",
+   "en": null,
+   "skip": true
+  },
+  "25a549b4": {
+   "type": "code",
+   "pt_sha": "3384ce604cb0",
+   "pt": "import re\n\ndef clean_place(raw: str) -> str:\n    s = raw.strip()\n    s = re.sub(r'(?i)^sou de\\s+', '', s)   # tira prefixos tipo \"Sou de Sobral/CE\"\n    s = re.sub(r'\\s+', ' ', s)              # espaços duplicados\n    s = s.strip(' -,/')                     # separadores soltos na ponta\n    return s\n\ndf['lugar_clean'] = df['lugar'].apply(clean_place)\ndf['lugar_clean'].unique()",
+   "subs": [
+    [
+     "# tira prefixos tipo \"Sou de Sobral/CE\"",
+     "# strips prefixes like \"Sou de Sobral/CE\" (\"I'm from...\")"
+    ],
+    [
+     "# espaços duplicados",
+     "# repeated spaces"
+    ],
+    [
+     "# separadores soltos na ponta",
+     "# stray separators at the ends"
+    ]
+   ]
+  },
+  "734d4f0d": {
+   "type": "markdown",
+   "pt_sha": "ac6d39dc982f",
+   "pt": "### Geocodificação\n\nAgora vamos transformar cada `lugar` (texto livre, do jeito que cada pessoa preencheu no formulário) em coordenadas (latitude, longitude), usando a API pública do [Nominatim](https://nominatim.org/) (OpenStreetMap).",
+   "en": "### Geocoding\n\nNow let's turn each `lugar` (\"place\": free text, exactly as each person filled it in on the form) into coordinates (latitude, longitude), using the public [Nominatim](https://nominatim.org/) API (OpenStreetMap)."
+  },
+  "50666255": {
+   "type": "code",
+   "pt_sha": "2336746c25e2",
+   "pt": "from pathlib import Path\nfrom geopy.geocoders import Nominatim\nfrom geopy.extra.rate_limiter import RateLimiter\n\nCACHE_PATH = Path('data/geocoded_cache.csv')\n\nif CACHE_PATH.exists():\n    # cache na parada toda, evita bater na API do Nominatim de novo\n    cache = pd.read_csv(CACHE_PATH)\nelse:\n    # user_agent é obrigatório pela política de uso do Nominatim\n    geolocator = Nominatim(user_agent='ftl-brasil-tmj', \n                           timeout=10)\n    # 1 requisição por segundo\n    # swallow_exceptions evita que uma falha derrube o loop\n    geocode = RateLimiter(geolocator.geocode, \n                          min_delay_seconds=1, \n                          error_wait_seconds=5,\n                           max_retries=2, \n                           swallow_exceptions=True)\n\n    unique_places = df[['lugar_clean']].drop_duplicates().reset_index(drop=True)\n    unique_places['location'] = unique_places['lugar_clean'].apply(lambda p: geocode(p, country_codes='br'))\n    unique_places['lat'] = unique_places['location'].apply(lambda loc: loc.latitude if loc else None)\n    unique_places['lon'] = unique_places['location'].apply(lambda loc: loc.longitude if loc else None)\n    unique_places['matched_address'] = unique_places['location'].apply(lambda loc: loc.address if loc else None)\n\n    cache = unique_places[['lugar_clean', 'lat', 'lon', 'matched_address']]\n    cache.to_csv(CACHE_PATH, index=False)\n\n# unimos no nosso antigo df\ndf = df.merge(cache, on='lugar_clean', how='left')\n\n# verificamos aqui os dados que nao conseguiram ser geocodificados\nnao_geocodificados = df[df['lat'].isna()]\nprint(f\"{len(nao_geocodificados)} de {len(df)} linhas não foram geocodificadas\")\nnao_geocodificados",
+   "subs": [
+    [
+     "# cache na parada toda, evita bater na API do Nominatim de novo",
+     "# cache everything, so we don't hit the Nominatim API again"
+    ],
+    [
+     "# user_agent é obrigatório pela política de uso do Nominatim",
+     "# user_agent is required by Nominatim's usage policy"
+    ],
+    [
+     "# 1 requisição por segundo",
+     "# 1 request per second"
+    ],
+    [
+     "# swallow_exceptions evita que uma falha derrube o loop",
+     "# swallow_exceptions keeps a single failure from breaking the loop"
+    ],
+    [
+     "# unimos no nosso antigo df",
+     "# join it back into our original df"
+    ],
+    [
+     "# verificamos aqui os dados que nao conseguiram ser geocodificados",
+     "# here we check the rows that could not be geocoded"
+    ],
+    [
+     "linhas não foram geocodificadas",
+     "rows were not geocoded"
+    ],
+    [
+     "print(f\"{len(nao_geocodificados)} de {len(df)}",
+     "print(f\"{len(nao_geocodificados)} of {len(df)}"
+    ]
+   ]
+  },
+  "5f959b78": {
+   "type": "code",
+   "pt_sha": "72405bdc7407",
+   "pt": "# vamos converter nossos dados em um geodataframe para manipular espacialmente\n\ngdf = gpd.GeoDataFrame(\n    df.dropna(subset=['lat', 'lon']),\n    geometry=gpd.points_from_xy(df['lon'], df['lat']),\n    crs='EPSG:4326',\n)\ngdf.head()",
+   "subs": [
+    [
+     "# vamos converter nossos dados em um geodataframe para manipular espacialmente",
+     "# let's convert our data into a GeoDataFrame so we can work with it spatially"
+    ]
+   ]
+  },
+  "41478408": {
+   "type": "code",
+   "pt_sha": "948357df4eb7",
+   "pt": "# vamo espiar rapidamente esses dados \ngdf.plot()",
+   "subs": [
+    [
+     "# vamo espiar rapidamente esses dados ",
+     "# let's take a quick look at the data "
+    ]
+   ]
+  },
+  "22c2ec7c": {
+   "type": "markdown",
+   "pt_sha": "804e28e3fddd",
+   "pt": "### improving the plot\n\nDá para melhorar isso ne? Fala tu \n\n- Como? \n\nVamos utilizar os dados que estão em nossos ecossistema geoespacial.\n\nComeçando pela biblioteca GEOBR. Veja mais em nossa [Awesome-FTL page](/awesome-geospatial/index).\n\n",
+   "en": "### improving the plot\n\nWe can do better than that, right? Come on.\n\n- How?\n\nLet's use the data available in our geospatial ecosystem.\n\nStarting with the GEOBR library. See more on our [Awesome-FTL page](/awesome-geospatial/index).\n\n"
+  },
+  "fe0696c3": {
+   "type": "code",
+   "pt_sha": "d1ae5b86d223",
+   "pt": "# baixando o polígono da nossa terra brasil\nimport geobr",
+   "subs": [
+    [
+     "# baixando o polígono da nossa terra brasil",
+     "# downloading the polygon of our land, Brazil"
+    ]
+   ]
+  },
+  "dc0ef26e": {
+   "type": "markdown",
+   "pt_sha": "ab0fc91ed3bd",
+   "pt": "# Mapa de localização dos participantes",
+   "en": "# Map of where the participants are from"
+  },
+  "8a9d7a32": {
+   "type": "code",
+   "pt_sha": "eb9c065cccbf",
+   "pt": "# estados do Brasil, direto do IBGE via geobr\nbrasil_gdf = geobr.read_state(year=2020)\nbrasil_gdf.head()",
+   "subs": [
+    [
+     "# estados do Brasil, direto do IBGE via geobr",
+     "# Brazilian states, straight from IBGE via geobr"
+    ]
+   ]
+  },
+  "d9719f24": {
+   "type": "code",
+   "pt_sha": "10bca9416e59",
+   "pt": "# brasil_gdf vem em SIRGAS2000 (EPSG:4674), nossos pontos em WGS84 (EPSG:4326)\n# -- reprojetamos os pontos pro mesmo CRS do polígono antes de sobrepor os dois\ngdf_plot = gdf.to_crs(brasil_gdf.crs)\n\nfig, ax = plt.subplots(figsize=(7, 8))\n\nbrasil_gdf.plot(ax=ax, color='#f0f0f0', edgecolor='#898781', linewidth=0.6)\ngdf_plot.plot(ax=ax, markersize=30, color='#e63946', alpha=0.85, edgecolor='white', linewidth=0.4)\n\nax.set_title('De onde são os participantes do Future Tech Leaders Brasil', fontsize=13, fontweight='bold')\nax.set_axis_off()\nplt.show()",
+   "subs": [
+    [
+     "# brasil_gdf vem em SIRGAS2000 (EPSG:4674), nossos pontos em WGS84 (EPSG:4326)",
+     "# brasil_gdf comes in SIRGAS2000 (EPSG:4674), our points in WGS84 (EPSG:4326)"
+    ],
+    [
+     "# -- reprojetamos os pontos pro mesmo CRS do polígono antes de sobrepor os dois",
+     "# -- we reproject the points to the polygon's CRS before overlaying the two"
+    ],
+    [
+     "'De onde são os participantes do Future Tech Leaders Brasil'",
+     "'Where the Future Tech Leaders Brasil participants are from'"
+    ]
+   ]
+  },
+  "0ef19ccc": {
+   "type": "markdown",
+   "pt_sha": "c3408767582a",
+   "pt": "## Dá para melhorar? certamente",
+   "en": "## Can we do better? Certainly"
+  },
+  "dedf9b17": {
+   "type": "code",
+   "pt_sha": "763b36022e13",
+   "pt": "# baixando os dados de municipipo\nmuni = geobr.read_municipality(year=2020)\nmuni.plot()",
+   "subs": [
+    [
+     "# baixando os dados de municipipo",
+     "# downloading the municipality data"
+    ]
+   ]
+  },
+  "b4890d08": {
+   "type": "code",
+   "pt_sha": "55b09a2886c2",
+   "pt": "## vamos fazer uma spatial query para pegar os municipios\n\nnew_gdf = muni.sjoin(\n    gdf.to_crs(muni.crs),\n    how=\"inner\",\n    predicate=\"intersects\"\n)\n\n# quick plot\nnew_gdf.plot()",
+   "subs": [
+    [
+     "## vamos fazer uma spatial query para pegar os municipios",
+     "## let's run a spatial query to get the municipalities"
+    ]
+   ]
+  },
+  "34e26b17": {
+   "type": "code",
+   "pt_sha": "2cdb3f5d7968",
+   "pt": "# adicionamos uma nova coluna com o numero de participantes por cidade\nnn = new_gdf.groupby('name_muni').agg(\n    num_part=('code_muni','count')\n)[['num_part']]\n\n# merge das informacoes\nnew_gdf = new_gdf.merge(\n    nn,\n    how='inner',\n    on='name_muni'\n)\n\n## agora o nosso gdf tem o numero de alunos por cidade\nnew_gdf.head(2)",
+   "subs": [
+    [
+     "# adicionamos uma nova coluna com o numero de participantes por cidade",
+     "# add a new column with the number of participants per city"
+    ],
+    [
+     "# merge das informacoes",
+     "# merge the information"
+    ],
+    [
+     "## agora o nosso gdf tem o numero de alunos por cidade",
+     "## now our gdf has the number of students per city"
+    ]
+   ]
+  },
+  "00568923": {
+   "type": "markdown",
+   "pt_sha": "75e5535071d4",
+   "pt": "## Mapa de localização com os municipios",
+   "en": "## Location map with municipalities"
+  },
+  "01cc7bcf": {
+   "type": "code",
+   "pt_sha": "873d894da2a1",
+   "pt": "import matplotlib.pyplot as plt\nimport matplotlib as mpl\n\nfig, ax = plt.subplots(figsize=(7, 8))\n\nbrasil_gdf.plot(\n    ax=ax,\n    color=\"#162551\",\n    edgecolor=\"#E6E2D7\",\n    linewidth=0.6\n)\n\ncmap = plt.cm.Wistia\nnorm = mpl.colors.Normalize(vmin=1, vmax=3)\n\nnew_gdf.plot(\n    ax=ax,\n    column='num_part',\n    markersize=30,\n    cmap=cmap,\n    norm=norm,\n    alpha=0.85,\n    edgecolor='white',\n    linewidth=0.4\n)\n\n# Legend/colorbar\nsm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)\nsm.set_array([])\n\n# cbar = fig.colorbar(sm, ax=ax, shrink=0.6, pad=0.02)\n# cbar.set_ticks([1, 2, 3])\n# cbar.set_label('Número de participantes')\n\nax.set_title('Participantes FTL Brasil', fontsize=13, fontweight='bold')\nax.set_axis_off()\n\nplt.show()",
+   "subs": [
+    [
+     "# cbar.set_label('Número de participantes')",
+     "# cbar.set_label('Number of participants')"
+    ],
+    [
+     "'Participantes FTL Brasil'",
+     "'FTL Brasil participants'"
+    ]
+   ]
+  },
+  "4a41d6b4": {
+   "type": "markdown",
+   "pt_sha": "b960dcedb10c",
+   "pt": " ##  É possível melhorar esse mapa? Certamente\n\n Mostra pra gente alguma ideia sua! \n\n\nAinda não sabe o que é spatial query?\n\n - Nao mosca e corre lá para ver nossas aulas de introducao em python + GIS\n - link github: [github-ftl-brasil](https://github.com/ftl-brazil-2026/gis-python-basics)",
+   "en": " ##  Can this map be improved? Certainly\n\n Show us one of your ideas!\n\n\nDon't know what a spatial query is yet?\n\n - Don't wait: go check out our introductory Python + GIS classes\n - GitHub link: [github-ftl-brasil](https://github.com/ftl-brazil-2026/gis-python-basics)"
+  },
+  "0d16ef9a": {
+   "type": "markdown",
+   "pt_sha": "4b4bcd334204",
+   "pt": "# Mapa interativo\n\nO mapa estático é ótimo pra imprimir ou botar num slide, mas pra explorar dado geoespacial no dia a dia a gente quase sempre quer algo clicável, dar zoom, ver o nome de cada cidade, etc.\n\nAqui usamos [Folium](https://python-visualization.github.io/folium/), que é basicamente Python conversando com [Leaflet.js](https://leafletjs.com/) por baixo dos panos, você monta o mapa em Python, e ele gera um HTML/JS autocontido que roda no navegador, sem precisar de servidor nenhum.\n\nCaso voce nao esteja visualizando o mapa no seu terminal, é necessário dar um trust.\n```\nuv run jupyter trust fundamentals_gis_rs/week0/space_tech_ecossystem.ipynb\n```",
+   "en": "# Interactive map\n\nA static map is great for printing or putting on a slide, but to explore geospatial data day to day we almost always want something clickable: zoom in, see the name of each city, etc.\n\nHere we use [Folium](https://python-visualization.github.io/folium/), which is basically Python talking to [Leaflet.js](https://leafletjs.com/) under the hood: you build the map in Python, and it generates a self-contained HTML/JS page that runs in the browser, with no server needed.\n\nIf you can't see the map in your notebook, you need to trust it:\n```\nuv run jupyter trust fundamentals_gis_rs/week0/space_tech_ecossystem.ipynb\n```"
+  },
+  "83104b6e": {
+   "type": "code",
+   "pt_sha": "0eb67aed74d3",
+   "pt": "import folium\nfrom folium.plugins import MarkerCluster\n\n# o polígono do IBGE é bem detalhado (ótimo pra análise, pesado pra web) -- simplificamos\n# só pra exibição, sem alterar brasil_gdf original\nbrasil_simple = brasil_gdf.to_crs(4326)\nbrasil_simple['geometry'] = brasil_simple.geometry.simplify(0.02, preserve_topology=True)\n\nm = folium.Map(location=[-14.2, -51.9], zoom_start=4, tiles='cartodbpositron')\n\nfolium.GeoJson(\n    brasil_simple,\n    name='Estados',\n    style_function=lambda feature: {\n        'fillColor': '#f0f0f0',\n        'color': '#898781',\n        'weight': 0.8,\n        'fillOpacity': 0.3,\n    },\n).add_to(m) #adiciona ao mapa \n\n#cluster = MarkerCluster(name='Participantes').add_to(m)\nfor _, row in gdf.iterrows():\n    folium.CircleMarker(\n        location=[row['lat'], row['lon']],\n        radius=6,\n        color='#e63946',\n        fill=True,\n        fill_color='#e63946',\n        fill_opacity=0.85,\n        popup=folium.Popup(f\"<b>{row['lugar_clean']}</b><br>{row['matched_address']}\", max_width=250),\n    ).add_to(m)\n\nfolium.LayerControl().add_to(m)\nm",
+   "subs": [
+    [
+     "# o polígono do IBGE é bem detalhado (ótimo pra análise, pesado pra web) -- simplificamos",
+     "# the IBGE polygon is very detailed (great for analysis, heavy for the web) -- we simplify it"
+    ],
+    [
+     "# só pra exibição, sem alterar brasil_gdf original",
+     "# for display only, without changing the original brasil_gdf"
+    ],
+    [
+     "name='Estados'",
+     "name='States'"
+    ],
+    [
+     "#adiciona ao mapa ",
+     "# add to the map "
+    ],
+    [
+     "#cluster = MarkerCluster(name='Participantes')",
+     "#cluster = MarkerCluster(name='Participants')"
+    ]
+   ]
+  },
+  "6fba0694": {
+   "type": "markdown",
+   "pt_sha": "d20ccdcebf8b",
+   "pt": "# Testando algumas APIs\n\nQual o provedor? ESA- Destination Earth - Serviço: Earth Data Hub.\n[Earth Data Hub](https://earthdatahub.destine.eu/)\n\nEssa é para nós expandirmos o nosso repertório de dados geoespaciais. Poderíamos testar logo de cara a API do Google Earth Engine? Poderíamos... mas isso é o que a maioria já faz, sejamos os artistas de nossa conteporaneidade, já cantava Chico Science. \n\nDessa forma, vamos testar a chave de API do CDSE (Copernicus Data Space Ecosystem), atráves dele a gente consegue baixar diversos dados (sem ter que pagar mas com cota). Dados para o mundo inteiro de elevação (Modelo Digital de Terreno MDT), dados climáticos, dados do sentinel-1, dados sentinel-2. etc etc etc.\n",
+   "en": "# Testing some APIs\n\nWhich provider? ESA - Destination Earth - Service: Earth Data Hub.\n[Earth Data Hub](https://earthdatahub.destine.eu/)\n\nThis one is about expanding our repertoire of geospatial data. Could we start right away with the Google Earth Engine API? We could... but that's what most people already do. Let's be the artists of our time, as Chico Science used to sing.\n\nSo let's test the CDSE (Copernicus Data Space Ecosystem) API key. Through it we can download lots of data (free of charge, but with a quota): worldwide elevation data (Digital Terrain Model, DTM), climate data, Sentinel-1 data, Sentinel-2 data, and so on.\n"
+  },
+  "7e3f446b": {
+   "type": "code",
+   "pt_sha": "393bbfec74fd",
+   "pt": "# importando o modulo que adiciona as variaveis de ambiente dentro do nosso kernel\nfrom dotenv import load_dotenv\nimport os\n\n# carrega as variaveis dentro do nosso kernel \nload_dotenv()",
+   "subs": [
+    [
+     "# importando o modulo que adiciona as variaveis de ambiente dentro do nosso kernel",
+     "# import the module that loads environment variables into our kernel"
+    ],
+    [
+     "# carrega as variaveis dentro do nosso kernel ",
+     "# load the variables into our kernel "
+    ]
+   ]
+  },
+  "5ec76233": {
+   "type": "code",
+   "pt_sha": "d6b0ca225088",
+   "pt": "os.getenv(\"EXEMPLO_TOSCO\")",
+   "en": null,
+   "skip": true
+  },
+  "92ba2f6e": {
+   "type": "code",
+   "pt_sha": "d421f83f5dac",
+   "pt": "## vamos testar primeiro se o serviço está funcionando.\nimport xarray as xr\nEARTH_HUB_API_KEY=os.getenv(\"EARTH_HUB_API_KEY\")\ntest_dataset_url = xr.open_dataset(\n    f\"https://edh:{EARTH_HUB_API_KEY}@data.earthdatahub.destine.eu/private/test-dataset-v0.zarr\",\n    chunks={},\n    engine=\"zarr\",\n)\ntest_dataset_url",
+   "subs": [
+    [
+     "## vamos testar primeiro se o serviço está funcionando.",
+     "## first, let's check that the service is working."
+    ]
+   ]
+  },
+  "bd21ed17": {
+   "type": "markdown",
+   "pt_sha": "df3d950114a1",
+   "pt": "Vamos baixar os dados climáticos do dataset era5. \n\nLeia mais sobre [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview)\n\nERA5 é um dataset climático com dados desde 1940 para diversos tipos de parâmetros como temperatura, precipitação, componentes de vento, pressão superficial, temperatura de orvalho, etc ,etc e etc. Ele é uma espécie de histórico do clima da terra com análise de hora em hora. Ele pega as observações disponíveis e as combina com um modelo físico da atmosfera para produzir uma representação consistente e contínua do estado da atmosfera.\n\nDe uma maneira muito xula 0.25 graus do grid do era5 correspondem a \"25km.\" Dependendo muito de qual a sua latitude de intereste.",
+   "en": "Let's download climate data from the ERA5 dataset.\n\nRead more about [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview)\n\nERA5 is a climate dataset with data since 1940 for many parameters such as temperature, precipitation, wind components, surface pressure, dew point temperature, and so on. It is a kind of hourly record of the Earth's climate. It takes the available observations and combines them with a physical model of the atmosphere to produce a consistent, continuous representation of the state of the atmosphere.\n\nVery roughly, 0.25 degrees of the ERA5 grid corresponds to \"25 km\", depending a lot on the latitude you are interested in."
+  },
+  "2bff8106": {
+   "type": "code",
+   "pt_sha": "9c3696311876",
+   "pt": "import xarray as xr\n\nEARTH_HUB_API_KEY=os.getenv(\"EARTH_HUB_API_KEY\")\n\nds = xr.open_dataset(\n    f\"https://edh:{EARTH_HUB_API_KEY}@data.earthdatahub.destine.eu/era5/reanalysis-era5-single-levels-v0.zarr\",\n    chunks={},\n    engine=\"zarr\",\n)\nds",
+   "en": null,
+   "skip": true
+  },
+  "c205ea82": {
+   "type": "markdown",
+   "pt_sha": "5444f3896775",
+   "pt": "Vamos bisbilhotar como a gente consegue acessar grandes datasets climáticos com a nossa API de maneira muito muito fácil.\n\nPara isso, irei plotar a precipitação mensal dos últimos 5 anos para um ponto dentro do estado de Santa Catarina.\n\nQuem plotar para uma área de interesse sua? Ache o ponto que lhe interesse, troque os valores, rode novamente, pronto :)\n\n\n------\nDetalhes importantes:\n\nComo estamos manipulando um RASTER com as grid cells, Xarray seleciona o ponto mais próximo de uma grid cell, onde essas grid cells possuem 0.25° de resolução.\n\nO ERA5 é dado em resolução **horária** — por isso, antes de plotar, agregamos (`resample(...).sum()`) as horas dentro de cada mês para chegar no total mensal.",
+   "en": "Let's take a peek at how easily we can access large climate datasets with our API.\n\nTo do that, I'll plot the monthly precipitation for the last 5 years at a point in the state of Santa Catarina.\n\nWant to plot it for an area you care about? Find the point you're interested in, change the values, run it again, done :)\n\n\n------\nImportant details:\n\nSince we are working with a RASTER made of grid cells, xarray selects the grid cell nearest to the point, and these grid cells have a 0.25° resolution.\n\nERA5 comes at **hourly** resolution, so before plotting we aggregate (`resample(...).sum()`) the hours within each month to get the monthly total."
+  },
+  "1063273e": {
+   "type": "code",
+   "pt_sha": "5e9374276178",
+   "pt": "# lat lon \n# Ponto para o municipio de Ararangua, Santa Catarina \n\nlat = -28.93966\nlon = -49.37621\n\n# algumas outras peculiaridades \n# ERA5 usa a convenção de longitude 0-360°, não -180/180°.\n# Sem essa conversão, .sel(method=\"nearest\") gruda num ponto qualquer da costa da africa.\nlon_360 = lon % 360\n\n# Selecionando dos dados do ERA5\nrain = (\n    ds[\"tp\"]\n    .sel(\n        latitude=lat,\n        longitude=lon_360,\n        method=\"nearest\",\n    )\n    .sel(\n        valid_time=slice(\"2021-01-01\", \"2025-12-01\")      ## fatiando os últimos 5 anos de dado climático.\n    )\n)\n\n## aqui tenho um chunk apenas com os dados de precipitação, ainda por hora\nrain",
+   "subs": [
+    [
+     "# Ponto para o municipio de Ararangua, Santa Catarina ",
+     "# Point in the municipality of Araranguá, Santa Catarina "
+    ],
+    [
+     "# algumas outras peculiaridades ",
+     "# a few other quirks "
+    ],
+    [
+     "# ERA5 usa a convenção de longitude 0-360°, não -180/180°.",
+     "# ERA5 uses the 0-360° longitude convention, not -180/180°."
+    ],
+    [
+     "# Sem essa conversão, .sel(method=\"nearest\") gruda num ponto qualquer da costa da africa.",
+     "# Without this conversion, .sel(method=\"nearest\") snaps to some point off the coast of Africa."
+    ],
+    [
+     "# Selecionando dos dados do ERA5",
+     "# Selecting from the ERA5 data"
+    ],
+    [
+     "## fatiando os últimos 5 anos de dado climático.",
+     "## slicing the last 5 years of climate data."
+    ],
+    [
+     "## aqui tenho um chunk apenas com os dados de precipitação, ainda por hora",
+     "## now we have a chunk with only the precipitation data, still hourly"
+    ]
+   ]
+  },
+  "c1eddff6": {
+   "type": "code",
+   "pt_sha": "7cf7b956808c",
+   "pt": "# \"tp\" é precipitação acumulada por hora, para virar o TOTAL mensal, \n# somamos todas as horas de cada mês \nrain_monthly = rain.resample(valid_time=\"1MS\").sum()\nrain_monthly",
+   "subs": [
+    [
+     "# \"tp\" é precipitação acumulada por hora, para virar o TOTAL mensal, ",
+     "# \"tp\" is hourly accumulated precipitation; to get the monthly TOTAL, "
+    ],
+    [
+     "# somamos todas as horas de cada mês ",
+     "# we add up all the hours in each month "
+    ]
+   ]
+  },
+  "7c89b9e8": {
+   "type": "code",
+   "pt_sha": "fa065efd7e95",
+   "pt": "rain_mm = rain_monthly * 1000  # metros -> milímetros\n\nrain_mm",
+   "subs": [
+    [
+     "# metros -> milímetros",
+     "# meters -> millimeters"
+    ]
+   ]
+  },
+  "e0fe7d8d": {
+   "type": "code",
+   "pt_sha": "039cf8f7328b",
+   "pt": "import plotly.express as px\nimport plotly.io as pio\npio.renderers.default = \"notebook\"\n\nfig = px.bar(\n    rain_mm.to_dataframe(name=\"rainfall_mm\").reset_index(),\n    x=\"valid_time\",\n    y=\"rainfall_mm\",\n    title=(\n        f\"Precipitação mensal em Araranguá - Santa Catarina. Dados do ERA5 <br>\"\n        f\"Ponto: {lat:.2f}°, {lon:.2f}°\"\n    ),\n    labels={\n        \"valid_time\": \"Mês\",\n        \"rainfall_mm\": \"Precipitação (mm/mês)\",\n    },\n)\n\nfig.update_traces(\n    marker_color=\"#457b9d\",\n    hovertemplate=(\n        \"<b>%{x|%B %Y}</b><br>\"\n        \"Precipitação: %{y:.1f} mm\"\n        \"<extra></extra>\"\n    ),\n)\n\nfig.update_layout(\n    template=\"plotly_white\",\n    hovermode=\"x unified\",\n    height=500,\n)\n\nfig.update_xaxes(showgrid=True)\nfig.update_yaxes(showgrid=True, rangemode=\"tozero\")\n\nfig.show()",
+   "subs": [
+    [
+     "f\"Precipitação mensal em Araranguá - Santa Catarina. Dados do ERA5 <br>\"",
+     "f\"Monthly precipitation in Araranguá - Santa Catarina. ERA5 data <br>\""
+    ],
+    [
+     "f\"Ponto: {lat:.2f}°",
+     "f\"Point: {lat:.2f}°"
+    ],
+    [
+     "\"valid_time\": \"Mês\"",
+     "\"valid_time\": \"Month\""
+    ],
+    [
+     "\"rainfall_mm\": \"Precipitação (mm/mês)\"",
+     "\"rainfall_mm\": \"Precipitation (mm/month)\""
+    ],
+    [
+     "\"Precipitação: %{y:.1f} mm\"",
+     "\"Precipitation: %{y:.1f} mm\""
+    ]
+   ]
+  },
+  "2970fe5f": {
+   "type": "markdown",
+   "pt_sha": "9d9d0ba89311",
+   "pt": "#  Curisioso?\n\n- Leia mais sobre Destination Earth:\n- Leia mais sobre o ERA5 e veja exemplos de aplicações. [Tutorials](https://earthdatahub.destine.eu/tutorials)\n- Earth Data Hub notebooks: [GITHUB Earth Data Hub Notebooks](https://github.com/bopen/edh-learning/tree/main/notebooks)",
+   "en": "#  Curious?\n\n- Read more about Destination Earth:\n- Read more about ERA5 and see example applications. [Tutorials](https://earthdatahub.destine.eu/tutorials)\n- Earth Data Hub notebooks: [GITHUB Earth Data Hub Notebooks](https://github.com/bopen/edh-learning/tree/main/notebooks)"
+  }
+ }
+}

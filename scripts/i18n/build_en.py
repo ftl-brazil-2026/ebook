@@ -26,12 +26,20 @@ Sidecar format (i18n/notebooks/<notebook path>.json):
     "source": "deep-learning/dl0_introducao_pytorch.ipynb",
     "cells": {
       "<cell id>": {"type": "markdown", "pt_sha": "<sha1 of PT source>",
-                    "pt": "<PT source, for reference>", "en": "<translated source or null>"}
+                    "pt": "<PT source, for reference>", "en": "<translated source or null>"},
+      "<code cell id>": {"type": "code", "pt_sha": "...", "pt": "...",
+                         "subs": [["# comentário em PT", "# comment in EN"], ["'Título'", "'Title'"]]}
     }
   }
-A cell whose PT source changed after translation (pt_sha mismatch) is STALE: the English
-build keeps the PT text for that cell until the translation is updated (re-run `extract`
-to refresh "pt"/"pt_sha" while keeping existing "en" values, then fix "en").
+"en" replaces the whole cell source (used for markdown). "subs" applies exact substring
+replacements to the PT source instead (used for code cells, so only comments/labels change
+and the code itself can never drift from the PT version). "skip": true marks a cell that was
+reviewed and needs no translation.
+
+A cell whose PT source changed after translation (pt_sha mismatch, or a "subs" pair that no
+longer matches) is STALE: the English build keeps the PT text for that cell until the
+translation is updated (re-run `extract` to refresh "pt"/"pt_sha" while keeping existing
+translations, then fix them).
 """
 from __future__ import annotations
 
@@ -148,6 +156,24 @@ def translatable(cell: dict) -> bool:
     return cell["cell_type"] == "code" and bool(_CODE_TEXT.search(text))
 
 
+def translate(entry: dict | None, pt_text: str) -> tuple[str, str]:
+    """Return (status, text) for one cell: status is "done", "stale" or "todo"."""
+    if not entry or not (entry.get("en") or entry.get("subs") or entry.get("skip")):
+        return "todo", pt_text
+    if entry.get("pt_sha") != sha(pt_text):
+        return "stale", pt_text
+    if entry.get("skip"):          # reviewed: nothing to translate (already English / no text)
+        return "done", pt_text
+    if entry.get("en"):
+        return "done", entry["en"]
+    text = pt_text
+    for old, new in entry["subs"]:
+        if old not in text:
+            return "stale", pt_text
+        text = text.replace(old, new)
+    return "done", text
+
+
 # --------------------------------------------------------------------------- sync
 def build_notebook(nb: str) -> tuple[int, int, int]:
     """Write en/<nb>. Returns (translated, stale, translatable) cell counts."""
@@ -160,15 +186,12 @@ def build_notebook(nb: str) -> tuple[int, int, int]:
         if not translatable(cell):
             continue
         total += 1
-        entry = cells.get(cell.get("id"))
-        if not entry or not entry.get("en"):
-            continue
-        if entry.get("pt_sha") != sha(src(cell)):
+        status, text = translate(cells.get(cell.get("id")), src(cell))
+        if status == "done":
+            cell["source"] = to_lines(text)   # attachments keep working: same names
+            done += 1
+        elif status == "stale":
             stale += 1
-            continue
-        cell["source"] = to_lines(entry["en"])
-        done += 1
-        # Markdown attachments (pasted screenshots) keep working: same attachment names.
 
     # Tell the reader when (part of) the lesson is still in Portuguese.
     note = NOTE_UNTRANSLATED if done == 0 else NOTE_PARTIAL if done < total else None
@@ -226,8 +249,11 @@ def cmd_extract(args) -> int:
             text = src(cell)
             entry = {"type": cell["cell_type"], "pt_sha": sha(text), "pt": text,
                      "en": prev.get("en")}
-            if prev.get("en") and prev.get("pt_sha") != entry["pt_sha"]:
-                entry["stale_from"] = prev.get("pt")   # what the existing "en" was translated from
+            for key in ("subs", "skip"):
+                if prev.get(key):
+                    entry[key] = prev[key]
+            if (prev.get("en") or prev.get("subs") or prev.get("skip")) and prev.get("pt_sha") != entry["pt_sha"]:
+                entry["stale_from"] = prev.get("pt")   # what the existing translation was made from
             cells[cell["id"]] = entry
         out = sidecar_path(nb)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -250,6 +276,8 @@ def cmd_check(args) -> int:
                 print(f"{nb}: unknown cell id {cid}"); bad += 1
             elif e.get("en") is not None and not e["en"].strip():
                 print(f"{nb}: empty translation for {cid}"); bad += 1
+            elif e.get("subs") and any(old not in e.get("pt", "") for old, _ in e["subs"]):
+                print(f"{nb}: {cid} has a 'subs' pair that does not match the PT source"); bad += 1
             elif e.get("stale_from"):
                 print(f"{nb}: {cid} still marked stale_from (remove after updating 'en')"); bad += 1
     print("ok" if not bad else f"{bad} problem(s)")
@@ -271,12 +299,9 @@ def cmd_status(_args) -> int:
             if not translatable(cell):
                 continue
             total += 1
-            e = cells.get(cell["id"])
-            if e and e.get("en"):
-                if e.get("pt_sha") == sha(src(cell)):
-                    done += 1
-                else:
-                    stale += 1
+            status, _ = translate(cells.get(cell["id"]), src(cell))
+            done += status == "done"
+            stale += status == "stale"
         pct = 100 * done // total if total else 100
         print(f"  {pct:>3}% {done:>3}/{total:<3} {nb}" + (f"  STALE: {stale}" if stale else ""))
 
