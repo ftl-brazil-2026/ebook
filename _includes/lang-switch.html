@@ -1,0 +1,25 @@
+<!--
+  PT <-> EN language switcher (shared by both sites).
+  The Portuguese site lives at the root, the English one under en/, with identical file names.
+  The navbar item (see _quarto.yml and en/_quarto.yml) is found by its aria-label and repointed
+  at this page's counterpart, using Quarto's <meta name="quarto:offset"> (path back to the site root).
+  Works the same on GitHub Pages and on a local server.
+-->
+<script>
+(function () {
+  const link = document.querySelector(
+    'a[aria-label="Read in English"], a[aria-label="Ler em português"]');
+  const offsetMeta = document.querySelector('meta[name="quarto:offset"]');
+  if (!link || !offsetMeta) return;
+
+  const isEnglish = document.documentElement.lang.toLowerCase().startsWith("en");
+  // Absolute URL of this site's root (".../ebook/" or ".../ebook/en/").
+  const siteRoot = new URL(offsetMeta.content, window.location.href);
+  let rel = window.location.href.slice(siteRoot.href.length);   // e.g. "course-info/setup.html#x"
+  if (rel.startsWith("http")) rel = "";                          // unexpected layout: go to home
+  const otherRoot = new URL(isEnglish ? "../" : "en/", siteRoot);
+  link.href = otherRoot.href + rel;
+  link.removeAttribute("target");
+  link.setAttribute("hreflang", isEnglish ? "pt" : "en");
+})();
+</script>

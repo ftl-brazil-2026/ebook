@@ -1,0 +1,70 @@
+---
+title: "Space Tech Bootcamp"
+subtitle: "Course Ebook"
+listing:
+  id: projects-teaser
+  contents: capstone_projects/projects.yml
+  template: capstone_projects/_project-teaser.ejs
+  page-size: 1000   # no pagination: the teaser picks its own random sample
+---
+
+::: {.logo-row}
+![](assets/logos/Future_Tech_Leaders3-01.png){alt="United Nations"}
+:::
+
+## Introduction
+
+Welcome!
+
+This site is the ebook of Future Tech Leaders Brasil – Space Tech Bootcamp.
+
+FTL Brasil is a program that aims to strengthen the geospatial ecosystem and to train young people in data science, geographic information systems (GIS), machine learning and deep learning. It is aimed at young professionals, giving them the technical capabilities and skills to meet market demand in the fast-growing field of geospatial technologies. The program seeks to have an impact across sectors, such as the optimization of multimodal transport.
+
+This repository brings together the classes and materials taught to the participants, offering a broad, hands-on technical training. The contents of this book aim to make learning easier and to open paths for anyone who wants to understand the tools, techniques and alternatives for working with open-source software and geospatial data.
+
+FTL Brasil also aims to strengthen communities, including the so-called open-source networks, so that they keep having a positive impact on the digital economy and contributing to sectors such as civil construction, urban planning and public health.
+
+## Course
+
+This digital book contains the material taught over a three-month period. The course is divided into 3 main modules, listed under [general information](course-info/general-info.md). The course is based on the **Python** language, although it also uses tools from the **R** language and the *Google Earth Engine* platform with **JavaScript**.
+
+Use the top bar to navigate:
+
+- **Course**: general information, recommended readings and how to set up your environment for geospatial data.
+- **GIS & Remote Sensing**: GIS basics applied with Python, and Remote Sensing. The STAC catalog to access satellite data in a unified way, coordinate systems, geographic transformations, spatial operations and interpolation.
+- **ML & Deep Learning**: materials and exercises on ML and DL applied to Earth observation, as well as computer vision activities.
+- **Guests**: the page where we share all the materials presented by our guest experts in geospatial data throughout the bootcamp.
+- **Capstone Projects**: all the projects developed by FTL Brasil students during the program.
+- **Geospatial Providers**: a list of where to find all kinds of geospatial data for a wide range of applications. The list is a collective effort by the program's students and guests.
+
+## Projects
+
+During the bootcamp, students developed a final project that contributes to the Brazilian geospatial ecosystem. Below is a sample; all projects can be seen on the [Capstone Projects](capstone_projects/index.qmd) page!
+
+::: {#projects-teaser}
+:::
+
+## How to Use
+
+This repository is meant to be a learning tool for geospatial data science. We recommend cloning the repository locally, since all activities are provided as **Jupyter notebooks (ipynb)** that are easy to run.
+
+To get started, go to the [environment setup](course-info/setup.md) page to learn how to clone the repository and install all the Python libraries needed to work with geospatial data.
+
+If your laptop is not powerful enough, all our notebooks can easily be opened in *Google Colab*, so your machine is never a barrier to learning.
+
+::: {.callout-note appearance="simple"}
+The lessons were originally written in Portuguese. The code is unchanged in this English edition, so some variable names and plot labels remain in Portuguese.
+:::
+
+## Acknowledgements
+
+Future Tech Leaders Brasil is implemented by [UNDP - IICPSD](https://www.undp.org/policy-centre/istanbul) together with the [SDG AI Lab](https://sdgailab.org/), in partnership with [UNDP Brazil](https://www.undp.org/pt/brazil) and with the support of the [Brazilian Space Agency](https://www.gov.br/aeb/pt-br). Its goal is to train qualified young professionals who can lead the new generation of jobs and meet the demands of a constantly changing geospatial industry.
+
+
+::: {.callout-tip appearance="simple"}
+Start with the [Setup](course-info/setup.md) page to configure your environment.
+:::
+
+::: {.logo-bottom}
+![logoAEB](assets/logos/union_logo.png){alt="Logos"}
+:::

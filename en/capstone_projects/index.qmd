@@ -1,0 +1,21 @@
+---
+title: "Capstone Projects"
+description: "Collection of the final projects of the Space Tech Bootcamp 2026."
+listing:
+  id: capstone-listing
+  contents: projects.yml
+  template: _project-card.ejs
+  sort: "title"
+  categories: true
+  filter-ui: true
+  sort-ui: false
+  page-size: 1000   # no pagination: all projects live in one carousel
+toc: false
+---
+
+During the Future Tech Leaders "Space Tech Bootcamp" program, students developed impactful final projects for the geospatial sector. This page is a guide to, and a collection of, the final projects developed in 2026. Click a card to open the project in a new tab.
+
+All projects are *open-source* and can be reproduced locally. Most project sites are in Portuguese. FTL Brasil strives for quality and to contribute to the Brazilian geospatial ecosystem.
+
+::: {#capstone-listing}
+:::

@@ -8,6 +8,16 @@
     textDark: "#0B1026"
   };
   
+  // UI strings by page language (<html lang> of the iframe page: pt-BR, or en in the English site).
+  const EN = document.documentElement.lang.toLowerCase().startsWith("en");
+  const T = EN
+    ? { click: "Click to open", themes: "Themes", providers: "Providers",
+        mapped: n => `${n} providers mapped for this theme`, national: "National", theme: "Theme",
+        error: "System error" }
+    : { click: "Clique para acessar", themes: "Temas", providers: "Provedores",
+        mapped: n => `${n} provedores mapeados neste tema`, national: "Nacional", theme: "Tema",
+        error: "Erro de sistema" };
+
   const W = 900, H = 800;
   const svg = d3.select("#geoSvg").attr("viewBox", [0, 0, W, H]);
   const zoomGroup = svg.append("g");
@@ -59,7 +69,7 @@
         } else if (d.depth === 2) {
           d3.select(this).attr("stroke", "#ffffff").attr("stroke-width", 2);
           tooltip.style("opacity", 1)
-            .html(`<strong style="color:${d.data.escopo === 'BR' ? colors.br : colors.gl}">${d.data.name}</strong><br/><span style="color:#A9B6FF; font-size:11.5px; margin-top:4px; display:block;">Clique para acessar</span>`)
+            .html(`<strong style="color:${d.data.escopo === 'BR' ? colors.br : colors.gl}">${d.data.name}</strong><br/><span style="color:#A9B6FF; font-size:11.5px; margin-top:4px; display:block;">${T.click}</span>`)
             .style("left", (event.pageX + 15) + "px").style("top", (event.pageY - 30) + "px");
         }
       })
@@ -166,7 +176,7 @@
     function intro() {
       const nCat = DATA.categorias.length;
       const nProv = new Set(DATA.categorias.flatMap(c => c.provedores.map(p => p.nome))).size;
-      return `<div class="geo-panel-header"><h3 class="geo-panel-title">${esc(DATA.meta.titulo)}</h3><div class="geo-panel-meta">${nCat} Temas &middot; ${nProv} Provedores</div></div>`;
+      return `<div class="geo-panel-header"><h3 class="geo-panel-title">${esc(DATA.meta.titulo)}</h3><div class="geo-panel-meta">${nCat} ${T.themes} &middot; ${nProv} ${T.providers}</div></div>`;
     }
 
     function showCategory(d) {
@@ -178,17 +188,17 @@
           <span class="desc">${esc(p.dado)}</span>
         </li>`).join("");
       
-      panel.html(`<div class="geo-panel-header"><h3 class="geo-panel-title">${esc(c.nome)}</h3><div class="geo-panel-meta">${c.provedores.length} provedores mapeados neste tema</div></div><ul class="geo-list">${items}</ul>`);
+      panel.html(`<div class="geo-panel-header"><h3 class="geo-panel-title">${esc(c.nome)}</h3><div class="geo-panel-meta">${T.mapped(c.provedores.length)}</div></div><ul class="geo-list">${items}</ul>`);
       reportHeight();
     }
 
     function showProvider(d) {
-      panel.html(`<div class="geo-panel-header"><h3 class="geo-panel-title"><a href="${d.data.url}" target="_blank" rel="noopener">${esc(d.data.name)}</a></h3><div class="geo-panel-meta">${d.data.escopo === 'BR' ? 'Nacional' : 'Global'} &middot; Tema: ${esc(d.parent.data.name)}</div></div><ul class="geo-list" style="grid-template-columns: 1fr;"><li class="${d.data.escopo === 'BR' ? 'br' : 'gl'}"><span class="pill">${d.data.escopo === 'BR' ? 'BR' : 'GLOBAL'}</span><span class="desc">${esc(d.data.dado)}</span></li></ul>`);
+      panel.html(`<div class="geo-panel-header"><h3 class="geo-panel-title"><a href="${d.data.url}" target="_blank" rel="noopener">${esc(d.data.name)}</a></h3><div class="geo-panel-meta">${d.data.escopo === 'BR' ? T.national : 'Global'} &middot; ${T.theme}: ${esc(d.parent.data.name)}</div></div><ul class="geo-list" style="grid-template-columns: 1fr;"><li class="${d.data.escopo === 'BR' ? 'br' : 'gl'}"><span class="pill">${d.data.escopo === 'BR' ? 'BR' : 'GLOBAL'}</span><span class="desc">${esc(d.data.dado)}</span></li></ul>`);
       reportHeight();
     }
 
   }).catch(err => {
-    panel.html(`<p style="color:#ef4444; text-align:center;">Erro de sistema: ${err}</p>`);
+    panel.html(`<p style="color:#ef4444; text-align:center;">${T.error}: ${err}</p>`);
     reportHeight();
   });
 

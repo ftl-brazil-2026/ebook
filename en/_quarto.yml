@@ -1,0 +1,127 @@
+# English edition of the ebook.
+# A separate Quarto project that mirrors the Portuguese tree (same file names). It renders into
+# en/_site/, which scripts/i18n/render_all.sh copies to _site/en/ (served at .../ebook/en/).
+# (output-dir is kept inside this project: Quarto warns about output dirs outside it.)
+#   - .md/.qmd pages here are committed English translations.
+#   - .ipynb files, images and other binary assets are generated/copied by
+#     ../scripts/i18n/build_en.py (pre-render) and are gitignored.
+# Build everything with: bash scripts/i18n/render_all.sh   (from the repo root)
+project:
+  type: website
+  output-dir: _site
+  pre-render: python3 ../scripts/i18n/build_en.py sync
+
+website:
+  title: "FTL-Brasil"
+  site-url: "https://ftl-brazil-2026.github.io/ebook/en/"
+  repo-url: "https://github.com/ftl-brazil-2026/ebook"
+  page-navigation: true
+
+  navbar:
+    left:
+      - text: "Course"
+        href: course-info/general-info.md
+      - text: "GIS & Remote Sensing"
+        href: fundamentals_gis_rs/week0/index.qmd
+      - text: "ML & Deep Learning"
+        href: ml-dl/unsupervised_ml_note.ipynb
+      - text: "Guests"
+        href: guest-sessions/index.md
+      - text: "Capstone Projects"
+        href: capstone_projects/index.qmd
+      - text: "Geospatial Providers"
+        href: course-info/provedores.qmd
+    right:
+      # Language switcher: ../_includes/lang-switch.html points it at this page's Portuguese version.
+      - text: "PT"
+        icon: translate
+        href: https://ftl-brazil-2026.github.io/ebook/
+        aria-label: "Ler em português"
+      - icon: github
+        href: https://github.com/ftl-brazil-2026/ebook
+
+  sidebar:
+    - id: curso
+      title: "Course"
+      style: docked
+      collapse-level: 1
+      contents:
+        - course-info/general-info.md
+        - course-info/reading.md
+        - course-info/setup.md
+        - course-info/cli-utils.md
+        - course-info/how-to-contribute.md
+        - course-info/provedores.qmd
+
+    - id: gis-sr
+      title: "GIS & Remote Sensing"
+      contents:
+        - section: "Week 0 — The geospatial ecosystem"
+          contents:
+            - fundamentals_gis_rs/week0/index.qmd
+            - fundamentals_gis_rs/week0/space_tech_ecossystem.ipynb
+        - section: "Week 1 — GIS Fundamentals"
+          contents:
+            - fundamentals_gis_rs/week1/crs_and_projections.qmd
+            - fundamentals_gis_rs/week1/spatial_analysis_of_vectors.ipynb
+        - section: "Week 2 — Remote Sensing Fundamentals"
+          contents:
+            - fundamentals_gis_rs/week2/RS-STAC.ipynb
+            - fundamentals_gis_rs/week2/RS-Image_Processing.ipynb
+        - section: "Week 3 — Advanced Spatial Analysis"
+          contents:
+            - fundamentals_gis_rs/week3/dem.ipynb
+            - fundamentals_gis_rs/week3/image_processing2.ipynb
+        - section: "Week 4 — Time Series"
+          contents:
+            - fundamentals_gis_rs/week4/xarray.ipynb
+
+    - id: ml-dl
+      title: "ML & Deep Learning"
+      contents:
+        - section: "Machine Learning Fundamentals"
+          contents:
+            - ml-dl/unsupervised_ml_note.ipynb
+            - ml-dl/supervised.ipynb
+        - section: "Deep Learning Fundamentals"
+          contents:
+            - deep-learning/dl0_introducao_pytorch.ipynb
+            - deep-learning/dl1_o_que_a_rede_calcula.ipynb
+            - deep-learning/dl2_como_a_rede_aprende.ipynb
+            - deep-learning/dl3_otimizadores.ipynb
+            - deep-learning/dl4_pipeline_de_treino.ipynb
+            - deep-learning/dl5_lightning_pytorch.ipynb
+            - deep-learning/dl6_arquiteturas.ipynb
+            - deep-learning/dl7_atencao.ipynb
+            - deep-learning/dl8_embeddings.ipynb
+  page-footer:
+    left: "SpaceTech Bootcamp · Built by Emanuel Goulart"
+    right: "Built with Quarto"
+
+lang: en
+
+format:
+  html:
+    theme: [spacelab, ../custom.scss]
+    include-in-header:
+      # Same pre-paint snippet as the Portuguese site (see ../_quarto.yml).
+      text: |
+        <script>try{var c=document.documentElement.classList;if(localStorage.getItem("ebook-sidebar-hidden")==="1")c.add("sidebar-hidden");if(localStorage.getItem("ebook-margin-hidden")==="1")c.add("margin-hidden")}catch(e){}</script>
+    include-after-body:
+      - ../_includes/sidebar-toggle.html
+      - ../_includes/lang-switch.html
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true
+    code-copy: true
+    smooth-scroll: true
+    anchor-sections: true
+    fig-align: center
+
+execute:
+  engine: jupyter
+  echo: true
+  warning: false
+  message: false
+  freeze: auto

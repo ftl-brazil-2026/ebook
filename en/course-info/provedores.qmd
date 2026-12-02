@@ -1,0 +1,29 @@
+---
+title: "Geospatial Data Providers"
+subtitle: "Where can we find the data we need?"
+resources:
+  - data/provedores.json
+  - data/temas_provedores_bubble.html
+  - data/temas_provedores_bubble.css
+  - data/temas_provedores_bubble.js
+---
+
+If you want to find out where to get the right information for a problem, this aggregator of geospatial data providers can help! Built together with the students, FTL Brasil set out to list where each kind of data can be found. We explored some of these sources during the program, and the collection is meant to make the data sources easier to reach.
+
+```{=html}
+<iframe id="geoFrame" src="data/temas_provedores_bubble.html" style="width:100%; border:0; display:block; min-height:600px;" scrolling="no" title="Geospatial data providers"></iframe>
+<script>
+window.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "geo-resize") {
+    var f = document.getElementById("geoFrame");
+    if (f) f.style.height = e.data.height + "px";
+  }
+});
+</script>
+```
+
+::: {.callout-tip appearance="simple"}
+## Want to add a provider?
+
+The data behind this diagram lives in [`data/provedores.json`](data/provedores.json), which any student can edit. See the step-by-step guide in [How to Contribute](how-to-contribute.md).
+:::

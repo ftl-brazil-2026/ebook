@@ -22,7 +22,7 @@ Se a plataforma que você quer ainda não tem uma seção, crie um novo `## Nome
 
 ## Contribuindo com o diagrama de provedores (bubble chart)
 
-O diagrama de bolhas em [Provedores de Dados Geoespaciais](provedores.qmd) — temas de interesse ligados a provedores de dados geoespaciais — é gerado a partir de um único arquivo: [`course-info/data/provedores.json`](data/provedores.json). Não existe cópia duplicada dos dados em nenhum outro lugar — editar esse arquivo é suficiente para atualizar o gráfico.
+O diagrama de bolhas em [Provedores de Dados Geoespaciais](provedores.qmd) — temas de interesse ligados a provedores de dados geoespaciais — é gerado a partir de um único arquivo: [`course-info/data/provedores.json`](data/provedores.json). Editar esse arquivo é suficiente para atualizar o gráfico (a versão em inglês tem sua própria cópia, veja abaixo).
 
 Para adicionar um provedor a um tema já existente, inclua um novo objeto na lista `provedores` da categoria correspondente:
 
@@ -64,6 +64,14 @@ Adicione um item no fim do arquivo:
 Em `categories`, use apenas os nomes da lista no topo de `projects.yml`, escritos exatamente como estão: primeiro 1–2 **temas** (ex.: `Ilhas de Calor`, `Riscos e Desastres`), depois 1–3 **técnicas** (ex.: `Sensoriamento Remoto`, `Machine Learning`, `WebGIS`). Assim o filtro de categorias da página continua organizado.
 
 Informe pelo menos `site` ou `repo`. Com `site`, o card mostra uma prévia ao vivo da sua página; sem `site`, mostra um bloco com o link do repositório. Se o seu site for pesado (mapas grandes, muitos dados carregando ao vivo), salve um screenshot da página inicial em `capstone_projects/images/` e use o campo `image` — o card passa a mostrar a imagem em vez da prévia.
+
+## Mantendo a edição em inglês sincronizada
+
+Os arquivos em português são a fonte oficial. A edição em inglês fica em `en/` (páginas) e em `i18n/notebooks/` (traduções dos notebooks). Atualizar o inglês é opcional quando você contribui, os mantenedores cuidam da sincronização. Se quiser ajudar:
+
+- **Páginas**: edite o arquivo de mesmo nome dentro de `en/` (ex.: `en/awesome-geospatial/index.md`).
+- **Provedores / Capstone Projects**: adicione a mesma entrada, em inglês, em `en/course-info/data/provedores.json` ou `en/capstone_projects/projects.yml` (no arquivo em inglês, as categorias usam os nomes em inglês listados no topo).
+- **Notebooks**: depois de editar uma aula, rode `python3 scripts/i18n/build_en.py status` para ver quais células ficaram desatualizadas (*stale*), atualize o arquivo de tradução com `python3 scripts/i18n/build_en.py extract <notebook>` e ajuste o texto `"en"` dessas células.
 
 ::: {.callout-note appearance="simple"}
 

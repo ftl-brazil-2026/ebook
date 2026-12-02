@@ -1,5 +1,13 @@
 project:
   type: website
+  # The English site is a separate Quarto project in en/ (see scripts/i18n/).
+  render:
+    - "**/*.qmd"
+    - "**/*.md"
+    - "**/*.ipynb"
+    - "!en/"
+    - "!i18n/"
+    - "!scripts/"
 
 website:
   title: "FTL-Brasil"
@@ -25,6 +33,11 @@ website:
       - text: "Provedores Geoespaciais"
         href: course-info/provedores.qmd
     right:
+      # Language switcher: _includes/lang-switch.html points it at this page's English version.
+      - text: "EN"
+        icon: translate
+        href: https://ftl-brazil-2026.github.io/ebook/en/
+        aria-label: "Read in English"
       - icon: github
         href: https://github.com/ftl-brazil-2026/ebook
 
@@ -86,6 +99,8 @@ website:
     left: "SpaceTech Bootcamp · Build by Emanuel Goulart"
     right: "Built with Quarto"
 
+lang: pt
+
 format:
   html:
     theme: [spacelab, custom.scss]
@@ -94,10 +109,11 @@ format:
       # (Toggle buttons and logic: _includes/sidebar-toggle.html; styles: custom.scss.)
       text: |
         <script>try{var c=document.documentElement.classList;if(localStorage.getItem("ebook-sidebar-hidden")==="1")c.add("sidebar-hidden");if(localStorage.getItem("ebook-margin-hidden")==="1")c.add("margin-hidden")}catch(e){}</script>
-    include-after-body: _includes/sidebar-toggle.html
+    include-after-body:
+      - _includes/sidebar-toggle.html
+      - _includes/lang-switch.html
     toc: true
     toc-depth: 3
-    toc-title: "On this page"
     code-fold: true
     code-tools: true
     code-copy: true

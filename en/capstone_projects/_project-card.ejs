@@ -1,0 +1,100 @@
+```{=html}
+<div class="capstone-carousel">
+<button type="button" class="capstone-nav capstone-prev" aria-label="Previous projects"><i class="bi bi-chevron-left"></i></button>
+<div class="list capstone-track" tabindex="0" aria-label="Project catalog">
+<% for (const item of items) { const link = item.site || item.repo; %>
+<div class="capstone-card" <%= metadataAttrs(item) %>>
+<a class="capstone-preview" href="<%- link %>" target="_blank" rel="noopener" aria-label="Open project in a new tab: <%= item.title %>">
+<% if (item.image) { %>
+<img src="<%- item.image %>" alt="" loading="lazy">
+<% } else if (item.site) { %>
+<iframe src="<%- item.site %>" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" title="Preview: <%= item.title %>"></iframe>
+<% } else { %>
+<span class="capstone-placeholder"><i class="bi bi-github"></i><span><%= item.repo.replace(/^https?:\/\/(www\.)?github\.com\//, '') %></span></span>
+<% } %>
+</a>
+<div class="capstone-body">
+<h3 class="listing-title"><a href="<%- link %>" target="_blank" rel="noopener"><%= item.title %></a></h3>
+<% if (item.author) { %><p class="capstone-author listing-author"><%= item.author %></p><% } %>
+<% if (item.description) { %><p class="capstone-desc listing-description"><%= item.description %></p><% } %>
+<% if (item.categories) { %>
+<div class="capstone-tags"><% for (const cat of item.categories) { %><span class="listing-category"><%= cat %></span><% } %></div>
+<% } %>
+<div class="capstone-links">
+<% if (item.site) { %><a href="<%- item.site %>" target="_blank" rel="noopener">Open site ↗</a><% } %>
+<% if (item.repo) { %><a href="<%- item.repo %>" target="_blank" rel="noopener">Repository ↗</a><% } %>
+</div>
+</div>
+</div>
+<% } %>
+</div>
+<button type="button" class="capstone-nav capstone-next" aria-label="Next projects"><i class="bi bi-chevron-right"></i></button>
+</div>
+<script>
+(function () {
+  const root = document.currentScript.previousElementSibling;
+  const track = root.querySelector(".capstone-track");
+  const prev = root.querySelector(".capstone-prev");
+  const next = root.querySelector(".capstone-next");
+
+  // Scroll by one "page" of visible cards.
+  const step = () => track.clientWidth * 0.9;
+  prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+  next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+
+  // Disable buttons at the ends; hide both when everything fits (e.g. after filtering).
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= max - 2;
+    root.classList.toggle("capstone-fits", max <= 2);
+  };
+  track.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  new MutationObserver(() => { track.scrollLeft = 0; update(); })
+    .observe(track, { subtree: true, attributes: true, attributeFilter: ["class", "style"], childList: true });
+  update();
+})();
+
+// Collapsible "Categories" panel (Quarto renders it in the right margin).
+document.addEventListener("DOMContentLoaded", function () {
+  const title = document.querySelector(".quarto-listing-category-title");
+  const list = document.querySelector(".quarto-listing-category");
+  if (!title || !list) return;
+
+  const panel = title.parentElement;
+  const label = title.textContent.trim();
+  title.innerHTML =
+    '<span class="cat-toggle-label"></span><span class="cat-current"></span>' +
+    '<i class="bi bi-chevron-down cat-chevron" aria-hidden="true"></i>';
+  title.querySelector(".cat-toggle-label").textContent = label;
+  title.classList.add("cat-toggle");
+  title.setAttribute("role", "button");
+  title.setAttribute("tabindex", "0");
+  list.id = list.id || "capstone-categories";
+  title.setAttribute("aria-controls", list.id);
+
+  const setOpen = (open) => {
+    panel.classList.toggle("cat-collapsed", !open);
+    title.setAttribute("aria-expanded", String(open));
+  };
+  const toggle = () => setOpen(panel.classList.contains("cat-collapsed"));
+  title.addEventListener("click", toggle);
+  title.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+  });
+
+  // Show the selected category next to the title, so a filter is visible while collapsed.
+  const current = title.querySelector(".cat-current");
+  const showCurrent = () => {
+    const active = list.querySelector(".category.active");
+    const name = active && active.dataset.category ? active.firstChild.textContent.trim() : "";
+    current.textContent = name;
+    current.hidden = !name;
+  };
+  new MutationObserver(showCurrent).observe(list, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  showCurrent();
+  setOpen(false);   // start collapsed
+});
+</script>
+```

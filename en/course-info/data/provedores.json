@@ -1,0 +1,222 @@
+{
+  "_comment": "English copy of ../../../course-info/data/provedores.json (the Portuguese file is the source of truth). Same structure; keys stay in Portuguese because the chart code reads them.",
+  "meta": {"titulo": "Geospatial data providers", "fonte_votos": "Initial survey - Future Tech Leaders Brasil (57 respondents, up to 3 votes)", "escopos": ["BR", "GLOBAL"]},
+  "categorias": [
+    {
+      "nome": "Satellites, orbit planning",
+      "votos": 24,
+      "provedores": [
+        {"nome": "INPE - DGI Catalog", "escopo": "BR", "url": "https://www.dgi.inpe.br/catalogo/explore", "dado": "CBERS-4/4A, Amazonia-1 and Landsat archive received in Brazil"},
+        {"nome": "STAC CATALOGUE", "escopo": "GLOBAL", "url": "https://stacspec.org/en", "dado": "Large spatiotemporal catalog of satellite data and metadata from different providers."},
+        {"nome": "Brazil Data Cube", "escopo": "BR", "url": "https://data.inpe.br/bdc/explorer", "dado": "Analysis-ready data cubes (ARD) for CBERS/Sentinel/Landsat via STAC"},
+        {"nome": "Copernicus Data Space", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "Sentinel-1/2/3/5P, orbits and ephemerides"},
+        {"nome": "Copernicus Browser", "escopo": "GLOBAL", "url": "https://browser.dataspace.copernicus.eu/", "dado": "Quick visual exploration of scenes"},
+        {"nome": "Microsoft Planetary Computer", "escopo": "GLOBAL", "url": "https://planetarycomputer.microsoft.com/catalog", "dado": "Multi-sensor STAC catalog + processing environment"},
+        {"nome": "Google Earth Engine Catalog", "escopo": "GLOBAL", "url": "https://developers.google.com/earth-engine/datasets", "dado": "Analysis-ready global historical series"}
+      ]
+    },
+    {
+      "nome": "Climate change",
+      "votos": 21,
+      "provedores": [
+        {"nome": "Copernicus Climate Data Store (ERA5)", "escopo": "GLOBAL", "url": "https://cds.climate.copernicus.eu/", "dado": "Hourly reanalysis 1940–today: temperature, wind, precipitation"},
+        {"nome": "Destination Earth", "escopo": "GLOBAL", "url": "https://destination-earth.eu/", "dado": "High-resolution climate digital twins"},
+        {"nome": "INPE - CPTEC", "escopo": "BR", "url": "https://www.cptec.inpe.br/", "dado": "Numerical forecasts and regionalized climate projections (Eta)"},
+        {"nome": "IPEA Data", "escopo": "BR", "url": "http://www.ipeadata.gov.br/", "dado": "Socioeconomic series to combine with climate data"},
+        {"nome": "NASA Earthdata", "escopo": "GLOBAL", "url": "https://www.earthdata.nasa.gov/", "dado": "MODIS, GPM, GRACE, POWER"}
+      ]
+    },
+    {
+      "nome": "Fires / deforestation / droughts",
+      "votos": 17,
+      "provedores": [
+        {"nome": "TerraBrasilis (PRODES/DETER)", "escopo": "BR", "url": "https://terrabrasilis.dpi.inpe.br/downloads/", "dado": "Annual deforestation polygons and daily alerts"},
+        {"nome": "INPE - Fire Program (Programa Queimadas)", "escopo": "BR", "url": "https://terrabrasilis.dpi.inpe.br/queimadas/portal/", "dado": "Active fire hotspots and fire risk, updated daily"},
+        {"nome": "MapBiomas", "escopo": "BR", "url": "https://brasil.mapbiomas.org", "dado": "Land use and land cover 1985–today, plus many other datasets: agriculture, fires, etc."},
+        {"nome": "BiomasBR", "escopo": "BR", "url": "https://www.terraclass.gov.br/", "dado": "Land use in already deforested areas (Amazon and Cerrado)"},
+        {"nome": "CEMADEN", "escopo": "BR", "url": "https://www.gov.br/cemaden/", "dado": "Monitoring of droughts and natural disasters"},
+        {"nome": "Copernicus EMS", "escopo": "GLOBAL", "url": "https://emergency.copernicus.eu/", "dado": "Rapid mapping of fires and drought indices"}
+      ]
+    },
+    {
+      "nome": "Drones and UAVs",
+      "votos": 17,
+      "provedores": [
+        {"nome": "OpenAerialMap (HOT)", "escopo": "GLOBAL", "url": "https://openaerialmap.org/", "dado": "Open drone imagery, much of it from humanitarian response"},
+        {"nome": "OpenDroneMap", "escopo": "GLOBAL", "url": "https://www.opendronemap.org/", "dado": "Free software + example datasets for photogrammetry"},
+        {"nome": "Kaggle", "escopo": "GLOBAL", "url": "https://www.kaggle.com/datasets", "dado": "Labeled UAV datasets for detection and segmentation"},
+        {"nome": "Research groups / CAPES", "escopo": "BR", "url": "https://catalogodeteses.capes.gov.br/", "dado": "Local flights published with theses and papers"},
+        {"nome": "Embrapa", "escopo": "BR", "url": "https://www.embrapa.br/", "dado": "UAV campaigns in precision agriculture"}
+      ]
+    },
+    {
+      "nome": "Oceanography",
+      "votos": 11,
+      "provedores": [
+        {"nome": "Copernicus Marine (CMEMS)", "escopo": "GLOBAL", "url": "https://marine.copernicus.eu/", "dado": "Surface temperature, currents, chlorophyll, sea level"},
+        {"nome": "Brazilian Navy - CHM / BNDO", "escopo": "BR", "url": "https://www.marinha.mil.br/chm/", "dado": "Bathymetry, tides, nautical charts"},
+        {"nome": "INPE - DGI Catalog (CBERS-4)", "escopo": "BR", "url": "https://www.dgi.inpe.br/catalogo/explore", "dado": "Time series for shorelines and coastal plumes"},
+        {"nome": "SiMCosta", "escopo": "BR", "url": "https://simcosta.furg.br/", "dado": "Coastal buoys: waves, salinity, in situ temperature"},
+        {"nome": "NOAA / NASA Ocean Color", "escopo": "GLOBAL", "url": "https://oceancolor.gsfc.nasa.gov/", "dado": "Ocean color, SST, MODIS/VIIRS products"}
+      ]
+    },
+    {
+      "nome": "Digital agriculture",
+      "votos": 11,
+      "provedores": [
+        {"nome": "Embrapa / GeoInfo", "escopo": "BR", "url": "https://www.geoinfo.cnpm.embrapa.br/", "dado": "Soils, agricultural suitability, zoning"},
+        {"nome": "IBGE - PAM / Agricultural Census", "escopo": "BR", "url": "https://sidra.ibge.gov.br/", "dado": "Municipal agricultural production, a basis for validation"},
+        {"nome": "CAR - Rural Environmental Registry", "escopo": "BR", "url": "https://consultapublica.car.gov.br/publico/imoveis/index", "dado": "Rural property boundaries, permanent preservation areas (APP) and legal reserves"},
+        {"nome": "MapBiomas Water/Irrigation", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "Center pivots and irrigation dynamics"},
+        {"nome": "Copernicus Data Space (Sentinel-2)", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "NDVI and crop phenology at 10 m"},
+        {"nome": "Google Earth Engine Catalog", "escopo": "GLOBAL", "url": "https://developers.google.com/earth-engine/datasets", "dado": "Vegetation index series at scale"}
+      ]
+    },
+    {
+      "nome": "Forests",
+      "votos": 10,
+      "provedores": [
+        {"nome": "SFB - National Forest Information System", "escopo": "BR", "url": "https://snif.florestal.gov.br/", "dado": "National forest inventory, concessions"},
+        {"nome": "MapBiomas", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "Forest cover by biome, 1985–today"},
+        {"nome": "TerraClass", "escopo": "BR", "url": "https://www.terraclass.gov.br/", "dado": "Regrowth and post-deforestation land use"},
+        {"nome": "GEDI / NASA Earthdata", "escopo": "GLOBAL", "url": "https://www.earthdata.nasa.gov/", "dado": "Spaceborne LiDAR: canopy height and biomass"},
+        {"nome": "Global Forest Watch", "escopo": "GLOBAL", "url": "https://www.globalforestwatch.org/", "dado": "Tree cover loss, comparable across countries"}
+      ]
+    },
+    {
+      "nome": "3D and point clouds",
+      "votos": 9,
+      "provedores": [
+        {"nome": "IBGE - Digital models and geodesy", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "DEMs, benchmark networks (RRNN), elevation data"},
+        {"nome": "Municipalities / state agencies", "escopo": "BR", "url": "https://metadados.snirh.gov.br/geonetwork/srv/eng/catalog.search#/home", "dado": "Municipal airborne LiDAR surveys (e.g. SP, RJ, PR)"},
+        {"nome": "Copernicus DEM", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "Global 30 m DEM derived from TanDEM-X"},
+        {"nome": "OpenTopography", "escopo": "GLOBAL", "url": "https://opentopography.org/", "dado": "LiDAR point clouds and high-resolution DTMs"},
+        {"nome": "Geoscience Australia - ELVIS", "escopo": "GLOBAL", "url": "https://elevation.fsdf.org.au/", "dado": "Reference example of a national elevation program"}
+      ]
+    },
+    {
+      "nome": "Ecology",
+      "votos": 8,
+      "provedores": [
+        {"nome": "SiBBr", "escopo": "BR", "url": "https://sibbr.gov.br/", "dado": "Occurrences of Brazilian species"},
+        {"nome": "ICMBio / SALVE", "escopo": "BR", "url": "https://salve.icmbio.gov.br/", "dado": "Extinction risk assessment, species distribution"},
+        {"nome": "GBIF", "escopo": "GLOBAL", "url": "https://www.gbif.org/", "dado": "The largest global database of biodiversity occurrences"},
+        {"nome": "WorldClim / CHELSA", "escopo": "GLOBAL", "url": "https://www.worldclim.org/", "dado": "Bioclimatic variables for niche modeling"}
+      ]
+    },
+    {
+      "nome": "Landscape ecology",
+      "votos": 8,
+      "provedores": [
+        {"nome": "MapBiomas", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "Land use and land cover series for fragmentation metrics"},
+        {"nome": "IBGE - Biomes and vegetation", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Biome boundaries, vegetation maps"},
+        {"nome": "CAR", "escopo": "BR", "url": "https://consultapublica.car.gov.br/publico/imoveis/index", "dado": "Legal reserves and APPs as landscape structure"},
+        {"nome": "Copernicus Land Monitoring", "escopo": "GLOBAL", "url": "https://land.copernicus.eu/", "dado": "Land cover and connectivity products"},
+        {"nome": "Google Earth Engine Catalog", "escopo": "GLOBAL", "url": "https://developers.google.com/earth-engine/datasets", "dado": "Dynamic World and other near-real-time land cover"}
+      ]
+    },
+    {
+      "nome": "Hydrology",
+      "votos": 7,
+      "provedores": [
+        {"nome": "ANA - SNIRH / metadata", "escopo": "BR", "url": "https://metadados.snirh.gov.br/geonetwork/srv/eng/catalog.search#/home", "dado": "Streamflow gauges, Otto basins, water-use permits"},
+        {"nome": "ANA - HidroWeb", "escopo": "BR", "url": "https://www.snirh.gov.br/hidroweb/", "dado": "Historical streamflow and rainfall series"},
+        {"nome": "MapBiomas Water", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "Surface water mapped since 1985"},
+        {"nome": "Copernicus Global Land / GloFAS", "escopo": "GLOBAL", "url": "https://www.globalfloods.eu/", "dado": "Global hydrological forecasts"},
+        {"nome": "NASA - GPM and SWOT", "escopo": "GLOBAL", "url": "https://www.earthdata.nasa.gov/", "dado": "Precipitation and inland water altimetry"}
+      ]
+    },
+    {
+      "nome": "Mobility and transport",
+      "votos": 7,
+      "provedores": [
+        {"nome": "OpenStreetMap", "escopo": "GLOBAL", "url": "https://www.openstreetmap.org/", "dado": "Road network, bike lanes, transit stops"},
+        {"nome": "IPEA - Access to Opportunities Project", "escopo": "BR", "url": "https://www.ipea.gov.br/acessooportunidades/", "dado": "Travel time matrices for 20 Brazilian cities"},
+        {"nome": "IBGE - boundaries and census tracts", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Population denominator for accessibility analysis"},
+        {"nome": "Municipal open data (GTFS)", "escopo": "BR", "url": "https://dados.gov.br/", "dado": "Public transport routes and timetables"}
+      ]
+    },
+    {
+      "nome": "Humanitarian mapping",
+      "votos": 6,
+      "provedores": [
+        {"nome": "HOT - Humanitarian OSM Team", "escopo": "GLOBAL", "url": "https://www.hotosm.org/", "dado": "Collaborative mapping, Tasking Manager"},
+        {"nome": "HDX", "escopo": "GLOBAL", "url": "https://data.humdata.org/", "dado": "Standardized humanitarian datasets by crisis"},
+        {"nome": "OpenAerialMap", "escopo": "GLOBAL", "url": "https://openaerialmap.org/", "dado": "Post-disaster drone imagery"},
+        {"nome": "CEMADEN / Civil Defense", "escopo": "BR", "url": "https://www.gov.br/cemaden/", "dado": "Risk areas and alerts across Brazil"},
+        {"nome": "IBGE - subnormal agglomerations (favelas)", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Official delineation of favelas and urban communities"}
+      ]
+    },
+    {
+      "nome": "Floods",
+      "votos": 6,
+      "provedores": [
+        {"nome": "ANA - SNIRH", "escopo": "BR", "url": "https://metadados.snirh.gov.br/geonetwork/srv/eng/catalog.search#/home", "dado": "Water levels, alert thresholds, basins"},
+        {"nome": "CEMADEN", "escopo": "BR", "url": "https://www.gov.br/cemaden/", "dado": "Automatic rain gauges and risk alerts"},
+        {"nome": "Copernicus EMS Rapid Mapping", "escopo": "GLOBAL", "url": "https://emergency.copernicus.eu/", "dado": "Flood extent mapped after events"},
+        {"nome": "Sentinel-1 (Copernicus Data Space)", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "SAR sees water through clouds, essential during floods"},
+        {"nome": "Global Flood Awareness System", "escopo": "GLOBAL", "url": "https://www.globalfloods.eu/", "dado": "Flood forecasts and reanalysis"}
+      ]
+    },
+    {
+      "nome": "Air quality",
+      "votos": 6,
+      "provedores": [
+        {"nome": "Copernicus Atmosphere (CAMS)", "escopo": "GLOBAL", "url": "https://atmosphere.copernicus.eu/", "dado": "Reanalysis and forecasts of PM2.5, NO2, O3"},
+        {"nome": "Sentinel-5P (Copernicus Data Space)", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "Tropospheric columns of NO2, CO, SO2, aerosols"},
+        {"nome": "CETESB and state environmental agencies", "escopo": "BR", "url": "https://cetesb.sp.gov.br/ar/qualar/", "dado": "Ground stations, hourly index by municipality"},
+        {"nome": "MonitorAr / IEMA", "escopo": "BR", "url": "https://energiaeambiente.org.br/", "dado": "National consolidation of monitoring data"},
+        {"nome": "OpenAQ", "escopo": "GLOBAL", "url": "https://openaq.org/", "dado": "Global station aggregator, includes Brazil"},
+        {"nome": "IBGE - Municipal boundaries 2025", "escopo": "BR", "url": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2025/Brasil/BR_Municipios_2025.zip", "dado": "Official municipal boundaries (shapefile) to clip the emissions grid"},
+        {"nome": "BRAIN - Brazilian Atmospheric Inventories", "escopo": "BR", "url": "https://essd.copernicus.org/articles/16/2385/2024/", "dado": "Emission inventories (industrial, vehicular, fires, biogenic) on a 20 km x 20 km grid, CMAQ 2019 (Hoinaski et al., 2024)"},
+        {"nome": "LCQAr/UFSC - Monitoring database (extended MonitorAr)", "escopo": "BR", "url": "https://arquivos.lcqar.ufsc.br/data/databases/stations/Monitoramento_QAr_BR.csv", "dado": "Station registry and daily PM2.5 averages (2024 and 2025 Annual Reports)"},
+        {"nome": "LCQAr/UFSC - Annual air quality report (interactive)", "escopo": "BR", "url": "https://arquivos.lcqar.ufsc.br/br-airquality-report/intro.html", "dado": "Stations, historical series and averages by municipality and pollutant, no code needed"},
+        {"nome": "CONAMA - Resolution 506/2024", "escopo": "BR", "url": "https://conama.mma.gov.br/index.php?option=com_sisconama&view=atonormativo&id=756", "dado": "Air quality standards and monitoring rules in force in Brazil"},
+        {"nome": "CMAS - I/O API grid metadata", "escopo": "GLOBAL", "url": "https://cmascenter.org/ioapi/documentation/all_versions/html/GRIDS.html", "dado": "Grid conventions (WRF/MCIP, CMAQ) to interpret the emission NetCDFs"}
+      ]
+    },
+    {
+      "nome": "Digital twins",
+      "votos": 5,
+      "provedores": [
+        {"nome": "Destination Earth", "escopo": "GLOBAL", "url": "https://destination-earth.eu/", "dado": "Digital twins of the planet (climate and extremes)"},
+        {"nome": "Microsoft Planetary Computer", "escopo": "GLOBAL", "url": "https://planetarycomputer.microsoft.com/catalog", "dado": "Data layers + compute for simulation"},
+        {"nome": "Brazil Data Cube", "escopo": "BR", "url": "https://data.inpe.br/bdc/explorer", "dado": "National ARD base for temporal replicas of the territory"},
+        {"nome": "IBGE - continuous cartographic base", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Vector backbone of the Brazilian territory"},
+        {"nome": "OpenStreetMap", "escopo": "GLOBAL", "url": "https://www.openstreetmap.org/", "dado": "Buildings and infrastructure for urban models"}
+      ]
+    },
+    {
+      "nome": "Heat islands and urban planning",
+      "votos": 4,
+      "provedores": [
+        {"nome": "Landsat 8/9 TIRS via INPE or USGS", "escopo": "BR", "url": "https://www.dgi.inpe.br/catalogo/explore", "dado": "Thermal band for land surface temperature"},
+        {"nome": "IBGE - census tracts and urbanized areas", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Density, income and vulnerability by census tract"},
+        {"nome": "MapBiomas - urban area", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "Urban footprint expansion over time"},
+        {"nome": "Copernicus Urban Atlas / Land", "escopo": "GLOBAL", "url": "https://land.copernicus.eu/", "dado": "Reference methodology for urban land use"},
+        {"nome": "Global Human Settlement Layer", "escopo": "GLOBAL", "url": "https://human-settlement.emergency.copernicus.eu/", "dado": "Population and built-up surface on a global grid"}
+      ]
+    },
+    {
+      "nome": "Public safety",
+      "votos": 1,
+      "provedores": [
+        {"nome": "Brazilian Public Security Forum", "escopo": "BR", "url": "https://forumseguranca.org.br/", "dado": "Yearbook and crime microdata"},
+        {"nome": "State public security departments", "escopo": "BR", "url": "https://dados.gov.br/", "dado": "Georeferenced police reports (e.g. SSP-SP)"},
+        {"nome": "IPEA / Atlas of Violence", "escopo": "BR", "url": "https://www.ipea.gov.br/atlasviolencia/", "dado": "Municipal homicide series"},
+        {"nome": "OpenStreetMap", "escopo": "GLOBAL", "url": "https://www.openstreetmap.org/", "dado": "Street lighting, land use and urban context"},
+        {"nome": "GeoBR", "escopo": "BR", "url": "https://ipea.github.io/geobr/", "dado": "GitHub repo. Geospatial data for municipalities"}
+      ]
+    },
+    {
+      "nome": "Archaeological heritage detection",
+      "votos": 1,
+      "provedores": [
+        {"nome": "IPHAN - Heritage systems", "escopo": "BR", "url": "http://portal.iphan.gov.br/", "dado": "Registry of recorded archaeological sites"},
+        {"nome": "OpenTopography", "escopo": "GLOBAL", "url": "https://opentopography.org/", "dado": "LiDAR that reveals geoglyphs under the canopy"},
+        {"nome": "Copernicus DEM / Sentinel-2", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "Micro-relief and crop/vegetation marks"},
+        {"nome": "Research groups - CAPES", "escopo": "BR", "url": "https://catalogodeteses.capes.gov.br/", "dado": "Local surveys published in theses"}
+      ]
+    }
+  ]
+}

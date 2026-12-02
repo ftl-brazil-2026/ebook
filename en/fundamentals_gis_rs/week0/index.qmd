@@ -1,0 +1,44 @@
+---
+title: "The Geospatial Ecosystem"
+subtitle: "How do we represent physical space?"
+author: "Emanuel Goulart"
+date: today
+---
+
+Given the context presented in the slides of our session, we need to list the providers of the Brazilian and global geospatial ecosystem.
+
+So this first chapter gives an overview of the geospatial data ecosystem. To explore the challenges we face day to day, we first need to understand which data services are most relevant to our problem, and which kinds of data we need to solve it.
+
+Before moving on, if you haven't set up your environment yet, take a look at the [CLI Utilities](../../course-info/cli-utils.md).
+
+## What are our shared interests?
+
+In the initial survey, each of you voted for the topics you are most interested in within the geospatial ecosystem:
+
+| Topic | Votes |
+|---|---|
+| Satellites / orbit planning | 24 |
+| Climate change | 21 |
+| Fires / deforestation / droughts | 17 |
+| Drones and UAVs | 17 |
+| Oceanography | 11 |
+| Digital agriculture | 11 |
+| Forests | 10 |
+| 3D and point clouds | 9 |
+| Ecology | 8 |
+| Landscape ecology | 8 |
+| Hydrology | 7 |
+| Mobility and transport | 7 |
+| Humanitarian mapping | 6 |
+| Floods | 6 |
+| Air quality | 6 |
+| Digital twins | 5 |
+| Heat islands and urban planning | 4 |
+| Public safety | 1 |
+| Archaeological heritage | 1 |
+
+## Where to find data for each topic
+
+For each of these major topics, we mapped some data providers that can help when we analyze data for projects and everyday challenges. Visit the providers page to explore them, and help us by contributing the relevant URLs directly to our site.
+
+➡️ [**Geospatial Data Providers**](../../course-info/provedores.qmd): the full diagram
