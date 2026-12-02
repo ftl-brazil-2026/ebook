@@ -71,7 +71,7 @@ This one is for those who want to explore Quarto's features a bit more. First, h
 uv run quarto preview
 ```
 
-To build both the Portuguese and the English editions of the site, run `bash scripts/i18n/render_all.sh` instead.
+`quarto preview` shows the Portuguese site. To preview the English one, run `uv run python scripts/babel.py preview en`, and to build both editions (Portuguese in `_site/`, English in `_site/en/`) run `uv run python scripts/babel.py render`.
 
 ::: {.callout-warning appearance="simple"}
 

@@ -67,11 +67,21 @@ Provide at least `site` or `repo`. With `site`, the card shows a live preview of
 
 ## Keeping the English edition in sync
 
-The Portuguese files are the source of truth. The English edition lives in `en/` (pages) and `i18n/notebooks/` (notebook translations), and it is optional to update it when you contribute: the maintainers keep it in sync. If you want to help:
+The Portuguese files are the source of truth. Each translation sits **next to its original**, with `.en` before the extension (as in [babelquarto](https://docs.ropensci.org/babelquarto/)):
 
-- **Pages**: edit the file with the same name under `en/` (e.g. `en/awesome-geospatial/index.md`).
-- **Providers / Capstone Projects**: add the same entry, in English, to `en/course-info/data/provedores.json` or `en/capstone_projects/projects.yml` (in the English file, categories use the English names listed at its top).
-- **Notebooks**: after editing a lesson, run `python3 scripts/i18n/build_en.py status` to see which cells became *stale*, refresh the translation file with `python3 scripts/i18n/build_en.py extract <notebook>`, and update the `"en"` text of those cells.
+| Original | English |
+|---|---|
+| `course-info/setup.md` | `course-info/setup.en.md` |
+| `fundamentals_gis_rs/week3/dem.ipynb` | `fundamentals_gis_rs/week3/dem.en.ipynb` |
+| `capstone_projects/projects.yml` | `capstone_projects/projects.en.yml` |
+| `course-info/data/provedores.json` | `course-info/data/provedores.en.json` |
+
+Updating the English edition is optional when you contribute: the maintainers keep it in sync. If you want to help:
+
+- Edit the matching `.en` file. A page without an `.en` file is shown in Portuguese on the English site.
+- The `.en.ipynb` notebooks are saved **without outputs**: when the site is built, each code cell gets the outputs of the cell with the same id in the Portuguese notebook.
+- The English navbar, sidebar and footer labels are in the `babelquarto:` block at the end of `_quarto.yml`.
+- `uv run python scripts/babel.py status` lists pages with no translation and pages that changed after they were translated; `uv run python scripts/babel.py preview en` previews the English site while you edit.
 
 ::: {.callout-note appearance="simple"}
 

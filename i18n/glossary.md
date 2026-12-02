@@ -1,6 +1,6 @@
 # PT → EN glossary
 
-Fixed terminology for the English edition (`en/` pages and `i18n/notebooks/*.json`).
+Fixed terminology for the English edition (the `*.en.*` files next to each original).
 Keep it consistent; add new terms here when you translate a lesson.
 
 ## Course / navigation

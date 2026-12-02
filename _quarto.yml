@@ -1,11 +1,11 @@
 project:
   type: website
-  # The English site is a separate Quarto project in en/ (see scripts/i18n/).
+  # Translations (*.en.qmd, *.en.ipynb, ...) are rendered by scripts/babel.py, not here.
   render:
     - "**/*.qmd"
     - "**/*.md"
     - "**/*.ipynb"
-    - "!en/"
+    - "!**/*.en.*"
     - "!i18n/"
     - "!scripts/"
 
@@ -33,7 +33,7 @@ website:
       - text: "Provedores Geoespaciais"
         href: course-info/provedores.qmd
     right:
-      # Language switcher: _includes/lang-switch.html points it at this page's English version.
+      # Language switcher: _includes/lang-switch.html points it at this page's other-language version.
       - text: "EN"
         icon: translate
         href: https://ftl-brazil-2026.github.io/ebook/en/
@@ -100,6 +100,33 @@ website:
     right: "Built with Quarto"
 
 lang: pt
+
+# Multilingual build (babelquarto-style, see scripts/babel.py).
+# Portuguese is rendered to _site/, English to _site/en/.
+# A translation sits next to its original: setup.md -> setup.en.md, dem.ipynb -> dem.en.ipynb.
+# `translations` gives the English text for the labels above (navbar, sidebar, footer):
+# any string under `website:` that matches a key on the left is replaced in the English site.
+babelquarto:
+  mainlanguage: pt
+  languages: [en]
+  translations:
+    en:
+      "Curso": "Course"
+      "GIS & Sensoriamento Remoto": "GIS & Remote Sensing"
+      "Convidados": "Guests"
+      "Provedores Geoespaciais": "Geospatial Providers"
+      "Week 0 — Ecossistema geoespacial": "Week 0 — The geospatial ecosystem"
+      "Week 1 — Fundamentos em GIS": "Week 1 — GIS Fundamentals"
+      "Week 2 — Fundamentos em Sensoriamento Remoto": "Week 2 — Remote Sensing Fundamentals"
+      "Week 3 — Análises Espaciais Complexas": "Week 3 — Advanced Spatial Analysis"
+      "Week 4 — Séries Temporais": "Week 4 — Time Series"
+      "Fundamentos em Machine Learning": "Machine Learning Fundamentals"
+      "Fundamentos em Deep Learning": "Deep Learning Fundamentals"
+      "SpaceTech Bootcamp · Build by Emanuel Goulart": "SpaceTech Bootcamp · Built by Emanuel Goulart"
+      # language switcher: points back to Portuguese
+      "EN": "PT"
+      "Read in English": "Ler em português"
+      "https://ftl-brazil-2026.github.io/ebook/en/": "https://ftl-brazil-2026.github.io/ebook/"
 
 format:
   html:
