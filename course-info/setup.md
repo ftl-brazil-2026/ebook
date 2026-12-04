@@ -71,6 +71,8 @@ Essa é para você que deseja explorar um pouco mais as funcionalidades do Quart
 uv run quarto preview
 ```
 
+Isso mostra o site em português. Para ver a versão em inglês, rode `uv run python scripts/babel.py preview en`; para gerar as duas edições (português em `_site/`, inglês em `_site/en/`), rode `uv run python scripts/babel.py render`.
+
 ::: {.callout-warning appearance="simple"}
 
 ## "Jupyter is not available" / Quarto can't find your kernel

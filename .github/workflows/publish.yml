@@ -24,11 +24,16 @@ jobs:
 
       - uses: quarto-dev/quarto-actions/setup@v2
 
-      - name: Render and publish
+      # Portuguese site -> _site/, English (*.en.* files) -> _site/en/
+      - name: Render PT + EN
+        run: uv run python scripts/babel.py render
+        env:
+          QUARTO_PYTHON: ${{ github.workspace }}/.venv/bin/python
+
+      - name: Publish
         uses: quarto-dev/quarto-actions/publish@v2
         with:
           target: gh-pages
-          render: true
+          render: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          QUARTO_PYTHON: ${{ github.workspace }}/.venv/bin/python

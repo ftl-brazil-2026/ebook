@@ -77,10 +77,64 @@ uv run quarto preview  # live-reload preview of the full site
 
 If Quarto can't find Jupyter (it sometimes picks up a system Python instead of `.venv`), see the troubleshooting note in [course-info/setup.md](course-info/setup.md).
 
+## Translation (PT / EN)
+
+The site is in Portuguese at the root (`/ebook/`) and in English under `/ebook/en/`, with a PT/EN switcher in the navbar. Quarto has no multilingual mode, so we follow the [babelquarto](https://docs.ropensci.org/babelquarto/) approach, implemented by [Joel Nitta](https://joelnitta.com/), reimplemented with Claude in Python in [scripts/babel.py](scripts/babel.py) for generating the multi-language:
+
+- Each translation sits **next to its original**, with `.en` before the extension: `setup.md` → `setup.en.md`, `dem.ipynb` → `dem.en.ipynb`, `projects.yml` → `projects.en.yml`.
+- To build English, the script copies the project to `.babel/en/` (gitignored), where every `x.en.ext` replaces `x.ext`, then renders it to `_site/en/`. A page without an `.en` file shows in Portuguese.
+- English labels for the navbar, sidebar and footer are in the `babelquarto:` block at the end of `_quarto.yml`.
+- `.en.ipynb` notebooks are saved **without outputs**. At build time, each code cell gets the outputs of the cell with the same id in the Portuguese notebook.
+- This means that you need to write the document in two languages for a proper rendering
+
+Use the uv scripts for running and generating the website. 
+
+```bash
+uv run quarto preview                       # Portuguese site
+uv run python scripts/babel.py preview en   # English site, live reload
+uv run python scripts/babel.py render       # build both: _site/ and _site/en/
+uv run python scripts/babel.py status       # missing / out-of-date translations
+```
+
+### Translating a new page or section
+
+Say you added `fundamentals_gis_rs/week5/index.md` and listed it in the sidebar under `section: "Week 5 — Radar"`:
+
+1. Create `fundamentals_gis_rs/week5/index.en.md` with the English text. Keep the same file names in links (`../week4/xarray.ipynb`, not `xarray.en.ipynb`).
+   For a notebook, copy `lesson.ipynb` to `lesson.en.ipynb`, translate the markdown and comments, and clear the outputs.
+2. Add the English label in `_quarto.yml` under `babelquarto: translations: en:`
+
+   ```yaml
+   "Week 5 — Radar": "Week 5 — Radar Imaging"
+   ```
+
+3. Check it with `uv run python scripts/babel.py preview en`.
+
 
 ## Contributions
 
 We have a page dedicated to whom is willing of contributing into our repo. Please read [contributions](course-info/how-to-contribute.md)
 
+Developed by: Emanuel Goulart
 
 ![logos](assets/logos/union_logo.png)
+
+## Reminder for myself
+
+When deploying the translation page from a branch:
+
+The page shows the README because GitHub Pages publishes the branch's files as they are, and translate only holds the Quarto source. The built site isn't stored on any source branch: the publish workflow builds it and pushes the HTML to the gh-pages branch. Pages should serve gh-pages.
+
+To deploy the translate branch:
+
+Point Pages back to gh-pages. In the repo, go to Settings → Pages → Build and deployment. Set Source to "Deploy from a branch", choose gh-pages and / (root), then save.
+Run the publish workflow on translate. Go to the Actions tab → Publish site → Run workflow. In the "Use workflow from" dropdown, pick translate, then click Run workflow.
+This works because publish.yml already exists on main, which is what makes the Run workflow button appear. The run itself uses the translate copy of the workflow, which builds both PT and EN.
+After it finishes (a few minutes), the site is at https://ftl-brazil-2026.github.io/ebook/ and the English version at /ebook/en/.
+Watch out: there's only one Pages site per repo. This run overwrites the live site that students are using with the translate version. If you'd rather not touch the live site yet, you have two options:
+
+Merge translate into main once you're happy with it. The workflow then runs automatically on push.
+Check it locally first with uv run python scripts/babel.py render and python3 -m http.server -d _site, then open http://localhost:8000.
+The next push to main rebuilds the site from main and replaces the translate version. So if you deploy translate now, merge it before anyone pushes to main, or the English site will disappear.
+
+I couldn't check your current Pages settings or start the run from here because the GitHub CLI (gh) isn't installed, so do these steps in the browser. origin/translate already has the workflow changes

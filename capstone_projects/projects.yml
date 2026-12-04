@@ -23,7 +23,7 @@
 - title: "GeoDetective Brasil"
   author: "Luiz Augusto de Almeida"
   description: "Jogo interativo para estimar a mudança da vegetação nativa em pares reais de imagens Sentinel-2, com dados do MapBiomas."
-  categories: [Uso e Cobertura xda Terra, Sensoriamento Remoto, WebGIS]
+  categories: [Uso e Cobertura da Terra, Sensoriamento Remoto, WebGIS]
   site: "https://1luizaugusto.github.io/GeoDetective-Brasil/"
   repo: "https://github.com/1luizaugusto/GeoDetective-Brasil"
 

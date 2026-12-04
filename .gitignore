@@ -41,3 +41,6 @@ ml-dl/logs/
 deep-learning/data/MNIST/
 deep-learning/logs/
 deep-learning/data/landcoverai/
+
+# Multilingual build (scripts/babel.py): mirrored project per language
+/.babel/

@@ -1,0 +1,45 @@
+<!--
+  PT <-> EN language switcher (shared by both sites).
+  The Portuguese site lives at the root, the English one under en/, with identical file names
+  (built by scripts/babel.py). The navbar item (see _quarto.yml) is found by its aria-label
+  (Quarto puts it on the icon, so we take the enclosing <a>), repointed at this page's counterpart
+  using Quarto's <meta name="quarto:offset"> (path back to the site root), and moved into the
+  navbar tools area, which stays visible at every width (the right-hand menu can be pushed out
+  of view by long labels, or folded into the mobile menu).
+  Works the same on GitHub Pages and on a local server.
+-->
+<style>
+  .quarto-navbar-tools .lang-switch {
+    display: inline-flex; align-items: center; gap: .3em;
+    font-weight: 600; font-size: .9rem; text-decoration: none; white-space: nowrap;
+  }
+</style>
+<script>
+(function () {
+  const marker = document.querySelector(
+    '[aria-label="Read in English"], [aria-label="Ler em português"]');
+  const link = marker && marker.closest("a");
+  const offsetMeta = document.querySelector('meta[name="quarto:offset"]');
+  if (!link || !offsetMeta) return;
+
+  const isEnglish = document.documentElement.lang.toLowerCase().startsWith("en");
+  // Absolute URL of this site's root (".../ebook/" or ".../ebook/en/").
+  const siteRoot = new URL(offsetMeta.content, window.location.href);
+  let rel = window.location.href.slice(siteRoot.href.length);   // e.g. "course-info/setup.html#x"
+  if (rel.startsWith("http")) rel = "";                          // unexpected layout: go to home
+  const otherRoot = new URL(isEnglish ? "../" : "en/", siteRoot);
+  link.href = otherRoot.href + rel;
+  link.removeAttribute("target");
+  link.setAttribute("hreflang", isEnglish ? "pt" : "en");
+  link.setAttribute("title", marker.getAttribute("aria-label"));
+
+  // Move it next to the search button, so it is always visible.
+  const tools = document.querySelector(".quarto-navbar-tools");
+  if (tools) {
+    const item = link.closest("li");
+    link.className = "quarto-navigation-tool lang-switch px-1";
+    tools.prepend(link);
+    if (item) item.remove();
+  }
+})();
+</script>
