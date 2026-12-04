@@ -1458,11 +1458,35 @@
     ]
   },
   {
+    "objectID": "fundamentals_gis_rs/week0/index.html#what-is-our-reference-system-does-every-point-need-context",
+    "href": "fundamentals_gis_rs/week0/index.html#what-is-our-reference-system-does-every-point-need-context",
+    "title": "The Geospatial Ecosystem",
+    "section": "What is our reference system? Does every point need context?",
+    "text": "What is our reference system? Does every point need context?\nA coordinate like (-27, -48) means nothing on its own. We need to know whether we are talking about degrees or meters, and which coordinate system the point refers to. And we can dig even deeper: which ellipsoid are we using?\n\nMotivation\n\nHow do we locate objects on Earth?\nWhere do we place the origin of an axis?\nWhat defines north and south?\n\n\n\n\n\n\n\nJust as “10” means nothing without a unit (10 meters? 10 reais? 10 degrees?), a coordinate means nothing without a Coordinate Reference System (CRS). This context defines the origin, the unit and the model of the Earth used in our representation.",
+    "crumbs": [
+      "GIS & Remote Sensing",
+      "Week 0 — The geospatial ecosystem",
+      "The Geospatial Ecosystem"
+    ]
+  },
+  {
+    "objectID": "fundamentals_gis_rs/week0/index.html#the-earth-is-not-a-perfect-sphere",
+    "href": "fundamentals_gis_rs/week0/index.html#the-earth-is-not-a-perfect-sphere",
+    "title": "The Geospatial Ecosystem",
+    "section": "The Earth is not a perfect sphere",
+    "text": "The Earth is not a perfect sphere\n\n\n\nA recent image of planet Earth captured by the latest Artemis mission, Artemis II. Source: Artemis II. NASA. 04-02-2026.\n\n\nA coordinate system (CRS) defines how the graphical representations in GIS tools are located and positioned on planet Earth. So if we start from the assumption that the Earth is a perfect sphere, we could describe a point as the tip of a vector touching the surface of a sphere.",
+    "crumbs": [
+      "GIS & Remote Sensing",
+      "Week 0 — The geospatial ecosystem",
+      "The Geospatial Ecosystem"
+    ]
+  },
+  {
     "objectID": "fundamentals_gis_rs/week0/index.html#what-are-our-shared-interests",
     "href": "fundamentals_gis_rs/week0/index.html#what-are-our-shared-interests",
     "title": "The Geospatial Ecosystem",
     "section": "What are our shared interests?",
-    "text": "What are our shared interests?\nIn the initial survey, each of you voted for the topics you are most interested in within the geospatial ecosystem:\n\n\n\nTopic\nVotes\n\n\n\n\nSatellites / orbit planning\n24\n\n\nClimate change\n21\n\n\nFires / deforestation / droughts\n17\n\n\nDrones and UAVs\n17\n\n\nOceanography\n11\n\n\nDigital agriculture\n11\n\n\nForests\n10\n\n\n3D and point clouds\n9\n\n\nEcology\n8\n\n\nLandscape ecology\n8\n\n\nHydrology\n7\n\n\nMobility and transport\n7\n\n\nHumanitarian mapping\n6\n\n\nFloods\n6\n\n\nAir quality\n6\n\n\nDigital twins\n5\n\n\nHeat islands and urban planning\n4\n\n\nPublic safety\n1\n\n\nArchaeological heritage\n1",
+    "text": "What are our shared interests?\nBefore we proceed with the lesson, let´s first understand ourselves as a FTL community group. The initial survey given for everyone to answer hold some data which we can convert into geospatial data and give a first glimpse.\nThis are the summary of common interests:\n\n\n\nTopic\nVotes\n\n\n\n\nSatellites / orbit planning\n24\n\n\nClimate change\n21\n\n\nFires / deforestation / droughts\n17\n\n\nDrones and UAVs\n17\n\n\nOceanography\n11\n\n\nDigital agriculture\n11\n\n\nForests\n10\n\n\n3D and point clouds\n9\n\n\nEcology\n8\n\n\nLandscape ecology\n8\n\n\nHydrology\n7\n\n\nMobility and transport\n7\n\n\nHumanitarian mapping\n6\n\n\nFloods\n6\n\n\nAir quality\n6\n\n\nDigital twins\n5\n\n\nHeat islands and urban planning\n4\n\n\nPublic safety\n1\n\n\nArchaeological heritage\n1",
     "crumbs": [
       "GIS & Remote Sensing",
       "Week 0 — The geospatial ecosystem",
@@ -1486,7 +1510,7 @@
     "href": "index.html#introduction",
     "title": "Space Tech Bootcamp",
     "section": "Introduction",
-    "text": "Introduction\nWelcome!\nThis site is the ebook of Future Tech Leaders Brasil – Space Tech Bootcamp.\nFTL Brasil is a program that aims to strengthen the geospatial ecosystem and to train young people in data science, geographic information systems (GIS), machine learning and deep learning. It is aimed at young professionals, giving them the technical capabilities and skills to meet market demand in the fast-growing field of geospatial technologies. The program seeks to have an impact across sectors, such as the optimization of multimodal transport.\nThis repository brings together the classes and materials taught to the participants, offering a broad, hands-on technical training. The contents of this book aim to make learning easier and to open paths for anyone who wants to understand the tools, techniques and alternatives for working with open-source software and geospatial data.\nFTL Brasil also aims to strengthen communities, including the so-called open-source networks, so that they keep having a positive impact on the digital economy and contributing to sectors such as civil construction, urban planning and public health."
+    "text": "Introduction\nWelcome!\nThis site is the ebook of Future Tech Leaders Brasil – Space Tech Bootcamp.\nFTL Brasil is a program that aims to strengthen the geospatial ecosystem and to train young people in data science, geographic information systems (GIS), machine learning and deep learning. It is aimed at young professionals, giving them the technical capabilities and skills to meet market demand in the fast-growing field of geospatial technologies. The program seeks to have an impact across multiple sectors and towards the sustainable development goals (SDGs), ranging from environmental analysis powered by satellite images and global climatic data, impact assessment of weather related events, spatial analysis, etc.\nThis repository brings together the classes and materials taught to the participants, offering a broad, hands-on technical training. The contents of this book aim to make learning easier and to open paths for anyone who wants to understand the tools, techniques and alternatives for working with open-source software and geospatial data.\nFTL Brasil also aims to strengthen communities, including the so-called open-source networks, so that they keep having a positive impact on the digital economy and contributing to sectors such as civil construction, urban planning and public health."
   },
   {
     "objectID": "index.html#course",
