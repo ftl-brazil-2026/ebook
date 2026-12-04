@@ -83,7 +83,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-7cd8996973d1f1177dab2b5a715035ea.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-2bdb2e19b490b6f7cb8aec1b1ca3cf4a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -175,7 +175,7 @@ window.Quarto = {
   </li>  
   <li class="nav-item">
     <a class="nav-link active" href="../ml-dl/unsupervised_ml_note.html" aria-current="page"> 
-<span class="menu-text">ML &amp; Deep Learning</span></a>
+<span class="menu-text">ML &amp; DL</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../guest-sessions/index.html"> 
@@ -3306,14 +3306,24 @@ dtype: float64</code></pre>
 <!--
   PT <-> EN language switcher (shared by both sites).
   The Portuguese site lives at the root, the English one under en/, with identical file names
-  (built by scripts/babel.py). The navbar item (see _quarto.yml) is found by its aria-label and repointed
-  at this page's counterpart, using Quarto's <meta name="quarto:offset"> (path back to the site root).
+  (built by scripts/babel.py). The navbar item (see _quarto.yml) is found by its aria-label
+  (Quarto puts it on the icon, so we take the enclosing <a>), repointed at this page's counterpart
+  using Quarto's <meta name="quarto:offset"> (path back to the site root), and moved into the
+  navbar tools area, which stays visible at every width (the right-hand menu can be pushed out
+  of view by long labels, or folded into the mobile menu).
   Works the same on GitHub Pages and on a local server.
 -->
+<style>
+  .quarto-navbar-tools .lang-switch {
+    display: inline-flex; align-items: center; gap: .3em;
+    font-weight: 600; font-size: .9rem; text-decoration: none; white-space: nowrap;
+  }
+</style>
 <script>
 (function () {
-  const link = document.querySelector(
-    'a[aria-label="Read in English"], a[aria-label="Ler em português"]');
+  const marker = document.querySelector(
+    '[aria-label="Read in English"], [aria-label="Ler em português"]');
+  const link = marker && marker.closest("a");
   const offsetMeta = document.querySelector('meta[name="quarto:offset"]');
   if (!link || !offsetMeta) return;
 
@@ -3326,6 +3336,16 @@ dtype: float64</code></pre>
   link.href = otherRoot.href + rel;
   link.removeAttribute("target");
   link.setAttribute("hreflang", isEnglish ? "pt" : "en");
+  link.setAttribute("title", marker.getAttribute("aria-label"));
+
+  // Move it next to the search button, so it is always visible.
+  const tools = document.querySelector(".quarto-navbar-tools");
+  if (tools) {
+    const item = link.closest("li");
+    link.className = "quarto-navigation-tool lang-switch px-1";
+    tools.prepend(link);
+    if (item) item.remove();
+  }
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
@@ -3871,7 +3891,7 @@ dtype: float64</code></pre>
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>SpaceTech Bootcamp · Built by Emanuel Goulart</p>
+<p>SpaceTech Bootcamp · Developed by Emanuel Goulart</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;
