@@ -18,7 +18,7 @@ Welcome!
 
 This site is the ebook of Future Tech Leaders Brasil – Space Tech Bootcamp.
 
-FTL Brasil is a program that aims to strengthen the geospatial ecosystem and to train young people in data science, geographic information systems (GIS), machine learning and deep learning. It is aimed at young professionals, giving them the technical capabilities and skills to meet market demand in the fast-growing field of geospatial technologies. The program seeks to have an impact across sectors, such as the optimization of multimodal transport.
+FTL Brasil is a program that aims to strengthen the geospatial ecosystem and to train young people in data science, geographic information systems (GIS), machine learning and deep learning. It is aimed at young professionals, giving them the technical capabilities and skills to meet market demand in the fast-growing field of geospatial technologies. The program seeks to have an impact across multiple sectors and towards the sustainable development goals (SDGs), ranging from environmental analysis powered by satellite images and global climatic data, impact assessment of weather related events, spatial analysis, etc.
 
 This repository brings together the classes and materials taught to the participants, offering a broad, hands-on technical training. The contents of this book aim to make learning easier and to open paths for anyone who wants to understand the tools, techniques and alternatives for working with open-source software and geospatial data.
 

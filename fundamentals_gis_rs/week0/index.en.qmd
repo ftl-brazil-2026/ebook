@@ -11,9 +11,33 @@ So this first chapter gives an overview of the geospatial data ecosystem. To exp
 
 Before moving on, if you haven't set up your environment yet, take a look at the [CLI Utilities](../../course-info/cli-utils.md).
 
+## What is our reference system? Does every point need context?
+
+A coordinate like `(-27, -48)` means nothing on its own. We need to know whether we are talking about degrees or meters, and which coordinate system the point refers to. And we can dig even deeper: which ellipsoid are we using?
+
+### Motivation
+
+- How do we locate objects on Earth?
+- Where do we place the origin of an axis?
+- What defines north and south?
+
+::: {.callout-tip appearance="simple"}
+Just as "10" means nothing without a unit (10 meters? 10 reais? 10 degrees?), a coordinate means nothing without a **Coordinate Reference System** (CRS). This context defines the origin, the unit and the model of the Earth used in our representation.
+:::
+
+## The Earth is not a perfect sphere
+
+![A recent image of planet Earth captured by the latest Artemis mission, Artemis II. Source: Artemis II. NASA. 04-02-2026.](images/artemis2.jpg){fig-align="center"}
+
+A coordinate system (CRS) defines how the graphical representations in GIS tools are located and positioned on planet Earth. So if we start from the assumption that the Earth is a perfect sphere, we could describe a point as the tip of a vector touching the surface of a sphere.
+
+
+
 ## What are our shared interests?
 
-In the initial survey, each of you voted for the topics you are most interested in within the geospatial ecosystem:
+Before we proceed with the lesson, let´s first understand ourselves as a FTL community group. The initial survey given for everyone to answer hold some data which we can convert into geospatial data and give a first glimpse. 
+
+This are the summary of common interests:
 
 | Topic | Votes |
 |---|---|

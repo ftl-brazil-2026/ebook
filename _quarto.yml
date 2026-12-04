@@ -97,6 +97,7 @@ website:
             - deep-learning/dl8_embeddings.ipynb
   page-footer:
     left: "SpaceTech Bootcamp · Build by Emanuel Goulart"
+    center: "© 2026 FTL Brazil 2026 contributors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
     right: "Built with Quarto"
 
 lang: pt

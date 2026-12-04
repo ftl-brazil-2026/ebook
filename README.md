@@ -119,6 +119,10 @@ Developed by: Emanuel Goulart
 
 ![logos](assets/logos/union_logo.png)
 
+## License
+
+© 2026 FTL Brazil 2026 contributors. This repository, including the course text, figures and code, is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You may share and adapt it for any purpose, including commercially, as long as you give appropriate credit, link to the license, and indicate if changes were made. See [LICENSE](LICENSE) for the full text.
+
 ## Reminder for myself
 
 When deploying the translation page from a branch:
