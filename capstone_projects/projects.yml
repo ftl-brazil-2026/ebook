@@ -203,7 +203,7 @@
   site:
 
 - title: "Sítios Arqueológicos de Minas Gerais"
-  author: "Melissa de Souza"
+  author: "Melissa Raymundo"
   description: "WebGIS contendo os sítios arqueológicos de Minas Gerais, permitindo usuários filtrar os sítios e com correlações relacionado a altitude."
   categories: [Território e Sociedade, Análise Espacial, WebGIS]
   repo: "https://github.com/melissafraym/registro-formal-sitios-arqueologicos-mg"
@@ -223,3 +223,10 @@
   categories: [Riscos e Desastres, Machine Learning, WebGIS]
   repo: "https://github.com/KeniSantos/GeoFlood-Alto-Iguacu"
   site: "https://geoflood-alto-iguacu.vercel.app"
+
+- title: "GreenAccess-JP"
+  author: "Sophia de Carvalho Beltrao"
+  description: "Proximidade da população urbana de João Pessoa a praças e parques mapeados."
+  categories: [Território e Sociedade, Análise Espacial, Storytelling]
+  repo: "https://github.com/beltraosophia/GreenAccess-JP"
+  site: "https://beltraosophia.github.io/GreenAccess-JP/"
