@@ -230,3 +230,17 @@
   categories: [Territory & Society, Spatial Analysis, Storytelling]
   repo: "https://github.com/beltraosophia/GreenAccess-JP"
   site: "https://beltraosophia.github.io/GreenAccess-JP/"
+
+- title: "Aedes Breeding Detection"
+  author: "Rafael de Campos Fialhos"
+  description: "Detection of potential breeding sites using very high-resolution drone imagery and deep learning for identification of water reservoirs without lid."
+  categories: ["Saude Publica","Deep Learning", "Detecção"]
+  repo: "https://github.com/FialhoTKL/aedes-breeding-detection"
+  site: "https://fialhotkl.github.io/aedes-breeding-detection/"
+
+- title: "StratoBSB - Probabilistic forecast of landing zones for stratospheric balloons."
+  author: "Liz Stella Cunha"
+  description: "Probabilistic trajectory and land zones for stratospheric balloons using historical climatic data ERA5, machine-learning and ground-truth data."
+  categories: ["Machine Learning","Balões Estratosférico","Trajetória"]
+  repo: "https://github.com/lizestrela/strato-bsb"
+  site: "https://lizestrela.github.io/strato-bsb/"

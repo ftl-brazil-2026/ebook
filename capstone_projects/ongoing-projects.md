@@ -16,25 +16,12 @@
   repo: "https://github.com/tonin/coffee-rust-detection"
 
 
-- title: "z StratoBSB - Previsão probabilística de trajetória e de zonas de pouso de balões estratosféricos"
-  author: "Liz Stella Cunha"
-  description: "Previsão probabilística de trajetória e de zonas de pouso de balões estratosféricos com ERA5, aprendizado de máquina e milhares de radiossondagens reais de Brasília"
-  categories: ["Machine Learning","Balões Estratosférico","Trajetória"]
-  repo: "https://github.com/lizestrela/strato-bsb"
-  site:
 
 - title: "z Mapeamento Automático do Uso do Solo e Identificação de Conflitos em Áreas de Preservação Permanente (APP) na Região de Toledo - PR"
   author: "Luana Saori Muniz"
   description: "desenvolver um pipeline automatizado que classifique o uso do solo (agricultura, área urbana, água, vegetação nativa) utilizando imagens de satélite e cruze essas informações com os limites legais das Áreas de Preservação Permanente (APPs) hidrológicas"
   categories: ["LULC", "APP", "Machine Learning"]
   repo: "https://github.com/luanasaori?tab=repositories"
-  site:
-
-- title: "z Aedes Breeding Detection"
-  author: "Rafael de Campos Fialhos"
-  description: "Detecção de criadouros do Aedes em ortomosaicos de alta resolução espacial por meio de Deep Learning"
-  categories: ["Saude Publica","Deep Learning", "Mosquito"]
-  repo: "https://github.com/FialhoTKL/aedes-breeding-detection"
   site:
 
 

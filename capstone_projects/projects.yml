@@ -230,3 +230,17 @@
   categories: [Território e Sociedade, Análise Espacial, Storytelling]
   repo: "https://github.com/beltraosophia/GreenAccess-JP"
   site: "https://beltraosophia.github.io/GreenAccess-JP/"
+
+- title: "Potenciais criadouros de Aedes Aegypti em ortomosaicos de drone"
+  author: "Rafael de Campos Fialhos"
+  description: "Detecção de potenciais criadouros do Aedes em ortomosaicos de alta resolução espacial por meio de Deep Learning"
+  categories: ["Saude Publica","Deep Learning", "Detecção"]
+  repo: "https://github.com/FialhoTKL/aedes-breeding-detection"
+  site: "https://fialhotkl.github.io/aedes-breeding-detection/"
+
+- title: "StratoBSB - Previsão probabilística de trajetória e de zonas de pouso de balões estratosféricos"
+  author: "Liz Stella Cunha"
+  description: "Previsão probabilística de trajetória e de zonas de pouso de balões estratosféricos com ERA5, aprendizado de máquina e milhares de radiossondagens reais de Brasília"
+  categories: ["Machine Learning","Balões Estratosférico","Trajetória"]
+  repo: "https://github.com/lizestrela/strato-bsb"
+  site: "https://lizestrela.github.io/strato-bsb/"
