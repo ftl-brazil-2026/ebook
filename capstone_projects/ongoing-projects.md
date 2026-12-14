@@ -15,8 +15,8 @@
   categories: ["Visão Computacional","Deep Learning","Drone"]
   repo: "https://github.com/tonin/coffee-rust-detection"
 
-
-
+       
+                                      
 - title: "z Mapeamento Automático do Uso do Solo e Identificação de Conflitos em Áreas de Preservação Permanente (APP) na Região de Toledo - PR"
   author: "Luana Saori Muniz"
   description: "desenvolver um pipeline automatizado que classifique o uso do solo (agricultura, área urbana, água, vegetação nativa) utilizando imagens de satélite e cruze essas informações com os limites legais das Áreas de Preservação Permanente (APPs) hidrológicas"

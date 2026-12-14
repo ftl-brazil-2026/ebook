@@ -68,7 +68,7 @@
   site: "https://jjullimayanne.github.io/moonIA/"
 
 - title: "SuscetiRMR: Modelagem da Suscetibilidade a Deslizamentos com Random Forest e XGBoost, Interpretabilidade por SHAP e Visualização"
-  author: "Carla Cristina Marques de Santana"
+  author: "Clara Cavalcante de Silva"
   description: "O projeto propõe desenvolver e comparar modelos de suscetibilidade a deslizamentos nos municípios de Recife e Jaboatão dos Guararapes, utilizando dados geoespaciais e técnicas de aprendizado de máquina supervisionado."
   categories: [Riscos e Desastres, Machine Learning, WebGIS]
   repo: "https://github.com/clar1x/suscetirmr"
@@ -244,3 +244,10 @@
   categories: ["Machine Learning","Balões Estratosférico","Trajetória"]
   repo: "https://github.com/lizestrela/strato-bsb"
   site: "https://lizestrela.github.io/strato-bsb/"
+
+- title: "Onde o sol e o vento podem eletrificar Angola?"
+  author: "Daniel Quitete"
+  description: "Potencial Solar e fotovoltaico de Angola através de reanálise de dados climáticos"
+  categories: [Spatial Analysis, Green Energy, Time Series]
+  repo: "https://github.com/danielquiteque/angola-potencial-solar-eolico"
+  site: "https://danielquiteque.github.io/angola-potencial-solar-eolico/"
