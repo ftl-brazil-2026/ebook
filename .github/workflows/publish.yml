@@ -24,8 +24,8 @@ jobs:
 
       - uses: quarto-dev/quarto-actions/setup@v2
 
-      # Portuguese site -> _site/, English (*.en.* files) -> _site/en/
-      - name: Render PT + EN
+      # Portuguese site -> _site/, English (*.en.* files) -> _site/en/, Turkish (*.tr.*) -> _site/tr/
+      - name: Render PT + EN + TR
         run: uv run python scripts/babel.py render
         env:
           QUARTO_PYTHON: ${{ github.workspace }}/.venv/bin/python

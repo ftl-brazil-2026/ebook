@@ -1,0 +1,70 @@
+---
+title: "Space Tech Bootcamp"
+subtitle: "Kurs e-kitabı"
+listing:
+  id: projects-teaser
+  contents: capstone_projects/projects.yml
+  template: capstone_projects/_project-teaser.ejs
+  page-size: 1000   # no pagination: the teaser picks its own random sample
+---
+
+::: {.logo-row}
+![](assets/logos/Future_Tech_Leaders3-01.png){alt="Future Tech Leaders logosu"}
+:::
+
+## Giriş
+
+Hoş geldiniz!
+
+Bu site, Future Tech Leaders Brasil – Space Tech Bootcamp programının e-kitabıdır.
+
+FTL Brasil, mekânsal teknoloji ekosistemini güçlendirmeyi ve gençleri veri bilimi, Coğrafi Bilgi Sistemleri (CBS), makine öğrenmesi (ML) ve derin öğrenme (DL) alanlarında yetiştirmeyi amaçlayan bir programdır. Program, genç profesyonellere hızla büyüyen mekânsal teknoloji sektörünün ihtiyaç duyduğu teknik bilgi ve becerileri kazandırır. Uydu görüntüleri ve küresel iklim verileriyle çevre analizi, hava olaylarının etkilerini değerlendirme ve mekânsal analiz gibi çalışmalarla farklı sektörlere katkı sağlamayı ve Sürdürülebilir Kalkınma Amaçlarına (SKA) ulaşılmasını desteklemeyi hedefler.
+
+Bu GitHub deposu, katılımcılar için hazırlanan dersleri ve materyalleri bir araya getirerek kapsamlı, uygulamalı bir teknik eğitim sunar. Bu kitap, öğrenmeyi kolaylaştırmayı ve açık kaynaklı yazılımlar ve mekânsal verilerle çalışmak için kullanılan araçları, teknikleri ve alternatif yöntemleri öğrenmek isteyen herkese yol göstermeyi amaçlar.
+
+FTL Brasil, açık kaynak ağları olarak bilinen topluluklar da dâhil olmak üzere çeşitli toplulukları güçlendirmeyi de amaçlar. Böylece bu toplulukların dijital ekonomiye olumlu etkilerini sürdürmelerini ve inşaat, kent planlaması ve halk sağlığı gibi alanlara katkıda bulunmaya devam etmelerini destekler.
+
+## Kurs
+
+Bu dijital kitap, üç ay boyunca işlenen derslerin materyallerini içerir. Kurs, [Genel Bilgiler](course-info/general-info.md) sayfasında sıralanan 3 ana modülden oluşur. Kursun temel dili **Python**’dır. Ayrıca **R** dilindeki araçlardan yararlanır ve *Google Earth Engine* platformunda **JavaScript** kullanırız.
+
+Sitede gezinmek için üst menüyü kullanabilirsiniz:
+
+- **Kurs**: Genel bilgiler, önerilen okumalar ve mekânsal verilerle çalışmak için ortam kurulumu.
+- **CBS ve Uzaktan Algılama**: Python ile temel CBS uygulamaları ve Uzaktan Algılama (UA). Uydu verilerine ortak bir yöntemle erişmek için STAC kataloğu, koordinat sistemleri, coğrafi koordinat dönüşümleri, mekânsal işlemler ve enterpolasyon.
+- **Makine öğrenmesi ve derin öğrenme**: Makine öğrenmesi ve derin öğrenmenin Yer gözlemindeki uygulamalarına yönelik materyaller ve alıştırmalar, ayrıca bilgisayarlı görü etkinlikleri.
+- **Konuklar**: Eğitim boyunca mekânsal veri uzmanı konuklarımızın sunduğu tüm materyalleri paylaştığımız sayfa.
+- **Bitirme Projeleri**: FTL Brasil öğrencilerinin program boyunca geliştirdiği tüm projeler.
+- **Mekânsal Veri Sağlayıcıları**: Çok çeşitli uygulamalar için farklı türlerde mekânsal verileri nereden edinebileceğinizi gösteren liste. Listeyi programın öğrencileri ve konukları birlikte hazırladı.
+
+## Projeler
+
+Öğrenciler, eğitim boyunca Brezilya’nın mekânsal teknoloji ekosistemine katkı sağlayan birer bitirme projesi geliştirdi. Aşağıda projelerden bir seçki var. Tüm projeleri [Bitirme Projeleri](capstone_projects/index.qmd) sayfasında görebilirsiniz!
+
+::: {#projects-teaser}
+:::
+
+## Nasıl kullanılır?
+
+Bu GitHub deposu, mekânsal veri bilimini öğrenmeniz için hazırlandı. Tüm etkinlikler kolayca çalıştırabileceğiniz **Jupyter notebook’ları (ipynb)** olarak sunuluyor. Bu nedenle depoyu kendi bilgisayarınıza klonlamanızı öneririz.
+
+Başlamak için [ortam kurulumu](course-info/setup.md) sayfasına gidin. Orada depoyu nasıl klonlayacağınızı ve mekânsal verilerle çalışmak için gereken tüm Python kütüphanelerini nasıl kuracağınızı öğrenebilirsiniz.
+
+Dizüstü bilgisayarınız yeterince güçlü değilse tüm notebook’larımızı *Google Colab*’da kolayca açabilirsiniz. Böylece bilgisayarınızın kapasitesi öğrenmenize engel olmaz.
+
+::: {.callout-note appearance="simple"}
+Dersler ilk olarak Portekizce yazıldı. Bu Türkçe sürümde kod olduğu gibi korunduğu için bazı değişken adları ve grafik etiketleri Portekizce kaldı.
+:::
+
+## Teşekkür
+
+[UNDP - IICPSD](https://www.undp.org/policy-centre/istanbul) ve [SDG AI Lab](https://sdgailab.org/), Future Tech Leaders Brasil programını [UNDP Brezilya](https://www.undp.org/pt/brazil) ortaklığıyla ve [Brezilya Uzay Ajansı (AEB)](https://www.gov.br/aeb/pt-br) desteğiyle yürütüyor. Program, yeni nesil iş alanlarına öncülük edebilecek ve sürekli değişen mekânsal teknoloji sektörünün ihtiyaçlarını karşılayabilecek nitelikli genç profesyoneller yetiştirmeyi amaçlıyor.
+
+
+::: {.callout-tip appearance="simple"}
+Çalışma ortamınızı yapılandırmak için [Kurulum](course-info/setup.md) sayfasıyla başlayın.
+:::
+
+::: {.logo-bottom}
+![Programın ortak kurumları](assets/logos/union_logo.png){alt="AEB, UNDP, IICPSD, SDG AI Lab ve Future Tech Leaders logoları"}
+:::

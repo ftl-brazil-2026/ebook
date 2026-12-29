@@ -1,0 +1,29 @@
+---
+title: "Mekânsal Veri Sağlayıcıları"
+subtitle: "İhtiyacımız olan verileri nerede bulabiliriz?"
+resources:
+  - data/provedores.json
+  - data/temas_provedores_bubble.html
+  - data/temas_provedores_bubble.css
+  - data/temas_provedores_bubble.js
+---
+
+Bir problemi çözmek için gereken bilgiyi nereden edinebileceğinizi merak ediyorsanız, mekânsal veri sağlayıcılarını bir araya getiren bu derleme işinize yarayabilir! FTL Brasil, her veri türünü nerede bulabileceğinizi göstermek için bu listeyi öğrencilerle birlikte hazırladı. Program boyunca bu kaynaklardan bazılarını inceledik. Derlemenin amacı, veri kaynaklarına erişimi kolaylaştırmak.
+
+```{=html}
+<iframe id="geoFrame" src="data/temas_provedores_bubble.html" style="width:100%; border:0; display:block; min-height:600px;" scrolling="no" title="Mekânsal veri sağlayıcıları"></iframe>
+<script>
+window.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "geo-resize") {
+    var f = document.getElementById("geoFrame");
+    if (f) f.style.height = e.data.height + "px";
+  }
+});
+</script>
+```
+
+::: {.callout-tip appearance="simple"}
+## Bir veri sağlayıcısı eklemek ister misiniz?
+
+Bu diyagramın verileri [`data/provedores.json`](data/provedores.json) dosyasında yer alıyor. Her öğrenci bu dosyayı düzenleyebilir. Adım adım ilerlemek için [Nasıl Katkı Verilir](how-to-contribute.md) kılavuzuna göz atın.
+:::

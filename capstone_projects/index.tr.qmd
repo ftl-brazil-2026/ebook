@@ -1,0 +1,21 @@
+---
+title: "Bitirme Projeleri"
+description: "Space Tech Bootcamp 2026 kapsamında geliştirilen bitirme projelerinin derlemesi."
+listing:
+  id: capstone-listing
+  contents: projects.yml
+  template: _project-card.ejs
+  sort: "title"
+  categories: true
+  filter-ui: true
+  sort-ui: false
+  page-size: 1000   # no pagination: all projects live in one carousel
+toc: false
+---
+
+Future Tech Leaders’ın "Space Tech Bootcamp" programında öğrenciler, mekânsal teknoloji sektörü için etki yaratan bitirme projeleri geliştirdi. Bu sayfa, 2026’da geliştirilen bitirme projelerini bir araya getiriyor ve bu projelere rehberlik ediyor. Projeyi yeni bir sekmede açmak için kartına tıklayın.
+
+Tüm projeler *açık kaynaklıdır* ve kendi bilgisayarınızda yeniden üretilebilir. Proje sitelerinin çoğu Portekizcedir. FTL Brasil, kaliteyi gözetir ve Brezilya’nın mekânsal teknoloji ekosistemine katkıda bulunmak için çalışır.
+
+::: {#capstone-listing}
+:::
