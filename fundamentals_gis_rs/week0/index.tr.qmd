@@ -1,0 +1,68 @@
+---
+title: "Mekânsal teknoloji ekosistemi"
+subtitle: "Fiziksel mekânı nasıl temsil ederiz?"
+author: "Emanuel Goulart"
+date: today
+---
+
+Oturumun slaytlarında ele aldığımız çerçeveden yola çıkarak Brezilya’daki ve dünyadaki mekânsal teknoloji ekosistemlerinin veri sağlayıcılarını listelememiz gerekiyor.
+
+Bu ilk bölümde mekânsal veri ekosistemine genel bir bakış atıyoruz. Günlük hayatta karşılaştığımız sorunları incelemek için önce hangi veri hizmetlerinin ele aldığımız soruna en uygun olduğunu ve çözüm için hangi veri türlerine ihtiyaç duyduğumuzu anlamamız gerekiyor.
+
+Devam etmeden önce, çalışma ortamınızı henüz kurmadıysanız [Komut Satırı Araçları](../../course-info/cli-utils.md) sayfasına göz atın.
+
+## Referans sistemimiz nedir? Her nokta için bağlam gerekir mi?
+
+`(-27, -48)` gibi bir koordinat tek başına bir anlam taşımaz. Birimin derece mi metre mi olduğunu ve noktanın hangi koordinat sisteminde tanımlandığını bilmemiz gerekir. Bir adım daha ileri gidelim: Hangi elipsoidi kullanıyoruz?
+
+### Bu konu neden önemli?
+
+- Yeryüzündeki nesnelerin konumunu nasıl belirleriz?
+- Bir eksenin başlangıç noktasını nereye koyarız?
+- Kuzeyi ve güneyi ne belirler?
+
+::: {.callout-tip appearance="simple"}
+"10" birim olmadan nasıl bir anlam taşımıyorsa (10 metre mi? 10 real mi? 10 derece mi?), bir koordinat da **Koordinat Referans Sistemi** (KRS) olmadan bir anlam taşımaz. Bu bağlam, gösterimde kullanılan başlangıç noktasını, birimi ve Dünya modelini belirler.
+:::
+
+## Dünya kusursuz bir küre değildir
+
+![Dünya gezegeninin en son Artemis görevi olan Artemis II sırasında çekilmiş yakın tarihli bir görüntüsü. Kaynak: Artemis II. NASA. 02.04.2026.](../week1/images/artemis2.jpg){fig-align="center"}
+
+Koordinat Referans Sistemi (KRS), Coğrafi Bilgi Sistemleri (CBS) araçlarındaki grafik gösterimlerin Dünya üzerinde nasıl konumlandırılacağını belirler. Dünya’nın kusursuz bir küre olduğunu varsayarsak bir noktayı, kürenin yüzeyine değen bir vektörün ucu olarak tanımlayabiliriz.
+
+
+
+## Ortak ilgi alanlarımız neler?
+
+Derse geçmeden önce FTL topluluğu olarak kendimizi biraz daha yakından tanıyalım. Herkese yönelttiğimiz ilk ankette, mekânsal veriye dönüştürerek topluluğumuza ilk bakışı atmamızı sağlayacak bilgiler var.
+
+Ortak ilgi alanlarımızın özeti şöyle:
+
+| Konu | Oy sayısı |
+|---|---|
+| Uydular / yörünge planlaması | 24 |
+| İklim değişikliği | 21 |
+| Yangınlar / ormansızlaşma / kuraklıklar | 17 |
+| Dronlar ve insansız hava araçları (İHA) | 17 |
+| Oşinografi | 11 |
+| Dijital tarım | 11 |
+| Ormanlar | 10 |
+| 3B ve nokta bulutları | 9 |
+| Ekoloji | 8 |
+| Peyzaj ekolojisi | 8 |
+| Hidroloji | 7 |
+| Hareketlilik ve ulaşım | 7 |
+| İnsani yardım için haritalama | 6 |
+| Taşkınlar | 6 |
+| Hava kalitesi | 6 |
+| Dijital ikizler | 5 |
+| Isı adaları ve kent planlaması | 4 |
+| Kamu güvenliği | 1 |
+| Arkeolojik miras | 1 |
+
+## Her konu için veriyi nerede bulabilirsiniz?
+
+Bu ana konuların her biri için, projelerimizde ve günlük sorunları ele alırken yaptığımız veri analizlerinde işimize yarayabilecek bazı veri sağlayıcılarını belirledik. Bu kaynakları incelemek için sağlayıcılar sayfasını ziyaret edin. İlgili bağlantıları doğrudan sitemize ekleyerek katkıda bulunabilirsiniz.
+
+➡️ [**Mekânsal Veri Sağlayıcıları**](../../course-info/provedores.qmd): şemanın tamamı

@@ -1,11 +1,12 @@
 project:
   type: website
-  # Translations (*.en.qmd, *.en.ipynb, ...) are rendered by scripts/babel.py, not here.
+  # Translations (*.en.qmd, *.tr.ipynb, ...) are rendered by scripts/babel.py, not here.
   render:
     - "**/*.qmd"
     - "**/*.md"
     - "**/*.ipynb"
     - "!**/*.en.*"
+    - "!**/*.tr.*"
     - "!i18n/"
     - "!scripts/"
 
@@ -33,11 +34,15 @@ website:
       - text: "Provedores Geoespaciais"
         href: course-info/provedores.qmd
     right:
-      # Language switcher: _includes/lang-switch.html points it at this page's other-language version.
+      # Language switcher: _includes/lang-switch.html points each item at this page's version in that language.
       - text: "EN"
         icon: translate
         href: https://ftl-brazil-2026.github.io/ebook/en/
         aria-label: "Read in English"
+      - text: "TR"
+        icon: translate
+        href: https://ftl-brazil-2026.github.io/ebook/tr/
+        aria-label: "Türkçe oku"
       - icon: github
         href: https://github.com/ftl-brazil-2026/ebook
 
@@ -102,14 +107,20 @@ website:
 
 lang: pt
 
+# Corrections to Quarto's own Turkish interface texts (no plural after a number in Turkish).
+language:
+  tr:
+    search-matching-documents-text: "eşleşen belge"
+    listing-page-filter: "Filtrele"
+
 # Multilingual build (babelquarto-style, see scripts/babel.py).
-# Portuguese is rendered to _site/, English to _site/en/.
+# Portuguese is rendered to _site/, English to _site/en/, Turkish to _site/tr/.
 # A translation sits next to its original: setup.md -> setup.en.md, dem.ipynb -> dem.en.ipynb.
-# `translations` gives the English text for the labels above (navbar, sidebar, footer):
-# any string under `website:` that matches a key on the left is replaced in the English site.
+# `translations` gives the text of the labels above (navbar, sidebar, footer) in each language:
+# any string under `website:` that matches a key on the left is replaced in that language's site.
 babelquarto:
   mainlanguage: pt
-  languages: [en]
+  languages: [en, tr]
   translations:
     en:
       "Curso": "Course"
@@ -128,6 +139,25 @@ babelquarto:
       "EN": "PT"
       "Read in English": "Ler em português"
       "https://ftl-brazil-2026.github.io/ebook/en/": "https://ftl-brazil-2026.github.io/ebook/"
+    tr:
+      "Curso": "Kurs"
+      "GIS & Sensoriamento Remoto": "CBS ve Uzaktan Algılama"
+      "Convidados": "Konuklar"
+      "Capstone Projects": "Bitirme Projeleri"
+      "Provedores Geoespaciais": "Veri Sağlayıcıları"
+      "Week 0 — Ecossistema geoespacial": "0. Hafta: Mekânsal teknoloji ekosistemi"
+      "Week 1 — Fundamentos em GIS": "1. Hafta: CBS temelleri"
+      "Week 2 — Fundamentos em Sensoriamento Remoto": "2. Hafta: Uzaktan algılama temelleri"
+      "Week 3 — Análises Espaciais Complexas": "3. Hafta: İleri mekânsal analiz"
+      "Week 4 — Séries Temporais": "4. Hafta: Zaman serileri"
+      "Fundamentos em Machine Learning": "Makine öğrenmesi temelleri"
+      "Fundamentos em Deep Learning": "Derin öğrenme temelleri"
+      "SpaceTech Bootcamp · Build by Emanuel Goulart": "SpaceTech Bootcamp · Geliştiren: Emanuel Goulart"
+      "Built with Quarto": "Quarto ile hazırlandı"
+      # language switcher: points back to Portuguese
+      "TR": "PT"
+      "Türkçe oku": "Ler em português"
+      "https://ftl-brazil-2026.github.io/ebook/tr/": "https://ftl-brazil-2026.github.io/ebook/"
 
 format:
   html:

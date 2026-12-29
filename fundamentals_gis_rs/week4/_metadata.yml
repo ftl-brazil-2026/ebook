@@ -1,0 +1,7 @@
+# RequireJS (added by Quarto) randomly stops the Bokeh/hvPlot charts in this folder from
+# loading. No page here needs it, so hide it before the charts load.
+format:
+  html:
+    include-in-header:
+      - text: |
+          <script>window.requirejs = window.require = window.define = undefined;</script>

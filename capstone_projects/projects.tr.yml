@@ -1,0 +1,253 @@
+# ../../capstone_projects/projects.yml dosyasının Türkçe kopyası (Portekizce dosya esas alınır).
+# Her proje için bir kayıt bulunur. Bitirme Projeleri sayfasındaki kartlar bu dosyadan oluşturulur.
+#   site:  projenin herkese açık URL'si (GitHub Pages, Cloudflare, Vercel...). Kartta canlı önizleme gösterilir.
+#   repo:  kod deposunun URL'si (isteğe bağlı).
+#   image: capstone_projects/images/ dizinindeki isteğe bağlı ekran görüntüsü — canlı önizlemenin yerini alır.
+# site alanı boşsa kartta kod deposuna bağlantı veren bir "Kod deposu" bölümü gösterilir.
+#
+# categories: YALNIZCA aşağıdaki adları kullanın (Portekizce listedeki adların Türkçe karşılıkları).
+#   Önce 1–2 konu, ardından 1–3 teknik.
+#   Konular:   Tarım · İklim ve Aşırı Olaylar · Uzay ve Astronomi · Isı Adaları ·
+#              Hava Kalitesi · Orman Yangınları · Riskler ve Afetler · Mekân ve Toplum ·
+#              Kentsel Planlama ve Ulaşım · Arazi Kullanımı ve Arazi Örtüsü
+#   Teknikler: Mekânsal Analiz · Derin Öğrenme · Üretken Yapay Zekâ · Makine Öğrenmesi ·
+#              Uzaktan Algılama · Zaman Serileri · Hikâye Anlatımı · Uygulamalı Rehber · Web CBS
+
+- title: "Taquari Nehri taşkınları"
+  author: "Isadora Beckmann"
+  description: "ANA verileri ve IMERG uydu yağış verileriyle Taquari Nehri’nin su seviyesinin kısa vadeli tahmini (Muçum ve Encantado)."
+  categories: [Riskler ve Afetler, Uzaktan Algılama, Zaman Serileri]
+  site: "https://ftl-capstone.beckmannisadora.workers.dev/"
+  repo: "https://github.com/isabeckmann/ftl-capstone"
+
+- title: "GeoDetective Brasil"
+  author: "Luiz Augusto de Almeida"
+  description: "MapBiomas verilerinden yararlanarak gerçek Sentinel-2 görüntü çiftlerinde doğal bitki örtüsündeki değişimleri tahmin etmeye yönelik etkileşimli bir oyun."
+  categories: [Arazi Kullanımı ve Arazi Örtüsü, Uzaktan Algılama, Web CBS]
+  site: "https://1luizaugusto.github.io/GeoDetective-Brasil/"
+  repo: "https://github.com/1luizaugusto/GeoDetective-Brasil"
+
+- title: "Chapada das Mesas Millî Parkı’nda yanmış alan (2024)"
+  author: "Fernanda Carine Soares Mendes"
+  description: "Chapada das Mesas Millî Parkı’nda (Maranhão) 2024 yılında yanmış alanlar Sentinel-2, NBR/dNBR ve Google Earth Engine kullanılarak aylık olarak haritalandı. Sonuçlar MapBiomas Fogo verileriyle doğrulandı."
+  categories: [Orman Yangınları, Uzaktan Algılama, Zaman Serileri]
+  site: "https://passagens-alt.github.io/area-queimada-chapada-mesas/"
+  repo: "https://github.com/passagens-alt/area-queimada-chapada-mesas"
+
+- title: "2026’da Brezilya’da yaşanan aşırı olaylar"
+  author: "Grup projesi. Ekip üyelerini projenin GitHub sayfasında görebilirsiniz."
+  description: "2026 El Niño olayını, Pasifik’teki sıcaklık anomalileri (NOAA OISST) ve Brezilya genelinde haritalanan aşırı olaylar üzerinden anlatan bir çalışma."
+  categories: [İklim ve Aşırı Olaylar, Hikâye Anlatımı, Web CBS]
+  site: "https://luizhenrque.github.io/CAPSTONE-FTL-BRASIL/"
+  repo: "https://github.com/luizhenrque/CAPSTONE-FTL-BRASIL"
+
+- title: "GeoPass — Yörünge istihbaratı"
+  author: "Luiz Gustavo de Barros e Silva Santos"
+  description: "CelesTrak verileriyle uyduların bir konumun üzerinden ne zaman geçeceğini hesaplayan, canlı takip ve ESP32 entegrasyonu sunan bir uydu geçişi haritalama uygulaması."
+  categories: [Uzay ve Astronomi, Web CBS]
+  site: "https://ftl-brasil-capstone-tcc-geo-pass.vercel.app/"
+
+- title: "Mekânsal RAG - São Paulo atlası"
+  author: "Caio Henrique"
+  description: "Haritada çizdiğiniz bölge için São Paulo’nun kamu güvenliği verilerini (Infosiga, SSP ve haberler) sorgulamanızı sağlayan, Gemini destekli sohbet özelliğine sahip bir Streamlit uygulaması."
+  categories: [Mekân ve Toplum, Üretken Yapay Zekâ, Web CBS]
+  repo: "https://github.com/caiochf/FTL_map_chat"
+  site: "https://atlas-sp-chat.streamlit.app/"
+
+- title: "Otobüs telemetrisi: gözlemlenen düşük hızlar"
+  author: "Lilian Retori"
+  description: "Otobüs telemetri kayıtlarını inceleyerek düşük hızların tekrarlandığı bölgeleri ve zaman dilimlerini belirleyen, verilerin kapsamını ve sınırlılıklarını raporlayan bir mekânsal veri işleme akışı."
+  categories: [Kentsel Planlama ve Ulaşım, Mekânsal Analiz]
+  repo: "https://github.com/lilian-retori/telemetria"
+
+- title: "MoonAI - Ay kraterlerini keşfetmek"
+  author: "Julli "
+  description: "Bilimsel temellere dayanan etkileşimli bir Ay keşif platformu. Gerçek NASA/USGS verileriyle oluşturulan bu “Ay için Google Earth”, yerel ortamda eğitilmiş ve tarayıcınızda çalışan bir derin öğrenme modeliyle kraterleri tespit ediyor."
+  categories: [Uzay ve Astronomi, Derin Öğrenme, Web CBS]
+  repo: "https://github.com/jjullimayanne/moonIA"
+  site: "https://jjullimayanne.github.io/moonIA/"
+
+- title: "SuscetiRMR: rastgele orman (random forest) ve XGBoost ile heyelan duyarlılığı modelleme, SHAP ile yorumlama ve görselleştirme"
+  author: "Clara Cavalcante de Silva"
+  description: "Proje, mekânsal veriler ve denetimli makine öğrenmesi teknikleriyle Recife ve Jaboatão dos Guararapes belediyeleri için heyelan duyarlılığı modelleri geliştiriyor ve karşılaştırıyor."
+  categories: [Riskler ve Afetler, Makine Öğrenmesi, Web CBS]
+  repo: "https://github.com/clar1x/suscetirmr"
+  site: "https://clar1x.github.io/suscetirmr/mapa/"
+
+- title: "CBERS-4A/WPM ve Sentinel-2 görüntüleriyle mekânsal veri işleme"
+  author: "Danilo Roberto Fioramonte"
+  description: "CBERS-4 görüntülerine atmosferik düzeltme uygulamayı, derin öğrenme (DL) modelleriyle bulutları filtrelemeyi ve bulutlardan etkilenen pikselleri Sentinel-2 görüntülerindeki karşılıklarıyla değiştirmeyi gösteren uygulamalı bir rehber."
+  categories: [Uzaktan Algılama, Derin Öğrenme, Uygulamalı Rehber]
+  repo: "https://github.com/danfioramonte/geoprocessamento-cbers4a"
+  site: "https://danfioramonte.github.io/geoprocessamento-cbers4a/"
+
+- title: "GeoUrban RS"
+  author: "Eduardo Neves de Souza"
+  description: "Kentsel yayılma, 1985 ile 2025 arasında Rio Grande do Sul’da kentsel alanlar dışındaki arazi örtüsünü nasıl değiştirdi?"
+  categories: [Kentsel Planlama ve Ulaşım, Arazi Kullanımı ve Arazi Örtüsü, Mekânsal Analiz, Zaman Serileri]
+  repo: "https://github.com/eduardo-souza-1/GeoUrbanRS"
+  site: "https://eduardo-souza-1.github.io/GeoUrbanRS/"
+
+- title: "Salvador sakinlerinin en yakın birinci basamak sağlık birimine (UBS veya USF) uzaklığı"
+  author: "Emanuel Brito"
+  description: "Çalışma, OpenStreetMap yaya ağı üzerinde modellenen güzergâhları kullanarak Salvador sakinlerinin en yakın Birinci Basamak Sağlık Birimine (UBS) veya Aile Sağlığı Birimine (USF) uzaklığını tahmin ediyor. Analiz, Centro/Brotas’ta pilot çalışma olarak başladı ve Salvador’un on bölge yönetimini (Prefeituras-Bairro) kapsayacak şekilde genişletildi."
+  categories: [Mekân ve Toplum, Mekânsal Analiz, Web CBS]
+  repo: "https://github.com/Emanuelbrit96/ftl-projeto-final"
+  site: "https://emanuelbrit96.github.io/ftl-projeto-final/mapa/"
+
+- title: "Sentinel-2 ve rastgele orman (random forest) ile çölleşme alanlarının haritalanması"
+  author: "Franqueline Monback Noschang"
+  description: "Miracatu-Taquari Otto havzasında (kod 682636, Rio Grande do Sul’un güneybatısında Manoel Viana ile São Francisco de Assis arasında) 2025 yılında mevcut olan kumlaşma alanlarının (areais) haritalanması."
+  categories: [Arazi Kullanımı ve Arazi Örtüsü, Uzaktan Algılama, Makine Öğrenmesi]
+  repo: "https://github.com/Franquinoschang/arenizacao-pampa"
+  site: "https://franquinoschang.github.io/arenizacao-pampa/"
+
+- title: "Brezilya iklim atlası"
+  author: "Gabriel Henrique Angelo"
+  description: "Brezilya’daki Köppen-Geiger iklim sınıflarının farklı dönemlerdeki mekânsal dağılımını inceleyip karşılaştırabileceğiniz etkileşimli bir Web CBS uygulaması."
+  categories: [İklim ve Aşırı Olaylar, Zaman Serileri, Web CBS]
+  repo: "https://github.com/ghangelo/Atlas-Climatico-do-Brasil"
+  site: "https://ghangelo.github.io/Atlas-Climatico-do-Brasil/"
+
+- title: "Porto Velho’da 48 saatlik PM2.5 tahmini"
+  author: "Giullia de Souza Santos"
+  description: "Her kurak mevsimde (temmuzdan ekime kadar) yangın dumanı, Brezilya Amazonları’ndaki Porto Velho’nun havasını kaplıyor. Proje, kentte düşük maliyetli sensörlerin kurulu olduğu noktalarda önümüzdeki 48 saatin saatlik PM2.5 eğrisini belirsizlik bandıyla birlikte tahmin eden bir sinir ağı geliştiriyor ve test ediyor"
+  categories: [Hava Kalitesi, Orman Yangınları, Derin Öğrenme, Zaman Serileri]
+  repo: "https://github.com/giujjia/pm25-forecast-pvh"
+  site: "https://giujjia.github.io/pm25-forecast-pvh/"
+
+- title: "Yeşil kent kimin için? Goiânia’nın sayım bölgelerinde ısı, bitki örtüsü ve gelir"
+  author: "Hannah Grecco Moraes"
+  description: "Goiânia, Brezilya’nın ağaç örtüsü en yoğun eyalet başkentlerinden biri. 2022 nüfus sayımına göre kent sakinlerinin %89.6’sı kaldırımlarında ağaç bulunan bölgelerde yaşıyor. Proje, uydu verilerini (NDVI ve Landsat’ın termal bandı) 2022 nüfus sayımının sayım bölgesi düzeyindeki gelir verileriyle birleştirerek bitki örtüsü ile ısının eşitsiz dağılımını ve aralarındaki ilişkiyi inceliyor."
+  categories: [Isı Adaları, Mekân ve Toplum, Uzaktan Algılama, Mekânsal Analiz]
+  repo: "https://github.com/HannahGrecco/goiania-thermal-justice"
+  site: "https://hannahgrecco.github.io/goiania-thermal-justice/"
+
+- title: "Porto Alegre’de taşkın alanlarının haritalanması"
+  author: "Helena de Oliveira Valanera"
+  description: "Bu makine öğrenmesi modeli, arazi, drenaj ve yol ağı özniteliklerinden yararlanarak yağış senaryolarında Porto Alegre’de yaya, otobüs ve otomobil ulaşımının ne ölçüde azaldığını tahmin ediyor. Senaryolardaki 24 saatlik toplam yağış, belgelenmiş yol kapanmalarıyla ilişkilendirilen en düşük değer ile 45 mm arasında değişiyor. 45 mm, hidrolojik bir eşik olmayıp çalışma kapsamının üst sınırını belirliyor. Güncel veriler elde edildiğinde model yeniden eğitilebiliyor."
+  categories: [Riskler ve Afetler, Kentsel Planlama ve Ulaşım, Makine Öğrenmesi, Mekânsal Analiz]
+  repo: "https://github.com/helenavalanera/flooding-mapping-capstone"
+  site: "https://flooding-mapping-capstone.pages.dev/inicio/"
+
+- title: "QBilings - São Bernardo do Campo’da su kaynaklarının mekânsal olarak izlenmesi ve çevre devriyelerinin kuantum optimizasyonu"
+  author: "João Henrique Pereira da Penha"
+  description: "São Bernardo do Campo’da (SP) Billings Baraj Gölü çevresindeki pós-balsa bölgesinde çevresel izleme ve devriye faaliyetlerini destekleyen bir sistem. Proje, denetim ekiplerinin ve çevre koruma görevlilerinin çevresel bozulmanın yoğunlaştığı noktaları belirlemesine ve kara güzergâhlarını planlamasına yardımcı olan, uçtan uca tekrarlanabilir ve denetlenebilir bir veri işleme akışı sunuyor."
+  categories: [Arazi Kullanımı ve Arazi Örtüsü, Derin Öğrenme, Mekânsal Analiz]
+  repo: "https://github.com/joaohppenha/qbillings"
+  site: "https://joaohppenha.github.io/qbillings/"
+
+
+- title: "MWHceara"
+  author: "Kevin Cordeiro Ferrer"
+  description: "Herkese açık uydu verileriyle deniz ısı dalgalarını (MHW) tespit eden, özelliklerini belirleyen ve klorofil-a’nın bu olaylara verdiği tepkiyi değerlendiren bir Python paketi. Örnek çalışma, Ceará kıyılarını üç kesime (batı, orta ve doğu) ayırarak inceliyor."
+  categories: [İklim ve Aşırı Olaylar, Uzaktan Algılama, Zaman Serileri]
+  repo: "https://github.com/kevinoodlee/mhwceara"
+  site: "https://kevinoodlee.github.io/mhwceara/"
+
+- title: "Niterói’de değişim ve yeni yapı tespiti"
+  author: "Laíne Reis de Moura"
+  description: "Aynı alanın farklı tarihlerde çekilmiş iki uydu görüntüsünü karşılaştırarak yeni binaların tespit edilmesi."
+  categories: [Kentsel Planlama ve Ulaşım, Arazi Kullanımı ve Arazi Örtüsü, Derin Öğrenme, Uzaktan Algılama]
+  repo: "https://github.com/lainermoura/deteccao-mudancas-construcoes"
+  site: "https://lainermoura.github.io/deteccao-mudancas-construcoes/"
+
+- title: "Sampa Ar — Akıllı hava kalitesi izleme"
+  author: "Nathália C. Melo de Farias"
+  description: "São Paulo eyaletinde hava kalitesini (PM2.5 ve PM10) akıllı yöntemlerle izleyen sistem, GNSS ile uzaktan algılama (RBMC/IBGE), operasyonel meteoroloji ve hibrit sinir ağları (CNN-LSTM) kullanarak 645 belediyenin tamamı için saatlik tahminler üretiyor."
+  categories: [Hava Kalitesi, Derin Öğrenme, Zaman Serileri]
+  repo: "https://github.com/nathaliafariasdev/qualidadedoar"
+  site: "https://nathaliafariasdev.github.io/qualidadedoar/"
+
+- title: "AquaClima"
+  author: "Randerson Souza de Sá"
+  description: "AquaClima, merkez pivot sistemleriyle sulanan tarım arazilerinin zaman içindeki değişimini izlemeye yönelik bir mekânsal istihbarat platformu."
+  categories: [Tarım, Uzaktan Algılama, Zaman Serileri, Web CBS]
+  repo: "https://github.com/Altaeir-13/FTL-Final-Project"
+  site: "https://altaeir-13.github.io/FTL-Final-Project/?from=2022-01&to=2024-12&region=paracatu-mg&pivot=8087&a=2022-03&b=2024-12&indice=ndvi&section=investigacao&package=7a072a6e29688039b5b775663262ecf6338b35c41386264e75ee789f93068a4d#territorio"
+
+- title: "Yok etmeden genişlemek"
+  author: "Sabrina Lisboa"
+  description: "Caatinga’nın haritalarını oluşturmak ve mera bozulmasından etkilenen alanları belirlemek için arazi kullanımı ve arazi örtüsü verilerinin, bölge sınırlarının ve yükselti verilerinin bir araya getirilmesi."
+  categories: [Arazi Kullanımı ve Arazi Örtüsü, Tarım, Uzaktan Algılama, Zaman Serileri]
+  repo: "https://github.com/SabrinaScientist/ftl_capstone_restaura_caatinga"
+  site: "https://sabrinascientist.github.io/ftl_capstone_restaura_caatinga/"
+
+- title: "Sobral’ın (CE) ısı adaları web haritası"
+  author: "Samyle de Souza Araújo"
+  description: "Sobral’ın (Ceará) yıl boyunca kara yüzey sıcaklığını gösteren etkileşimli web haritası."
+  categories: [Isı Adaları, Uzaktan Algılama, Web CBS]
+  repo: "https://github.com/samylesousa/mapa-web-ilhas-calor/tree/master"
+  site: "https://samylesousa.github.io/mapa-web-ilhas-calor/mapa/"
+
+- title: "São Caetano do Sul’da ısı adalarının izlenmesi"
+  author: "Victoria Calderón"
+  description: "Yer gözlemi ve makine öğrenmesiyle kentsel ısı adalarının (UHI) ve bitki örtüsünün izlenmesi ve tahmine dayalı modellenmesi."
+  categories: [Isı Adaları, Kentsel Planlama ve Ulaşım, Uzaktan Algılama, Makine Öğrenmesi]
+  repo: "https://github.com/vick-vx/Project-Future-Tech-Leaders"
+  site: "https://vick-vx.github.io/Project-Future-Tech-Leaders/"
+
+- title: "Pikselden yörüngeye: Amazon’da arazi örtüsü yörüngelerinin sınıflandırılmasında mekânsal bağlam ve CMAP"
+  author: "Vinicius D'Lucas Bezerra"
+  description: "Arazi örtüsü yörüngesi olarak da adlandırılan, arazi örtüsü sınıflarının zaman içindeki dizilimi genellikle sınıflandırma sonrası karşılaştırmayla elde edilir. Her görüntü ayrı ayrı sınıflandırılır ve sonuçlar üst üste dizilir. Reis ve arkadaşlarının (2020) önerdiği bileşik maksimum sonsal olasılık (CMAP) sınıflandırıcısı yörüngeyi bir bütün olarak sınıflandırır. Her tarihe ait koşullu olasılıklarla yörüngenin önsel olasılığının çarpımını en büyük yapan sınıf dizisini seçer."
+  categories: [Arazi Kullanımı ve Arazi Örtüsü, Uzaktan Algılama, Makine Öğrenmesi, Zaman Serileri, Uygulamalı Rehber]
+  repo: "https://github.com/vdlucas-queiroz/CMAP_FTL"
+  site: "https://vdlucas-queiroz.github.io/CMAP_FTL/apresentacao/"
+
+
+- title: "2026’da Brezilya’da El Niño"
+  author: "Grup projesi. Ekip üyelerini proje sayfasında görebilirsiniz."
+  description: "Bu çalışma, 2026’da Brezilya’da yaşanan ve güçlü El Niño olayıyla bağlantılı olabilecek aşırı olayların bazı etkilerini ele alıyor. Anlatı, ekibin diğer üyelerinin hazırladığı ilk bölümün devamı."
+  categories: [İklim ve Aşırı Olaylar, Hikâye Anlatımı]
+  repo: "https://github.com/ramosrodrigo-r/FTLprojeto"
+  site:
+
+- title: "Minas Gerais’in arkeolojik alanları"
+  author: "Melissa Raymundo"
+  description: "Minas Gerais’teki arkeolojik alanları filtrelemenize ve bu alanların yükseltiyle olan korelasyonlarını incelemenize olanak tanıyan bir Web CBS uygulaması."
+  categories: [Mekân ve Toplum, Mekânsal Analiz, Web CBS]
+  repo: "https://github.com/melissafraym/registro-formal-sitios-arqueologicos-mg"
+  site: "https://melissafraym.github.io/registro-formal-sitios-arqueologicos-mg/"
+
+
+- title: "Verimsizlik gibi görünen mesafe: São Paulo’da eğitim harcamalarının değerlendirilmesinde uydu verileri"
+  author: "Rosilanny Soares"
+  description: "Proje, nüfusları belediye sınırları içinde dağınık yerleştiği için öğrenci başına daha fazla harcama yapan belediyeleri verimsiz olarak sınıflandıran ilköğretim harcamalarına ilişkin verimlilik değerlendirmelerini inceliyor."
+  categories: [Mekân ve Toplum, Uzaktan Algılama, Mekânsal Analiz]
+  repo: "https://github.com/rosilanny-araujo/ftl-distancia-gasto-educacional"
+  site: "https://rosilanny-araujo.github.io/ftl-distancia-gasto-educacional/#"
+
+- title: "GeoFlood Alto Iguaçu - Curitiba"
+  author: "Kenimêdes Czarnik Kologe dos Santos"
+  description: "Palmital Nehri alt havzası ve Yukarı Iguaçu nehir yatağı için taşkın duyarlılığı tahmin modeli. Pinhais ve Colombo belediyeleriyle Curitiba’nın doğusunu kapsıyor (Curitiba Metropoliten Bölgesi - RMC)."
+  categories: [Riskler ve Afetler, Makine Öğrenmesi, Web CBS]
+  repo: "https://github.com/KeniSantos/GeoFlood-Alto-Iguacu"
+  site: "https://geoflood-alto-iguacu.vercel.app"
+
+- title: "GreenAccess-JP"
+  author: "Sophia de Carvalho Beltrao"
+  description: "Brezilya’nın João Pessoa kentindeki parklar ile rekreasyon merkezleri arasındaki mekânsal yakınlık."
+  categories: [Mekân ve Toplum, Mekânsal Analiz, Hikâye Anlatımı]
+  repo: "https://github.com/beltraosophia/GreenAccess-JP"
+  site: "https://beltraosophia.github.io/GreenAccess-JP/"
+
+- title: "Aedes üreme alanlarının tespiti"
+  author: "Rafael de Campos Fialhos"
+  description: "Çok yüksek çözünürlüklü drone görüntüleri ve derin öğrenme ile kapağı olmayan su depolarını belirleyerek olası üreme alanlarının tespit edilmesi."
+  categories: ["Halk Sağlığı","Derin Öğrenme", "Nesne Tespiti"]
+  repo: "https://github.com/FialhoTKL/aedes-breeding-detection"
+  site: "https://fialhotkl.github.io/aedes-breeding-detection/"
+
+- title: "StratoBSB - Stratosfer balonlarının iniş bölgeleri için olasılıksal tahmin."
+  author: "Liz Stella Cunha"
+  description: "ERA5 geçmiş iklim verileri, makine öğrenmesi ve yer doğrulama verileriyle stratosfer balonlarının yörüngelerinin ve iniş bölgelerinin olasılıksal olarak tahmin edilmesi."
+  categories: ["Makine Öğrenmesi","Uzay ve Astronomi","Yörünge"]
+  repo: "https://github.com/lizestrela/strato-bsb"
+  site: "https://lizestrela.github.io/strato-bsb/"
+
+- title: "Angola’da güneş ve rüzgârdan nerelerde elektrik üretilebilir?"
+  author: "Daniel Quitete"
+  description: "İklim verilerinin yeniden analiziyle Angola’nın güneş ve rüzgâr enerjisi potansiyelinin belirlenmesi"
+  categories: [Mekânsal Analiz, Yeşil Enerji, Zaman Serileri]
+  repo: "https://github.com/danielquiteque/angola-potencial-solar-eolico"
+  site: "https://danielquiteque.github.io/angola-potencial-solar-eolico/"

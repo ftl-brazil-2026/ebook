@@ -1,12 +1,13 @@
 <!--
-  PT <-> EN language switcher (shared by both sites).
-  The Portuguese site lives at the root, the English one under en/, with identical file names
-  (built by scripts/babel.py). The navbar item (see _quarto.yml) is found by its aria-label
+  PT / EN / TR language switcher (shared by all sites).
+  The Portuguese site lives at the root, the others under en/ and tr/, with identical file names
+  (built by scripts/babel.py). The navbar items (see _quarto.yml) are found by their aria-label
   (Quarto puts it on the icon, so we take the enclosing <a>), repointed at this page's counterpart
   using Quarto's <meta name="quarto:offset"> (path back to the site root), and moved into the
   navbar tools area, which stays visible at every width (the right-hand menu can be pushed out
   of view by long labels, or folded into the mobile menu).
   Works the same on GitHub Pages and on a local server.
+  To add a language: add its label and folder to TARGETS and an item in _quarto.yml.
 -->
 <style>
   .quarto-navbar-tools .lang-switch {
@@ -16,30 +17,42 @@
 </style>
 <script>
 (function () {
-  const marker = document.querySelector(
-    '[aria-label="Read in English"], [aria-label="Ler em português"]');
-  const link = marker && marker.closest("a");
+  // aria-label of the navbar item -> language and folder it leads to
+  const TARGETS = {
+    "Ler em português": ["pt", ""],
+    "Read in English": ["en", "en/"],
+    "Türkçe oku": ["tr", "tr/"]
+  };
   const offsetMeta = document.querySelector('meta[name="quarto:offset"]');
-  if (!link || !offsetMeta) return;
+  if (!offsetMeta) return;
 
-  const isEnglish = document.documentElement.lang.toLowerCase().startsWith("en");
-  // Absolute URL of this site's root (".../ebook/" or ".../ebook/en/").
+  // Absolute URL of this site's root (".../ebook/", ".../ebook/en/" or ".../ebook/tr/").
   const siteRoot = new URL(offsetMeta.content, window.location.href);
   let rel = window.location.href.slice(siteRoot.href.length);   // e.g. "course-info/setup.html#x"
   if (rel.startsWith("http")) rel = "";                          // unexpected layout: go to home
-  const otherRoot = new URL(isEnglish ? "../" : "en/", siteRoot);
-  link.href = otherRoot.href + rel;
-  link.removeAttribute("target");
-  link.setAttribute("hreflang", isEnglish ? "pt" : "en");
-  link.setAttribute("title", marker.getAttribute("aria-label"));
-
-  // Move it next to the search button, so it is always visible.
+  const isMain = document.documentElement.lang.toLowerCase().startsWith("pt");
+  const mainRoot = new URL(isMain ? "./" : "../", siteRoot);
   const tools = document.querySelector(".quarto-navbar-tools");
-  if (tools) {
-    const item = link.closest("li");
-    link.className = "quarto-navigation-tool lang-switch px-1";
-    tools.prepend(link);
-    if (item) item.remove();
+
+  // Reversed, because each link is prepended: the final order is the one in _quarto.yml.
+  const markers = [...document.querySelectorAll("[aria-label]")]
+    .filter(el => el.getAttribute("aria-label") in TARGETS).reverse();
+  for (const marker of markers) {
+    const link = marker.closest("a");
+    if (!link) continue;
+    const [lang, folder] = TARGETS[marker.getAttribute("aria-label")];
+    link.href = mainRoot.href + folder + rel;
+    link.removeAttribute("target");
+    link.setAttribute("hreflang", lang);
+    link.setAttribute("title", marker.getAttribute("aria-label"));
+
+    // Move it next to the search button, so it is always visible.
+    if (tools) {
+      const item = link.closest("li");
+      link.className = "quarto-navigation-tool lang-switch px-1";
+      tools.prepend(link);
+      if (item) item.remove();
+    }
   }
 })();
 </script>

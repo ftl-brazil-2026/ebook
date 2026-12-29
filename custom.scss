@@ -369,3 +369,9 @@ $sidebar-bg: #f7f9fb;
   .navbar-nav .nav-link { font-size: 0.875rem; padding-left: 0.45rem; padding-right: 0.45rem; }
   .navbar-title { font-size: 1.1rem; }
 }
+
+/* Wide notebook figures shrink to the text column instead of covering the page's table of contents. */
+.cell-output-display img.figure-img {
+  max-width: 100%;
+  height: auto;
+}

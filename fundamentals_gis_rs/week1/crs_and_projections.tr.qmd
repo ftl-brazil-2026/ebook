@@ -1,0 +1,782 @@
+---
+title: "Koordinat referans sistemleri ve projeksiyonlar"
+subtitle: "Yuvarlak bir gezegeni düz bir ekranda nasıl gösteririz?"
+author: "Emanuel Goulart"
+date: today
+---
+
+```{python}
+#| include: false
+import numpy as np
+import matplotlib.pyplot as plt
+import geopandas as gpd
+import pyproj
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+import h3
+from shapely.geometry import Polygon
+```
+
+::: {.callout-tip appearance="simple"}
+Dersi siteden takip etmek yerine her şeyi bir notebook’ta çalıştırmayı mı tercih edersiniz? [![Colab’da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ftl-brazil-2026/ebook/blob/main/fundamentals_gis_rs/week1/AUX_week1.ipynb) bağlantısı, 1. Hafta’nın tüm içeriğini (metin ve kod) tek bir notebook’ta toplayan `AUX_week1.ipynb` dosyasını açar (Portekizce, Brezilya örnekleriyle).
+:::
+
+## Referans sistemimiz ne? Her nokta için bağlam gerekir mi?
+
+`(41, 29)` gibi bir koordinat tek başına bir şey ifade etmez. Birimin derece mi metre mi olduğunu ve noktanın hangi koordinat sistemine göre verildiğini bilmemiz gerekir. Bir adım daha ileri gidelim. Hangi elipsoidi kullanıyoruz?
+
+### Bu konu neden önemli?
+
+- Dünya üzerindeki nesnelerin konumunu nasıl belirleriz?
+- Bir eksenin başlangıç noktasını nereye koyarız?
+- Kuzeyi ve güneyi ne belirler?
+
+::: {.callout-tip appearance="simple"}
+Birimini bilmeden "10" sayısının bir anlamı yoktur (10 metre mi? 10 real mi? 10 derece mi?). Bir koordinat da **Koordinat Referans Sistemi** (KRS) olmadan anlam taşımaz. KRS, gösterimde kullandığımız başlangıç noktasını, birimi ve Dünya modelini tanımlar.
+:::
+
+## Dünya kusursuz bir küre değildir
+
+![En son Artemis görevi olan Artemis II’nin çektiği güncel bir Dünya görüntüsü. Kaynak: Artemis II. NASA. 02.04.2026.](images/artemis2.jpg){fig-align="center"}
+
+Koordinat Referans Sistemi (KRS), Coğrafi Bilgi Sistemleri (CBS) araçlarındaki çizimlerin Dünya üzerinde hangi konumlara karşılık geldiğini belirler. Dünya’yı kusursuz bir küre kabul edersek bir noktayı, ucu kürenin yüzeyine değen bir vektörle gösterebiliriz.
+
+```{python}
+import numpy as np
+import plotly.graph_objects as go
+
+R = 1.0
+
+theta = np.pi / 4
+phi = np.pi / 3
+
+x0 = R * np.sin(theta) * np.cos(phi)
+y0 = R * np.sin(theta) * np.sin(phi)
+z0 = R * np.cos(theta)
+
+u = np.linspace(0, 2*np.pi, 80)
+v = np.linspace(0, np.pi, 80)
+
+x = R * np.outer(np.cos(u), np.sin(v))
+y = R * np.outer(np.sin(u), np.sin(v))
+z = R * np.outer(np.ones_like(u), np.cos(v))
+
+sphere = go.Surface(
+    x=x, y=y, z=z,
+    opacity=0.4,
+    colorscale="Blues",
+    showscale=False
+)
+
+vector = go.Scatter3d(
+    x=[0, x0],
+    y=[0, y0],
+    z=[0, z0],
+    mode="lines+markers",
+    line=dict(color="red", width=6),
+    marker=dict(size=4),
+    name="r vektörü"
+)
+
+point = go.Scatter3d(
+    x=[x0],
+    y=[y0],
+    z=[z0],
+    mode="markers",
+    marker=dict(size=6, color="red"),
+)
+
+L = 1.5 * R
+
+axes = [
+    go.Scatter3d(x=[-L, L], y=[0, 0], z=[0, 0],
+                 mode="lines", line=dict(color="black", width=4)),
+    go.Scatter3d(x=[0, 0], y=[-L, L], z=[0, 0],
+                 mode="lines", line=dict(color="black", width=4)),
+    go.Scatter3d(x=[0, 0], y=[0, 0], z=[-L, L],
+                 mode="lines", line=dict(color="black", width=4)),
+]
+
+layout = go.Layout(
+    scene=dict(
+        xaxis=dict(title="X", showbackground=True),
+        yaxis=dict(title="Y", showbackground=True),
+        zaxis=dict(title="Z", showbackground=True),
+        aspectmode="cube"
+    ),
+    margin=dict(l=0, r=0, b=0, t=0)
+)
+
+fig = go.Figure(data=[sphere, vector, point] + axes, layout=layout)
+fig.show()
+```
+
+Peki... Bu, Dünya’nın küre biçiminde olduğunu varsayıyor. Oysa veriler Dünya’nın tam bir küre olmadığını gösteriyor. Dünya’nın biçimini bir **dönel elipsoit** ya da **geoit** ile tanımlarız. Hiçbir elipsoit Dünya’nın her yerine aynı ölçüde uymaz. Bu yüzden Avrupa’ya uyarlanan elipsoit, Orta Asya’ya uyarlanandan farklı olabilir. Bu uyarlamaların her biri bir **datum** tanımlar. Datum, koordinat sistemini Dünya’ya bağlayan matematiksel bir modeldir. Bu kadar çok "WGS84" olmasının nedeni de tam olarak budur. Her datum, "Bu hayalî küre gerçek gezegene tam olarak nerede değiyor?" sorusuna farklı bir yanıt verir.
+
+![Dünya’nın gravite alanı (geoit). Kaynak: ESA](images/geoide.webp){fig-align="center"}
+
+[Geoit animasyonu](https://www.esa.int/ESA_Multimedia/Videos/2021/03/The_geoid) — ESA
+
+Kısacası referans sistemi, Dünya üzerindeki herhangi bir noktanın konumunu belirlememizi sağlayan kuralları tanımlar.
+
+::: {.callout-note appearance="simple"}
+## Çevrim ve datum dönüşümü arasındaki fark
+
+- **Çevrim** (conversion), datumu sabit tutup projeksiyonu değiştirir. Tamamen matematiksel bir işlemdir, kayıpsızdır ve %100 tersine çevrilebilir.
+- **Datum dönüşümü** (transformation), datumu değiştirir. Ölçüm verilerine uyarlanan modeller kullanır ve birkaç metrelik belirsizlik yaratabilir.
+:::
+
+## Coğrafi ve projeksiyonlu KRS
+
+|   | **Coğrafi KRS** | **Projeksiyonlu KRS** |
+|------------------------|------------------------|------------------------|
+| Birim | derece (°) | metre (genellikle) |
+| Örnek | WGS84 (EPSG:4326), TUREF (EPSG:5252) | WGS84 / UTM 36N (EPSG:32636), TUREF / TM36 (EPSG:5256) |
+| Kullanım alanı | küresel veriler, web haritaları, GPS | mesafe ve alan ölçümü, yerel analiz |
+| Sorun | gerçek mesafe olarak 1° boylam ≠ 1° enlem | yalnızca kendi merkezinin veya diliminin yakınında doğru sonuç verir |
+
+Dünya’nın neresinde olursanız olun, bir derecelik enlem farkı \~111 km’ye karşılık gelir. Bir derecelik **boylam** farkı ise ekvatorda \~111 km’ye karşılık gelir ve kutuplara doğru azalarak sıfıra iner. Bu yüzden mesafeyi ve alanı doğrudan derece cinsinden koordinatlarla hesaplamak yanlış sonuç verir (aşağıda bunu uygulamalı olarak göstereceğiz).
+
+::: {.callout-important appearance="simple"}
+Her projeksiyonda bozulma vardır. Her biri alan, açı (şekil), mesafe gibi özelliklerden en az birini bozar. Tek bir "doğru" projeksiyon olmadığına göre, yapacağımız analize en uygun olanı seçmemiz gerekir.
+:::
+
+## Üç farklı projeksiyonda Dünya
+
+Veri aynı, şekiller çok farklı. Projeksiyon seçimi estetik olduğu kadar analitik, hatta bazen siyasi bir karardır.
+
+```{python}
+#| label: fig-africa
+#| fig-cap: "Üç projeksiyonda Dünya: PlateCarree (coğrafi), Mercator ve Mollweide (alan koruyan)."
+
+world = gpd.read_file(
+    "https://naturalearth.s3.amazonaws.com/110m_cultural/ne_110m_admin_0_countries.zip"
+)
+
+projections = [
+    (ccrs.PlateCarree(),   'PlateCarree — Coğrafi',    '#457b9d'),
+    (ccrs.Mercator(),      'Mercator — Açı koruyan',        '#f4a261'),
+    (ccrs.Mollweide(),     'Mollweide — Alan koruyan',      '#e63946'),
+]
+
+fig, axes = plt.subplots(
+    1, 3, figsize=(15, 6),
+    subplot_kw={'projection': None}
+)
+
+for i, (proj, title, color) in enumerate(projections):
+    ax = fig.add_subplot(1, 3, i + 1, projection=proj)
+    ax.set_global()
+    ax.add_feature(cfeature.OCEAN, facecolor='#e8f4f8')
+    ax.add_feature(cfeature.LAND,  facecolor='#f0f0f0')
+    for geom in world.geometry:
+        ax.add_geometries(
+            [geom], ccrs.PlateCarree(),
+            facecolor=color, edgecolor='white', linewidth=0.5
+        )
+    ax.set_title(title, fontsize=11, fontweight='bold', pad=10)
+
+plt.tight_layout()
+plt.show()
+
+```
+
+![Brezilya hükûmetinin 2026’da yayımladığı yeni dünya haritası. Kaynak: IBGE](images/ibge-mapa-mundi.webp){fig-align="center"}
+
+### İlginç bir bilgi
+
+Birleşmiş Milletler bayrağında uzunluk koruyan bir projeksiyon kullanılır.
+
+```{python}
+from matplotlib.patches import PathPatch
+import matplotlib.path
+import matplotlib.pyplot as plt
+import matplotlib.ticker
+from matplotlib.transforms import Bbox, BboxTransform
+import numpy as np
+
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+
+
+# When drawing the flag, we can either use white filled land, or be a little
+# more fancy and use the Natural Earth shaded relief imagery.
+filled_land = True
+
+
+blue = '#4b92db'
+
+# We're drawing a flag with a 3:5 aspect ratio.
+fig = plt.figure(figsize=[7.5, 4.5], facecolor=blue)
+# Put a blue background on the figure.
+blue_background = PathPatch(matplotlib.path.Path.unit_rectangle(),
+                            transform=fig.transFigure, color=blue,
+                            zorder=-1)
+fig.patches.append(blue_background)
+
+# Set up the Azimuthal Equidistant and Plate Carree projections
+# for later use.
+az_eq = ccrs.AzimuthalEquidistant(central_latitude=90)
+pc = ccrs.PlateCarree()
+
+# Pick a suitable location for the map (which is in an Azimuthal
+# Equidistant projection).
+ax = fig.add_axes([0.25, 0.24, 0.5, 0.54], projection=az_eq)
+
+# The background patch is not needed in this example.
+ax.patch.set_facecolor('none')
+# The Axes frame produces the outer meridian line.
+for spine in ax.spines.values():
+    spine.update({'edgecolor': 'white', 'linewidth': 2})
+
+# We want the map to go down to -60 degrees latitude.
+ax.set_extent([-180, 180, -60, 90], ccrs.PlateCarree())
+
+# Importantly, we want the axes to be circular at the -60 latitude
+# rather than cartopy's default behaviour of zooming in and becoming
+# square.
+_, patch_radius = az_eq.transform_point(0, -60, pc)
+circular_path = matplotlib.path.Path.circle(0, patch_radius)
+ax.set_boundary(circular_path)
+
+if filled_land:
+    ax.add_feature(
+        cfeature.LAND, facecolor='white', edgecolor='none')
+else:
+    ax.stock_img()
+
+gl = ax.gridlines(crs=pc, linewidth=2, color='white', linestyle='-')
+# Meridians every 45 degrees, and 4 parallels.
+gl.xlocator = matplotlib.ticker.FixedLocator(np.arange(-180, 181, 45))
+parallels = np.arange(-30, 70, 30)
+gl.ylocator = matplotlib.ticker.FixedLocator(parallels)
+
+
+plt.show()
+
+
+```
+
+## Projeksiyonlar - UTM sistemi - Universal Transverse Mercator
+
+Universal Transverse Mercator (UTM) koordinat sisteminin başlangıç noktası, ekvator üzerinde belirli bir boylamdadır. Bozulmayı azaltmak için Dünya, her biri 6 derece boylam genişliğinde 60 dilime ayrılır. Dilimler batıdan doğuya 1’den 60’a kadar numaralandırılır.
+
+```{python}
+import matplotlib.pyplot as plt
+import cartopy.crs as ccrs
+
+# Create a list of integers from 1 - 60
+zones = range(1, 61)
+
+# Create a figure
+fig = plt.figure(figsize=(18, 6))
+
+# Loop through each zone in the list
+for zone in zones:
+
+    # Add GeoAxes object with specific UTM zone projection to the figure
+    ax = fig.add_subplot(1,
+                        len(zones),
+                        zone,
+                        projection=ccrs.UTM(zone=zone,
+                                            southern_hemisphere=True)
+                                            )
+
+    # Add coastlines, gridlines and zone number for the subplot
+    ax.coastlines(resolution='110m')
+    ax.gridlines()
+    ax.set_title(zone)
+
+# Add a supertitle for the figure
+fig.suptitle("UTM Projection - Zones")
+
+# Display the figure
+plt.show()
+```
+
+::: {.callout-note appearance="simple"}
+## Güneşin altında yeni bir şey yok
+
+Genç çekirge, işinizi kolaylaştıracak bir siteyi ya da projeyi mutlaka birileri önceden yapmıştır.
+
+- **UTM haritası** - [UTM haritası](https://www.dmap.co.uk/utmworld.htm)
+- **İşin matematiği** - [UTM sözlüğü](https://www.tarmacview.com/glossary/utm/)
+- **Harika!** - [Bir sürü projeksiyon](https://www.geo-projections.com/)
+- **EPSG.IO** - [EPSG - **iyilerin en iyisi**](https://epsg.io/)
+- **Map4s3** - [Hayat kurtaran bir kaynak (Brezilya’nın UTM dilimleri)](https://map4s3.com.br/maps/br_utm/)
+:::
+
+## Mekânsal verileri başka bir projeksiyona nasıl aktarırız?
+
+Mekânsal verilerle çalışmanın en köklü yollarından biri, sağlam ve istikrarlı GDAL projesini kullanmaktır ([GDAL web sitesi](https://gdal.org/en/stable/)). GDAL, çok sevdiğimiz QGIS de dâhil olmak üzere dünya çapında pek çok yazılımın arka planında çalışan motordur. İster vektör ister raster veri olsun, mekânsal veriyle yapmayı düşündüğünüz şeyi büyük olasılıkla birileri GDAL ile zaten yapmıştır. Bu kapsamlı ve güçlü kütüphane açık kaynak lisansına sahiptir. Etkin topluluğu, dünyanın en büyük mekânsal teknoloji etkinliklerinden biri olan [FOSS4G](https://2026.foss4g.org/en/) etkinliğini düzenler.
+
+Veri dönüşümünü ve başka bir projeksiyona aktarmayı göstermek için GDAL’ın arka planda veri dönüşümünde kullandığı [PROJ](https://proj.org/en/stable/) motorundan yararlanacağız. Bu motora Python bağlantıları üzerinden erişeceğiz.
+
+## `pyproj` arka planda nasıl çalışır?
+
+`pyproj`, [PROJ](https://proj.org/) ile iletişim kuran Python kütüphanesidir. PROJ, mekânsal teknoloji ekosisteminin neredeyse tamamının kullandığı koordinat dönüşüm motorudur (QGIS, GDAL, GeoPandas, Cartopy ve daha niceleri). `Transformer` sınıfı, bir noktanın koordinatlarını bir KRS’den diğerine aktarır:
+
+```{python}
+transformer = pyproj.Transformer.from_crs(
+    "EPSG:4326",   # WGS84, coğrafi
+    "EPSG:32636",  # WGS84 / UTM zone 36N
+    always_xy=True,
+)
+
+lon, lat = 32.8541, 39.9208  # Ankara
+x, y = transformer.transform(lon, lat)
+print(f"Coğrafi:  {lon:.4f}°, {lat:.4f}°")
+print(f"Projeksiyonlu:   x={x:,.1f} m, y={y:,.1f} m")
+```
+
+Dikkat edin. Başta koordinatlar derece cinsindeydi. Sonunda UTM dilimi için seçilmiş bir başlangıç noktasına göre metre cinsinden koordinatlar elde ettik. Projeksiyon her nokta için bu işlemi yapar.
+
+### Bozulmayı görselleştirme
+
+Bir projeksiyonun etkisini *görmenin* en kolay yollarından biri, derece cinsinden düzenli bir meridyen (boylam) ve paralel (enlem) ağı oluşturup projeksiyon sonrasında nasıl göründüğüne bakmaktır.
+
+```{python}
+#| label: fig-grid-warp
+#| fig-cap: "Derece cinsinden düzenli 5°’lik ağ (solda) ve aynı ağın tek bir UTM dilimine aktarılmış hâli (sağda). Dilimin orta meridyeninden uzaklaştıkça bozulma hızla artar. UTM’nin dar dilimlere ayrılmasının nedeni tam da budur."
+
+lons = np.arange(15, 55, 5)
+lats = np.arange(20, 60, 5)
+
+to_utm = pyproj.Transformer.from_crs("EPSG:4326",
+                                    "EPSG:32636",
+                                    always_xy=True
+                                    )
+
+fig, axes = plt.subplots(1, 2, figsize=(13, 6))
+
+# derece cinsinden özgün ağ
+ax = axes[0]
+for lon in lons:
+    ax.plot([lon] * len(lats), lats, color="#457b9d", linewidth=0.8)
+for lat in lats:
+    ax.plot(lons, [lat] * len(lons), color="#457b9d", linewidth=0.8)
+ax.set_title("Coğrafi ağ (derece)")
+ax.set_xlabel("longitude")
+ax.set_ylabel("latitude")
+ax.set_aspect("equal")
+
+# aynı ağın tek bir UTM dilimine (36N) aktarılmış hâli
+ax = axes[1]
+for lon in lons:
+    lat_line = np.linspace(20, 55, 60)
+    x, y = to_utm.transform([lon] * len(lat_line), lat_line)
+    ax.plot(x, y, color="#e63946", linewidth=0.8)
+for lat in lats:
+    lon_line = np.linspace(15, 50, 60)
+    x, y = to_utm.transform(lon_line, [lat] * len(lon_line))
+    ax.plot(x, y, color="#e63946", linewidth=0.8)
+ax.set_title("Aynı ağın projeksiyonlu hâli (UTM 36N)")
+ax.set_xlabel("x (m)")
+ax.set_ylabel("y (m)")
+ax.set_aspect("equal")
+
+plt.tight_layout()
+plt.show()
+```
+
+Projeksiyona aktarılan ağ, 36N diliminin orta meridyeninden uzaklaştıkça bükülür. Bu bir hata değil, projeksiyonun doğal sonucudur. UTM’nin her biri 6° genişliğinde 60 dar dilime ayrılmasının nedeni de budur. Her dilim, yalnızca kendi merkezine yakın konumlarda doğru sonuç verir.
+
+## Cartopy ile görselleştirme
+
+Aynı veri, üç projeksiyon ve Türkiye ile çevresini göstermek için üç farklı tercih:
+
+```{python}
+#| label: fig-projections
+#| fig-cap: "PlateCarree (coğrafi, hiçbir düzeltme uygulanmaz), Mercator (açı koruyan: açıları korur ancak ekvatordan uzaklaştıkça alanı bozar) ve Türkiye merkezli Albers Equal Area (alanı korur)."
+
+projections = [
+    (ccrs.PlateCarree(), "PlateCarree — coğrafi"),
+    (ccrs.Mercator(), "Mercator — açı koruyan"),
+    (ccrs.AlbersEqualArea(central_longitude=35,
+                            central_latitude=39), "Albers — alan koruyan"),
+]
+
+fig = plt.figure(figsize=(15, 5))
+for i, (proj, title) in enumerate(projections, start=1):
+    ax = fig.add_subplot(1, 3, i, projection=proj)
+    ax.set_extent([0, 70, 15, 65],
+                    crs=ccrs.PlateCarree()
+                    )
+    ax.add_feature(cfeature.LAND, facecolor="#f0f0f0")
+    ax.add_feature(cfeature.OCEAN, facecolor="#e8f4f8")
+    ax.add_feature(cfeature.BORDERS, linewidth=0.5)
+    ax.coastlines(linewidth=0.6)
+    ax.set_title(title, fontsize=11, fontweight="bold")
+
+plt.tight_layout()
+plt.show()
+```
+
+### Python’da haritalarla bir adım daha ileri
+
+#### Koordinat ağı çizgileri ve etiketler
+
+Statik haritalar için başlıca aracımız [Cartopy](https://cartopy.readthedocs.io/stable/) olacak. İhtiyacımız olan her iş için bir özelliği var. Burada meridyenleri ve paralelleri çizip nasıl doğrudan eksenler üzerinde etiketleyeceğimizi inceleyeceğiz.
+
+```{python}
+#| label: fig-gridliner
+#| fig-cap: "Türkiye üzerinde enlem ve boylam etiketleri otomatik eklenen koordinat ağı çizgileri."
+
+fig = plt.figure(figsize=(9, 5))
+ax = fig.add_subplot(1, 1, 1, projection=ccrs.PlateCarree())
+ax.set_extent([25, 46, 35, 43], crs=ccrs.PlateCarree())
+ax.add_feature(cfeature.LAND, facecolor="#f0f0f0")
+ax.add_feature(cfeature.OCEAN, facecolor="#e8f4f8")
+ax.coastlines(linewidth=0.6)
+
+gl = ax.gridlines(draw_labels=True, linewidth=0.5, color="gray", alpha=0.6)
+gl.top_labels = False
+gl.right_labels = False
+
+ax.set_title("Etiketli koordinat ağıyla Türkiye", fontsize=12, fontweight="bold")
+plt.show()
+```
+
+::: {.callout-note appearance="simple"}
+İPUCU: Ülke sınırlarının verilerini nereden bulabilirsiniz? Bu iş için ilk başvuracağınız kaynak her zaman [Natural Earth Data](https://www.naturalearthdata.com/about/) olsun.
+
+GeoPandas, [Geodatasets](https://geodatasets.readthedocs.io/en/latest/) aracılığıyla bu kaynağa doğrudan erişir. R’daki kütüphanenin yapısı daha düzenlidir. [R Natural Earth](https://ropensci.github.io/rnaturalearth/)
+:::
+
+## Vektör ve raster verileri başka projeksiyona aktarma
+
+Bu iki tür mekânsal veriyi başka bir projeksiyona aktarma işlemi farklıdır. Elimizde bir veri matrisi (raster) varsa matrisi yeni koordinat sistemine aktarmamız ve değerleri yeni ağda yeniden örneklememiz gerekir.
+
+Daha yakından bakalım:
+
+- **Vektör** için her köşe bir noktadır. Dönüşüm formülü her noktayı doğrudan yeni bir noktaya eşler.
+- **Raster** veriyi başka bir projeksiyona aktarmak için piksellerin farklı konumlarda olduğu *yeni* bir ağ oluştururuz. Ardından özgün değerleri enterpolasyonla bu ağ üzerinde **yeniden örnekleriz**. Bu işlem daha fazla hesaplama gerektirir ve genellikle bir miktar bilgi kaybına yol açar. Bu yüzden vektör ve raster verilerle birlikte çalışırken mümkünse rasterı vektörlerin KRS’sine değil, vektörleri rasterın KRS’sine aktarın.
+
+### Vektör veride alan dereceyle ölçülmez
+
+Mekânsal verilerle çalışmaya başlarken en sık yapılan hatalardan biri, alanı projeksiyonlu bir sistem yerine koordinatları derece cinsinden veren coğrafi bir sistemde hesaplamaktır.
+
+İl sınırlarını [geoBoundaries](https://www.geoboundaries.org/) projesinden alıyoruz. Bu proje, ülkelerin idari sınırlarını açık lisansla yayımlar. Türkiye verisinin kaynağı OpenStreetMap’tir.
+
+```{python}
+GEOBOUNDARIES = "https://github.com/wmgeolab/geoBoundaries/raw/main/releaseData/gbOpen/TUR"
+
+# ADM1 = iller
+iller = gpd.read_file(f"{GEOBOUNDARIES}/ADM1/geoBoundaries-TUR-ADM1_simplified.geojson")
+konya = iller[iller["shapeName"] == "Konya"]
+
+area_graus = konya.geometry.area.iloc[0]          # derece² cinsinden -- hiçbir anlamı yok
+
+# önce veriyi çalışma alanına karşılık gelen UTM dilimine aktar
+area_km2 = konya.to_crs(32636).geometry.area.iloc[0] / 1e6  # metre cinsinden projeksiyona aktar, ardından alanı km²’ye çevir
+
+print(f"Doğrudan derece cinsinden 'hesaplanan' alan:  {area_graus:.4f} (geçerli bir birimi yok, işe yaramaz)")
+print(f"Projeksiyon (UTM) sonrası alan:        {area_km2:,.0f} km²")
+```
+
+İlk sonuç için "biraz hatalı" demek yetmez. Bu sayı, gerçekte bir alanı ifade etmez. Çünkü derece², Dünya yüzeyinde bir alan birimi değildir. Hesap ancak veriyi metre cinsinden koordinatlar kullanan bir KRS’ye aktardığımızda anlam kazanır.
+
+### Raster veride işlem sırası
+
+Cartopy ile başka bir projeksiyona aktarılan rasterı çizerken `ax.set_extent()` çağrısını `imshow()` çağrısından **önce** yapmalısınız. Aksi hâlde yeniden örnekleme yanlış coğrafi kapsamı kullanır. Çoğu zaman çizim doğrudur, sorun haritanın görünür kapsamının ayarlanmamış olmasıdır.
+
+```{python}
+#| label: fig-raster-reproj
+#| fig-cap: "İki panelde de aynı sentetik raster ve aynı hedef projeksiyon (RotatedPole) kullanılıyor. Tek fark, set_extent() çağrısının SIRASI."
+
+img = np.linspace(0, 1, 10_000).reshape(100, 100)
+
+img_extent = (34.4, 35.9, 41.2, 42.4)  # Sinop yakınlarında bir sınırlayıcı kutu
+img_proj = ccrs.PlateCarree()
+
+map_proj = ccrs.RotatedPole(pole_longitude=120.0,                           pole_latitude=70.0
+)
+map_extent = (33.9, 36.4, 40.8, 42.8)
+
+fig, axs = plt.subplots(
+    1, 2, figsize=(11, 5), subplot_kw={"projection": map_proj},
+    sharex=True, sharey=True, layout="constrained",
+)
+
+axs[0].set_title("✗ imshow, set_extent çağrısından ÖNCE")
+axs[0].imshow(img, extent=img_extent,
+                    origin="lower", transform=img_proj,
+                    cmap="viridis"
+                    )
+axs[0].set_extent(map_extent,
+                crs=img_proj
+                )
+
+axs[1].set_title("✓ imshow, set_extent çağrısından SONRA")
+axs[1].set_extent(map_extent,
+                    crs=img_proj
+                    )
+axs[1].imshow(img, extent=img_extent, origin="lower", transform=img_proj, cmap="viridis")
+
+for ax in axs:
+    ax.coastlines(linewidth=0.6)
+    ax.gridlines(draw_labels=False, linewidth=0.3)
+
+plt.show()
+```
+
+## TUREF - Türkiye standardı
+
+**TUREF** (Türkiye Ulusal Referans Çerçevesi), Türkiye’de büyük ölçekli harita üretiminde kullanılan resmî referans çerçevesidir. ITRF96’ya dayanır, referans epoğu 2005.0’dır ve GRS80 elipsoidini kullanır. Yer merkezlidir. Günlük mekânsal analizlerde GPS/WGS84 ile aynı kabul edilebilir. Coğrafi biçiminin kodu `EPSG:5252`’dir.
+
+Eski haritalarda ve kurum arşivlerinde ise hâlâ **ED50** (`EPSG:4230`) datumuyla karşılaşırsınız. Aynı enlem ve boylam değeri, ED50 ile WGS84’te yeryüzünde birbirinden 100 metreden uzak iki noktaya denk gelir. Bu yüzden eski bir Türkiye verisini kullanmadan önce datumunu mutlaka kontrol edin.
+
+Türkiye tek bir UTM dilimine sığmayacak kadar geniştir. Ülke, her biri 6° boylam genişliğinde olan dört dilime (35, 36, 37 ve 38) yayılır. Büyük ölçekli haritalarda bozulmayı daha da azaltmak için 3° genişliğinde dilimler kullanılır. TUREF / TM27’den TM45’e kadar uzanan bu dilimlerin adındaki sayı, dilimin orta meridyenini gösterir. Örneğin TM36’nın (`EPSG:5256`) orta meridyeni 36° doğu boylamıdır.
+
+Aşağıda her ili, geometrik merkezinin bulunduğu 6°’lik UTM dilimine göre renklendiriyoruz.
+
+```{python}
+#| label: fig-utm-zones
+#| fig-cap: "Türkiye’nin illeri, geometrik merkezlerinin bulunduğu UTM dilimine göre renklendirildi. Kesikli çizgiler dilim sınırlarını (her 6°’de bir meridyeni) gösteriyor. Antalya, Kayseri ve Erzurum gibi illerin iki dilime yayıldığına dikkat edin. Uygulamada çalışma alanınızın merkezine en yakın dilimi seçersiniz."
+
+states = iller.copy()
+states["utm_zone"] = states.geometry.centroid.x.apply(lambda lon: int((lon + 180) // 6) + 1)
+
+fig, ax = plt.subplots(figsize=(11, 5.5))
+states.plot(
+    ax=ax,
+    column="utm_zone",
+    categorical=True,
+    cmap="tab10",
+    edgecolor="white",
+    linewidth=0.6,
+    legend=True,
+    legend_kwds={"title": "UTM dilimi", "loc": "lower right"},
+)
+
+minx, miny, maxx, maxy = states.total_bounds
+zone_min, zone_max = int(states["utm_zone"].min()), int(states["utm_zone"].max())
+for zone in range(zone_min, zone_max + 2):
+    lon = -180 + 6 * (zone - 1)  # dilimin batı sınırı
+    if minx - 1 <= lon <= maxx + 1:
+        ax.axvline(lon, color="black", linewidth=0.7, linestyle="--", alpha=0.5)
+        if lon < maxx:
+            ax.text(lon + 0.3, maxy + 0.3, f"{zone}", fontsize=8, ha="left", va="bottom")
+
+ax.set_xlim(minx - 0.7, maxx + 0.7)
+ax.set_ylim(miny - 1, maxy + 1.5)
+ax.set_title("İllere göre UTM dilimleri", fontsize=12, fontweight="bold")
+ax.set_axis_off()
+plt.show()
+```
+
+## Diğer modern ızgaralar
+
+Uygulamadaki sorunları çözmek için başka pek çok ızgara geliştirildi. Bunlardan biri, Uber’in geliştirdiği altıgen ızgara H3’tür. Dinamik fiyatlandırma analizinde standart olarak yaygınlaşan H3, mekânsal veri topluluğunda da giderek daha çok kullanılıyor.
+
+::: {.callout-note appearance="simple"}
+<https://www.youtube.com/watch?v=ay2uwtRO3QE&t=573s> videosunun 9:30 dakikasından itibaren bir Uber yazılım mühendisi, Uber’in ızgaralarında neden standart hücre biçimi olarak altıgeni seçtiklerini anlatıyor.
+:::
+
+### Altıgenler - H3
+
+Kare ızgarada her hücrenin 4 kenar komşusu vardır. Altıgenler, kare ızgaradaki mesafe sorununa bir çözüm sunar. Bir dik üçgende hipotenüs nasıl dik kenarlardan her zaman daha uzunsa kare ızgarada da köşegen komşular daha uzaktadır. Altıgende ise merkezden her kenara olan uzaklık aynıdır. Her altıgenin 6 komşusu vardır ve hepsinin merkezi aynı uzaklıktadır. Bu yüzden altıgen ızgaralar dinamik fiyatlandırma, yolculuk yoğunluğu ve büyük ölçekli mekânsal analiz gibi işlerde sektör standardı hâline geldi.
+
+"Kare hücrelerde (geohash veya dörtlü ağaç ızgaralarında olduğu gibi) komşulara olan mesafeler birbirinden farklıdır. Bu hücreler harita üzerinde ilerledikçe, özellikle de kutuplara yakın yerlerde, büyük ölçüde bozulur"
+
+```{python}
+from matplotlib.patches import Rectangle, RegularPolygon
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+
+# --- Kare ızgara ---
+ax = axes[0]
+s = 1.0
+for i in range(-2, 3):
+    for j in range(-2, 3):
+        color = "#f0f0f0" if (i, j) != (0, 0) else "#e63946"
+        ax.add_patch(Rectangle((i - s/2, j - s/2), s, s,
+                                facecolor=color, edgecolor="white", linewidth=1.5))
+
+orth = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+diag = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+
+for dx, dy in orth:
+    ax.plot([0, dx], [0, dy], color="#457b9d", linewidth=2.5, zorder=3)
+for dx, dy in diag:
+    ax.plot([0, dx], [0, dy], color="#f4a261", linewidth=2.5, zorder=3)
+
+ax.plot(0, 0, "o", color="white", markersize=6, zorder=4)
+ax.annotate("1.0", xy=(0.55, 0.08), color="#457b9d", fontsize=11, fontweight="bold")
+ax.annotate("√2 ≈ 1.41", xy=(0.55, 0.62), color="#f4a261", fontsize=11, fontweight="bold")
+
+ax.set_xlim(-2.2, 2.2)
+ax.set_ylim(-2.2, 2.2)
+ax.set_aspect("equal")
+ax.set_axis_off()
+ax.set_title("Kare ızgara — 2 farklı mesafe", fontsize=11, fontweight="bold")
+
+# --- Altıgen ızgara ---
+ax = axes[1]
+R = 1.0
+offsets_axial = [(1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1), (0, 0)]
+
+def axial_to_xy(q, r, size):
+    x = size * np.sqrt(3) * (q + r / 2)
+    y = size * 1.5 * r
+    return x, y
+
+centers = {(q, r): axial_to_xy(q, r, R) for q, r in offsets_axial}
+
+for (q, r), (x, y) in centers.items():
+    color = "#f0f0f0" if (q, r) != (0, 0) else "#e63946"
+    hexagon = RegularPolygon((x, y), numVertices=6, radius=R,
+                              orientation=0, facecolor=color,
+                              edgecolor="white", linewidth=1.5)
+    ax.add_patch(hexagon)
+
+cx, cy = centers[(0, 0)]
+for (q, r), (x, y) in centers.items():
+    if (q, r) != (0, 0):
+        ax.plot([cx, x], [cy, y], color="#457b9d", linewidth=2.5, zorder=3)
+
+ax.plot(cx, cy, "o", color="white", markersize=6, zorder=4)
+dist = np.sqrt(3) * R
+ax.annotate(f"{dist:.2f} (her zaman)", xy=(cx + 0.25, cy - 1.65), color="#457b9d",
+            fontsize=11, fontweight="bold")
+
+ax.set_xlim(-3.2, 3.2)
+ax.set_ylim(-3.2, 3.2)
+ax.set_aspect("equal")
+ax.set_axis_off()
+ax.set_title("Altıgen ızgara — tek bir mesafe", fontsize=11, fontweight="bold")
+
+plt.tight_layout()
+plt.show()
+```
+
+Altıgenler bu bozulmaları en aza indirir, alanı daha tutarlı biçimde korur, köşegen komşularla ilgili tutarsızlıkları önler ve daha düzgün, daha doğal görünen mekânsal kümeler oluşturur.
+
+Komşulara olan mesafenin eşit olması, H3’ün komşuluk analizi, rota planlama ve mekânsal toplulaştırmada yaygın biçimde kullanılmasını sağlar. Uber’in, hangi komşuyu karşılaştırdığına göre mesafeyi "düzeltmesi" gerekmez.
+
+```{python}
+#| label: fig-h3
+#| fig-cap: "Sinop Merkez ilçesini kaplayan 8. çözünürlük düzeyindeki H3 altıgenleri (altıgen başına ~0.7 km²)."
+
+# ADM2 = ilçeler
+ilceler = gpd.read_file(f"{GEOBOUNDARIES}/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson")
+
+muni = ilceler[ilceler["shapeName"] == "Sinop merkez"]
+geom = muni.geometry.iloc[0]
+
+shape = h3.geo_to_h3shape(geom)
+cells = h3.h3shape_to_cells(shape, 8)
+
+hex_polygons = [
+    Polygon([(lng, lat) for lat, lng in h3.cell_to_boundary(cell)])
+    for cell in cells
+]
+hex_gdf = gpd.GeoDataFrame({"h3_cell": list(cells)}, geometry=hex_polygons, crs="EPSG:4326")
+
+fig, ax = plt.subplots(figsize=(7, 7))
+muni.plot(ax=ax, color="#f0f0f0", edgecolor="#898781", linewidth=1)
+hex_gdf.plot(ax=ax, facecolor="none", edgecolor="#e63946", linewidth=0.5)
+ax.set_title(f"{len(hex_gdf)} H3 altıgeniyle Sinop Merkez (çözünürlük 8)", fontsize=12, fontweight="bold")
+ax.set_axis_off()
+plt.show()
+```
+
+Her altıgenin benzersiz bir indeksi vardır (`h3_cell`, örneğin `882d103b49fffff`). Bu indeks, mekânsal toplulaştırmada anahtar görevi görür. Bu kez il ve ilçe sınırları yerine düzenli bir ızgarayı temel alırız.
+
+### Etkileşimli H3
+
+Statik bir harita ızgarayı gösterir ama H3’ün pratikte ne kadar işe yaradığını tam olarak yansıtmaz. H3’te her çözünürlük düzeyindeki hücrenin kendi indeksi vardır. JavaScript kütüphanesi [Leaflet](https://leafletjs.com/) için bir arayüz sunan `folium` ile etkileşimli bir harita oluşturabiliriz. İmleci herhangi bir altıgenin üzerine getirdiğinizde o hücrenin `h3_cell` değerini ve hücre için hesaplanan ölçüyü görebilirsiniz.
+
+Kapadokya’nın kalbinde, İç Anadolu’nun yarı kurak ikliminde yer alan **Ürgüp**’ü altıgenlerle kaplayalım.
+
+```{python}
+#| label: fig-h3-folium
+#| fig-cap: "Çözünürlük düzeyi 8 olan H3 altıgenleriyle kaplanan Ürgüp (Nevşehir). Bir altıgenin indeksini ve ilçenin geometrik merkezine uzaklığını görmek için imleci üzerine getirin."
+
+import folium
+import branca.colormap as cm
+
+muni = ilceler[ilceler["shapeName"] == "Ürgüp"]
+geom = muni.geometry.iloc[0]
+centroid = geom.centroid
+
+shape = h3.geo_to_h3shape(geom)
+cells = h3.h3shape_to_cells(shape, 8)
+
+hex_polygons = [
+    Polygon([(lng, lat) for lat, lng in h3.cell_to_boundary(cell)])
+    for cell in cells
+]
+hex_gdf = gpd.GeoDataFrame({"h3_cell": list(cells)}, geometry=hex_polygons, crs="EPSG:4326")
+
+# Her altıgenin merkezinden ilçenin geometrik merkezine uzaklık (~km, 1° ≈ 111 km kabulüyle)
+hex_gdf["dist_km"] = hex_gdf.geometry.centroid.apply(lambda p: centroid.distance(p) * 111).round(2)
+
+colormap = cm.linear.YlOrRd_09.scale(hex_gdf["dist_km"].min(), hex_gdf["dist_km"].max())
+colormap.caption = "İlçe merkezine uzaklık (km)"
+
+m = folium.Map(location=[centroid.y, centroid.x], zoom_start=11, tiles="OpenStreetMap")
+
+folium.GeoJson(
+    muni,
+    style_function=lambda _: {"fillOpacity": 0, "color": "#333333", "weight": 2},
+).add_to(m)
+
+folium.GeoJson(
+    hex_gdf,
+    style_function=lambda feat: {
+        "fillColor": colormap(feat["properties"]["dist_km"]),
+        "color": "white",
+        "weight": 0.6,
+        "fillOpacity": 0.75,
+    },
+    highlight_function=lambda _: {"weight": 2, "color": "black"},
+    tooltip=folium.GeoJsonTooltip(
+        fields=["h3_cell", "dist_km"],
+        aliases=["H3 hücresi:", "Merkeze uzaklık (km):"],
+        localize=True,
+    ),
+).add_to(m)
+
+colormap.add_to(m)
+m
+```
+
+`dist_km` ölçüsünün her hücre için bir kez hesaplandığına ve `GeoDataFrame` içinde `h3_cell` ile birlikte tutulduğuna dikkat edin. Nüfus yoğunluğu, uygulama üzerinden yapılan yolculuklar veya acil çağrılar gibi herhangi bir değişkeni H3 ızgarasında böyle özetlersiniz. Her hücreye bir satır, bir indeks ve bir değer düşer.
+
+Bu hesapta bir sorun fark ettiniz mi? Gelin, düzeltmeyi deneyelim...
+
+::: {.callout-note appearance="simple"}
+## Alıştırma: Kendi altıgen haritanızı oluşturun
+
+Aşağıdaki ilçelerden birini ya da kendi seçtiğiniz başka bir ilçeyi alın. `ilceler` tablosunu ilçe adına (`shapeName`) göre süzün, ardından yukarıdaki adımları tekrarlayın:
+
+| İlçe       | İl        | `shapeName`  |
+|------------|-----------|--------------|
+| Safranbolu | Karabük   | `Safranbolu` |
+| Ayvalık    | Balıkesir | `Ayvalık`    |
+| Kaş        | Antalya   | `Kaş`        |
+| Selçuk     | İzmir     | `Selçuk`     |
+
+Bazı ilçe adları birden fazla ilde geçer. Süzdüğünüz tabloda tek satır kaldığını kontrol edin.
+
+1.  İlçe sınırlarını gösteren poligonu `ilceler[ilceler["shapeName"] == "..."]` ile seçin.
+2.  Hücreleri `h3.geo_to_h3shape()` ve `h3.h3shape_to_cells()` ile oluşturun. Farklı çözünürlük düzeylerini (7, 8, 9) deneyin ve hücre sayısının nasıl değiştiğine bakın.
+3.  Her hücre için bir ölçü hesaplayın. Buradaki gibi merkeze uzaklığı, her altıgenin alanını ya da "yoğunluğu" taklit eden rastgele bir değeri kullanabilirsiniz.
+4.  Haritayı `folium.GeoJson()` ile oluşturun ve `h3_cell` ile seçtiğiniz ölçüyü gösteren bir `GeoJsonTooltip` ekleyin.
+
+Sonuçlarınızı farklı bir ilçe seçen bir sınıf arkadaşınızın sonuçlarıyla karşılaştırın. Küçük bir ilçeyle büyük bir ilçe arasında altıgen sayısı çok değişiyor mu? Yüzölçümü çok büyük bir ilçede 9. çözünürlük düzeyini kullanmak hâlâ mümkün mü, yoksa harita fazla mı ağırlaşıyor?
+:::
+
+## Kaynaklar
+
+- Pebesma, E.; Bivand, R. — [Mekânsal veri bilimi, 2. bölüm: Uzaylar](https://r-spatial.org/book/02-Spaces.html)
+- Lovelace, R.; Nowosad, J.; Muenchow, J. — [R ile mekânsal hesaplama, 7. bölüm: Coğrafi verileri başka bir projeksiyona aktarma](https://r.geocompx.org/reproj-geo-data)
+- Cartopy galerisi — [Izgara çizgileri ve eksen işareti etiketleri](https://cartopy.readthedocs.io/stable/gallery/gridlines_and_labels/gridliner.html)
+- Cartopy galerisi — [Raster verileri başka projeksiyonlara aktarma](https://cartopy.readthedocs.io/stable/gallery/scalar_data/raster_reprojections.html)
+- [geoBoundaries](https://www.geoboundaries.org/) — Açık lisanslı idari sınırlar (Türkiye verisi: © OpenStreetMap katkıda bulunanlar)
+- [EPSG:5252 — TUREF](https://epsg.io/5252)
+- [H3 — Uber’in hiyerarşik altıgen mekânsal indeksi](https://h3geo.org/)
+- Uber - [Uber blogu - Dinamik fiyatlar](https://www.uber.com/us/en/blog/h3/)
+
+![Joaquín Torres García’nın eseri - América Invertida (Ters çevrilmiş Amerika)](images/joaquintorresgarcia.jpg){fig-align="left"}

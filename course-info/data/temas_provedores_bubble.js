@@ -8,12 +8,16 @@
     textDark: "#0B1026"
   };
   
-  // UI strings by page language (<html lang> of the iframe page: pt-BR, or en in the English site).
-  const EN = document.documentElement.lang.toLowerCase().startsWith("en");
-  const T = EN
+  // UI strings by page language (<html lang> of the iframe page: pt-BR, or en / tr in the translated sites).
+  const LANG = document.documentElement.lang.toLowerCase().slice(0, 2);
+  const T = LANG === "en"
     ? { click: "Click to open", themes: "Themes", providers: "Providers",
         mapped: n => `${n} providers mapped for this theme`, national: "National", theme: "Theme",
         error: "System error" }
+    : LANG === "tr"
+    ? { click: "Açmak için tıklayın", themes: "Tema", providers: "Sağlayıcı",
+        mapped: n => `Bu temada ${n} sağlayıcı var`, national: "Ulusal", theme: "Tema",
+        error: "Sistem hatası" }
     : { click: "Clique para acessar", themes: "Temas", providers: "Provedores",
         mapped: n => `${n} provedores mapeados neste tema`, national: "Nacional", theme: "Tema",
         error: "Erro de sistema" };

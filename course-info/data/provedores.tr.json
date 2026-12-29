@@ -1,0 +1,222 @@
+{
+  "_comment": "../../../course-info/data/provedores.json dosyasının Türkçe kopyası (esas alınan dosya Portekizce olandır). Yapı aynıdır. Grafik kodu bu anahtarları okuduğu için anahtarlar Portekizce kalır.",
+  "meta": {"titulo": "Mekânsal Veri Sağlayıcıları", "fonte_votos": "İlk anket - Future Tech Leaders Brasil (57 katılımcı, en fazla 3 oy)", "escopos": ["BR", "GLOBAL"]},
+  "categorias": [
+    {
+      "nome": "Uydular, yörünge planlaması",
+      "votos": 24,
+      "provedores": [
+        {"nome": "INPE - DGI Kataloğu", "escopo": "BR", "url": "https://www.dgi.inpe.br/catalogo/explore", "dado": "Brezilya'da alınan CBERS-4/4A, Amazonia-1 ve Landsat verilerinin arşivi"},
+        {"nome": "STAC KATALOĞU", "escopo": "GLOBAL", "url": "https://stacspec.org/en", "dado": "Farklı sağlayıcılardan gelen uydu verilerini ve üst verileri içeren geniş kapsamlı mekânsal-zamansal katalog."},
+        {"nome": "Brazil Data Cube", "escopo": "BR", "url": "https://data.inpe.br/bdc/explorer", "dado": "STAC üzerinden erişilebilen, CBERS/Sentinel/Landsat için analize hazır veri küpleri (ARD)"},
+        {"nome": "Copernicus Data Space", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "Sentinel-1/2/3/5P, yörüngeler ve efemeris verileri"},
+        {"nome": "Copernicus Browser", "escopo": "GLOBAL", "url": "https://browser.dataspace.copernicus.eu/", "dado": "Sahneleri hızlıca görsel olarak inceleme"},
+        {"nome": "Microsoft Planetary Computer", "escopo": "GLOBAL", "url": "https://planetarycomputer.microsoft.com/catalog", "dado": "Birden çok sensöre ait verileri içeren STAC kataloğu ve veri işleme ortamı"},
+        {"nome": "Google Earth Engine Kataloğu", "escopo": "GLOBAL", "url": "https://developers.google.com/earth-engine/datasets", "dado": "Analize hazır küresel tarihsel veri serileri"}
+      ]
+    },
+    {
+      "nome": "İklim değişikliği",
+      "votos": 21,
+      "provedores": [
+        {"nome": "Copernicus Climate Data Store (ERA5)", "escopo": "GLOBAL", "url": "https://cds.climate.copernicus.eu/", "dado": "1940'tan günümüze sıcaklık, rüzgâr ve yağış için saatlik yeniden analiz verileri"},
+        {"nome": "Destination Earth", "escopo": "GLOBAL", "url": "https://destination-earth.eu/", "dado": "Yüksek çözünürlüklü iklim dijital ikizleri"},
+        {"nome": "INPE - CPTEC", "escopo": "BR", "url": "https://www.cptec.inpe.br/", "dado": "Sayısal tahminler ve bölgeselleştirilmiş iklim projeksiyonları (Eta)"},
+        {"nome": "IPEA Data", "escopo": "BR", "url": "http://www.ipeadata.gov.br/", "dado": "İklim verileriyle birleştirilebilen sosyoekonomik veri serileri"},
+        {"nome": "NASA Earthdata", "escopo": "GLOBAL", "url": "https://www.earthdata.nasa.gov/", "dado": "MODIS, GPM, GRACE, POWER"}
+      ]
+    },
+    {
+      "nome": "Yangınlar / ormansızlaşma / kuraklıklar",
+      "votos": 17,
+      "provedores": [
+        {"nome": "TerraBrasilis (PRODES/DETER)", "escopo": "BR", "url": "https://terrabrasilis.dpi.inpe.br/downloads/", "dado": "Yıllık ormansızlaşma poligonları ve günlük uyarılar"},
+        {"nome": "INPE - Yangın Programı (Programa Queimadas)", "escopo": "BR", "url": "https://terrabrasilis.dpi.inpe.br/queimadas/portal/", "dado": "Günlük güncellenen aktif yangın noktaları ve yangın riski"},
+        {"nome": "MapBiomas", "escopo": "BR", "url": "https://brasil.mapbiomas.org", "dado": "1985'ten günümüze arazi kullanımı ve arazi örtüsü verileri ile tarım, yangınlar vb. konularda çok sayıda başka veri kümesi."},
+        {"nome": "BiomasBR", "escopo": "BR", "url": "https://www.terraclass.gov.br/", "dado": "Daha önce ormansızlaşmış alanlarda arazi kullanımı (Amazon ve Cerrado)"},
+        {"nome": "CEMADEN", "escopo": "BR", "url": "https://www.gov.br/cemaden/", "dado": "Kuraklıkların ve doğal afetlerin izlenmesi"},
+        {"nome": "Copernicus EMS", "escopo": "GLOBAL", "url": "https://emergency.copernicus.eu/", "dado": "Yangınların hızlı haritalanması ve kuraklık indeksleri"}
+      ]
+    },
+    {
+      "nome": "Dronlar ve insansız hava araçları (İHA)",
+      "votos": 17,
+      "provedores": [
+        {"nome": "OpenAerialMap (HOT)", "escopo": "GLOBAL", "url": "https://openaerialmap.org/", "dado": "Büyük bölümü insani yardım çalışmaları sırasında çekilmiş açık erişimli dron görüntüleri"},
+        {"nome": "OpenDroneMap", "escopo": "GLOBAL", "url": "https://www.opendronemap.org/", "dado": "Fotogrametri için özgür yazılım ve örnek veri kümeleri"},
+        {"nome": "Kaggle", "escopo": "GLOBAL", "url": "https://www.kaggle.com/datasets", "dado": "Tespit ve segmentasyon için etiketli İHA veri kümeleri"},
+        {"nome": "Araştırma grupları / CAPES", "escopo": "BR", "url": "https://catalogodeteses.capes.gov.br/", "dado": "Tez ve makalelerle birlikte yayımlanan yerel uçuş verileri"},
+        {"nome": "Embrapa", "escopo": "BR", "url": "https://www.embrapa.br/", "dado": "Hassas tarım için İHA ile veri toplama çalışmaları"}
+      ]
+    },
+    {
+      "nome": "Oşinografi",
+      "votos": 11,
+      "provedores": [
+        {"nome": "Copernicus Marine (CMEMS)", "escopo": "GLOBAL", "url": "https://marine.copernicus.eu/", "dado": "Yüzey sıcaklığı, akıntılar, klorofil, deniz seviyesi"},
+        {"nome": "Brazilian Navy - CHM / BNDO", "escopo": "BR", "url": "https://www.marinha.mil.br/chm/", "dado": "Batimetri, gelgitler, seyir haritaları"},
+        {"nome": "INPE - DGI Kataloğu (CBERS-4)", "escopo": "BR", "url": "https://www.dgi.inpe.br/catalogo/explore", "dado": "Kıyı çizgileri ve kıyı sularındaki yayılım bulutları için zaman serileri"},
+        {"nome": "SiMCosta", "escopo": "BR", "url": "https://simcosta.furg.br/", "dado": "Kıyı şamandıralarından alınan dalga, tuzluluk ve yerinde sıcaklık ölçümleri"},
+        {"nome": "NOAA / NASA Ocean Color", "escopo": "GLOBAL", "url": "https://oceancolor.gsfc.nasa.gov/", "dado": "Okyanus rengi, deniz yüzeyi sıcaklığı (SST) ve MODIS/VIIRS ürünleri"}
+      ]
+    },
+    {
+      "nome": "Dijital tarım",
+      "votos": 11,
+      "provedores": [
+        {"nome": "Embrapa / GeoInfo", "escopo": "BR", "url": "https://www.geoinfo.cnpm.embrapa.br/", "dado": "Topraklar, tarıma uygunluk, bölgeleme"},
+        {"nome": "IBGE - PAM / Tarım Sayımı", "escopo": "BR", "url": "https://sidra.ibge.gov.br/", "dado": "Doğrulamaya temel oluşturan belediye düzeyinde tarımsal üretim verileri"},
+        {"nome": "CAR - Kırsal Çevre Sicili", "escopo": "BR", "url": "https://consultapublica.car.gov.br/publico/imoveis/index", "dado": "Kırsal taşınmaz sınırları, sürekli koruma alanları (APP) ve yasal rezerv alanları"},
+        {"nome": "MapBiomas Water/Sulama", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "Merkezi pivot sulama sistemleri ve sulama dinamikleri"},
+        {"nome": "Copernicus Data Space (Sentinel-2)", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "10 m çözünürlükte NDVI ve tarım bitkilerinin fenolojisi"},
+        {"nome": "Google Earth Engine Kataloğu", "escopo": "GLOBAL", "url": "https://developers.google.com/earth-engine/datasets", "dado": "Geniş ölçekli bitki örtüsü indeksi serileri"}
+      ]
+    },
+    {
+      "nome": "Ormanlar",
+      "votos": 10,
+      "provedores": [
+        {"nome": "SFB - Ulusal Orman Bilgi Sistemi", "escopo": "BR", "url": "https://snif.florestal.gov.br/", "dado": "Ulusal orman envanteri ve orman işletme imtiyazları"},
+        {"nome": "MapBiomas", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "1985'ten günümüze biyomlara göre orman örtüsü"},
+        {"nome": "TerraClass", "escopo": "BR", "url": "https://www.terraclass.gov.br/", "dado": "Bitki örtüsünün yeniden gelişimi ve ormansızlaşma sonrası arazi kullanımı"},
+        {"nome": "GEDI / NASA Earthdata", "escopo": "GLOBAL", "url": "https://www.earthdata.nasa.gov/", "dado": "Uzay tabanlı LiDAR ile ağaç örtüsü yüksekliği ve biyokütle ölçümleri"},
+        {"nome": "Global Forest Watch", "escopo": "GLOBAL", "url": "https://www.globalforestwatch.org/", "dado": "Ülkeler arasında karşılaştırılabilir ağaç örtüsü kaybı verileri"}
+      ]
+    },
+    {
+      "nome": "3B ve nokta bulutları",
+      "votos": 9,
+      "provedores": [
+        {"nome": "IBGE - Sayısal modeller ve jeodezi", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Sayısal Yükseklik Modelleri (SYM), nivelman noktası ağları (RRNN), yükseklik verileri"},
+        {"nome": "Belediyeler / eyalet kurumları", "escopo": "BR", "url": "https://metadados.snirh.gov.br/geonetwork/srv/eng/catalog.search#/home", "dado": "Belediye düzeyinde havadan LiDAR ölçümleri (ör. SP, RJ, PR)"},
+        {"nome": "Copernicus DEM", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "TanDEM-X verilerinden üretilen 30 m çözünürlüklü küresel SYM"},
+        {"nome": "OpenTopography", "escopo": "GLOBAL", "url": "https://opentopography.org/", "dado": "LiDAR nokta bulutları ve yüksek çözünürlüklü sayısal arazi modelleri"},
+        {"nome": "Geoscience Australia - ELVIS", "escopo": "GLOBAL", "url": "https://elevation.fsdf.org.au/", "dado": "Ulusal yükseklik verisi programı için referans örnek"}
+      ]
+    },
+    {
+      "nome": "Ekoloji",
+      "votos": 8,
+      "provedores": [
+        {"nome": "SiBBr", "escopo": "BR", "url": "https://sibbr.gov.br/", "dado": "Brezilya'daki türlerin gözlem kayıtları"},
+        {"nome": "ICMBio / SALVE", "escopo": "BR", "url": "https://salve.icmbio.gov.br/", "dado": "Yok olma riski değerlendirmesi ve tür dağılımı"},
+        {"nome": "GBIF", "escopo": "GLOBAL", "url": "https://www.gbif.org/", "dado": "Biyoçeşitlilik gözlem kayıtlarının yer aldığı en büyük küresel veri tabanı"},
+        {"nome": "WorldClim / CHELSA", "escopo": "GLOBAL", "url": "https://www.worldclim.org/", "dado": "Niş modellemesi için biyoiklimsel değişkenler"}
+      ]
+    },
+    {
+      "nome": "Peyzaj ekolojisi",
+      "votos": 8,
+      "provedores": [
+        {"nome": "MapBiomas", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "Parçalanma ölçütleri için arazi kullanımı ve arazi örtüsü serileri"},
+        {"nome": "IBGE - Biyomlar ve bitki örtüsü", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Biyom sınırları ve bitki örtüsü haritaları"},
+        {"nome": "CAR", "escopo": "BR", "url": "https://consultapublica.car.gov.br/publico/imoveis/index", "dado": "Peyzaj yapısının bileşenleri olarak yasal rezerv alanları ve sürekli koruma alanları (APP)"},
+        {"nome": "Copernicus Land Monitoring", "escopo": "GLOBAL", "url": "https://land.copernicus.eu/", "dado": "Arazi örtüsü ve bağlantılılık veri ürünleri"},
+        {"nome": "Google Earth Engine Kataloğu", "escopo": "GLOBAL", "url": "https://developers.google.com/earth-engine/datasets", "dado": "Dynamic World ve diğer gerçek zamana yakın arazi örtüsü verileri"}
+      ]
+    },
+    {
+      "nome": "Hidroloji",
+      "votos": 7,
+      "provedores": [
+        {"nome": "ANA - SNIRH / üst veriler", "escopo": "BR", "url": "https://metadados.snirh.gov.br/geonetwork/srv/eng/catalog.search#/home", "dado": "Akım gözlem istasyonları, Otto kodlu havzalar, su kullanım izinleri"},
+        {"nome": "ANA - HidroWeb", "escopo": "BR", "url": "https://www.snirh.gov.br/hidroweb/", "dado": "Geçmişe dönük akarsu debisi ve yağış serileri"},
+        {"nome": "MapBiomas Water", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "1985'ten bu yana haritalanan yüzey suları"},
+        {"nome": "Copernicus Global Land / GloFAS", "escopo": "GLOBAL", "url": "https://www.globalfloods.eu/", "dado": "Küresel hidrolojik tahminler"},
+        {"nome": "NASA - GPM ve SWOT", "escopo": "GLOBAL", "url": "https://www.earthdata.nasa.gov/", "dado": "Yağış verileri ve iç sulara ait altimetri ölçümleri"}
+      ]
+    },
+    {
+      "nome": "Hareketlilik ve ulaşım",
+      "votos": 7,
+      "provedores": [
+        {"nome": "OpenStreetMap", "escopo": "GLOBAL", "url": "https://www.openstreetmap.org/", "dado": "Yol ağı, bisiklet şeritleri, toplu taşıma durakları"},
+        {"nome": "IPEA - Fırsatlara Erişim Projesi", "escopo": "BR", "url": "https://www.ipea.gov.br/acessooportunidades/", "dado": "Brezilya'daki 20 şehir için yolculuk süresi matrisleri"},
+        {"nome": "IBGE - sınırlar ve sayım bölgeleri", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Erişilebilirlik analizinde payda olarak kullanılan nüfus verileri"},
+        {"nome": "Belediyelerin açık verileri (GTFS)", "escopo": "BR", "url": "https://dados.gov.br/", "dado": "Toplu taşıma güzergâhları ve sefer saatleri"}
+      ]
+    },
+    {
+      "nome": "İnsani yardım için haritalama",
+      "votos": 6,
+      "provedores": [
+        {"nome": "HOT - Humanitarian OSM Team", "escopo": "GLOBAL", "url": "https://www.hotosm.org/", "dado": "İş birliğine dayalı haritalama, Tasking Manager"},
+        {"nome": "HDX", "escopo": "GLOBAL", "url": "https://data.humdata.org/", "dado": "Krizlere göre düzenlenmiş, standartlaştırılmış insani yardım veri kümeleri"},
+        {"nome": "OpenAerialMap", "escopo": "GLOBAL", "url": "https://openaerialmap.org/", "dado": "Afet sonrası çekilen dron görüntüleri"},
+        {"nome": "CEMADEN / Sivil Savunma", "escopo": "BR", "url": "https://www.gov.br/cemaden/", "dado": "Brezilya genelinde risk bölgeleri ve uyarılar"},
+        {"nome": "IBGE - standart dışı yerleşim kümeleri (favelalar)", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Favelaların ve kentsel toplulukların resmî sınırları"}
+      ]
+    },
+    {
+      "nome": "Taşkınlar",
+      "votos": 6,
+      "provedores": [
+        {"nome": "ANA - SNIRH", "escopo": "BR", "url": "https://metadados.snirh.gov.br/geonetwork/srv/eng/catalog.search#/home", "dado": "Su seviyeleri, uyarı eşikleri, havzalar"},
+        {"nome": "CEMADEN", "escopo": "BR", "url": "https://www.gov.br/cemaden/", "dado": "Otomatik yağış ölçerler ve risk uyarıları"},
+        {"nome": "Copernicus EMS Rapid Mapping", "escopo": "GLOBAL", "url": "https://emergency.copernicus.eu/", "dado": "Taşkın sonrası haritalanan su altında kalmış alanlar"},
+        {"nome": "Sentinel-1 (Copernicus Data Space)", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "SAR bulut örtüsünün altındaki suyu tespit edebilir. Bu özellik taşkın sırasında kritik önem taşır"},
+        {"nome": "Global Flood Awareness System", "escopo": "GLOBAL", "url": "https://www.globalfloods.eu/", "dado": "Taşkın tahminleri ve yeniden analiz verileri"}
+      ]
+    },
+    {
+      "nome": "Hava kalitesi",
+      "votos": 6,
+      "provedores": [
+        {"nome": "Copernicus Atmosphere (CAMS)", "escopo": "GLOBAL", "url": "https://atmosphere.copernicus.eu/", "dado": "PM2.5, NO2 ve O3 için yeniden analiz verileri ve tahminler"},
+        {"nome": "Sentinel-5P (Copernicus Data Space)", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "NO2, CO, SO2 ve aerosollere ait troposferik sütun verileri"},
+        {"nome": "CETESB ve eyalet çevre kurumları", "escopo": "BR", "url": "https://cetesb.sp.gov.br/ar/qualar/", "dado": "Yer istasyonları ve belediye bazında saatlik hava kalitesi indeksi"},
+        {"nome": "MonitorAr / IEMA", "escopo": "BR", "url": "https://energiaeambiente.org.br/", "dado": "Ulusal ölçekte derlenen izleme verileri"},
+        {"nome": "OpenAQ", "escopo": "GLOBAL", "url": "https://openaq.org/", "dado": "Brezilya dâhil dünyanın dört bir yanındaki istasyonlardan veri derleyen platform"},
+        {"nome": "IBGE - Belediye sınırları 2025", "escopo": "BR", "url": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2025/Brasil/BR_Municipios_2025.zip", "dado": "Emisyon ızgarasını kesmek (clip) için resmî belediye sınırları (shapefile)"},
+        {"nome": "BRAIN - Brezilya Atmosferik Envanterleri", "escopo": "BR", "url": "https://essd.copernicus.org/articles/16/2385/2024/", "dado": "20 km x 20 km ızgarada emisyon envanterleri (sanayi, taşıt, yangın ve biyojenik kaynaklar), CMAQ 2019 (Hoinaski ve ark., 2024)"},
+        {"nome": "LCQAr/UFSC - İzleme veri tabanı (genişletilmiş MonitorAr)", "escopo": "BR", "url": "https://arquivos.lcqar.ufsc.br/data/databases/stations/Monitoramento_QAr_BR.csv", "dado": "İstasyon kayıtları ve günlük PM2.5 ortalamaları (2024 ve 2025 Yıllık Raporları)"},
+        {"nome": "LCQAr/UFSC - Yıllık hava kalitesi raporu (etkileşimli)", "escopo": "BR", "url": "https://arquivos.lcqar.ufsc.br/br-airquality-report/intro.html", "dado": "Kod yazmadan erişilebilen istasyon bilgileri, geçmiş veri serileri ve belediye ile kirletici bazında ortalamalar"},
+        {"nome": "CONAMA - 506/2024 sayılı karar", "escopo": "BR", "url": "https://conama.mma.gov.br/index.php?option=com_sisconama&view=atonormativo&id=756", "dado": "Brezilya'da yürürlükte olan hava kalitesi standartları ve izleme kuralları"},
+        {"nome": "CMAS - I/O API ızgara üst verileri", "escopo": "GLOBAL", "url": "https://cmascenter.org/ioapi/documentation/all_versions/html/GRIDS.html", "dado": "NetCDF biçimindeki emisyon dosyalarını yorumlamak için ızgara tanımlama kuralları (WRF/MCIP, CMAQ)"}
+      ]
+    },
+    {
+      "nome": "Dijital ikizler",
+      "votos": 5,
+      "provedores": [
+        {"nome": "Destination Earth", "escopo": "GLOBAL", "url": "https://destination-earth.eu/", "dado": "Dünya'nın dijital ikizleri (iklim ve uç olaylar)"},
+        {"nome": "Microsoft Planetary Computer", "escopo": "GLOBAL", "url": "https://planetarycomputer.microsoft.com/catalog", "dado": "Simülasyon için veri katmanları ve hesaplama kaynakları"},
+        {"nome": "Brazil Data Cube", "escopo": "BR", "url": "https://data.inpe.br/bdc/explorer", "dado": "Ülke topraklarının farklı zamanlardaki durumunu modellemek için ulusal analize hazır veri tabanı (ARD)"},
+        {"nome": "IBGE - kesintisiz kartografik altlık", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Brezilya topraklarını kapsayan temel vektör veri seti"},
+        {"nome": "OpenStreetMap", "escopo": "GLOBAL", "url": "https://www.openstreetmap.org/", "dado": "Kent modelleri için bina ve altyapı verileri"}
+      ]
+    },
+    {
+      "nome": "Isı adaları ve kent planlaması",
+      "votos": 4,
+      "provedores": [
+        {"nome": "INPE veya USGS üzerinden Landsat 8/9 TIRS", "escopo": "BR", "url": "https://www.dgi.inpe.br/catalogo/explore", "dado": "Kara yüzeyi sıcaklığı için termal bant"},
+        {"nome": "IBGE - sayım bölgeleri ve kentleşmiş alanlar", "escopo": "BR", "url": "https://www.ibge.gov.br/geociencias/", "dado": "Sayım bölgelerine göre yoğunluk, gelir ve kırılganlık"},
+        {"nome": "MapBiomas - kentsel alan", "escopo": "BR", "url": "https://brasil.mapbiomas.org/", "dado": "Kentsel alanların zaman içindeki genişlemesi"},
+        {"nome": "Copernicus Urban Atlas / Land", "escopo": "GLOBAL", "url": "https://land.copernicus.eu/", "dado": "Kentsel arazi kullanımı için referans yöntem"},
+        {"nome": "Global Human Settlement Layer", "escopo": "GLOBAL", "url": "https://human-settlement.emergency.copernicus.eu/", "dado": "Küresel ızgarada nüfus ve yapılaşmış alan verileri"}
+      ]
+    },
+    {
+      "nome": "Kamu güvenliği",
+      "votos": 1,
+      "provedores": [
+        {"nome": "Brazilian Public Security Forum", "escopo": "BR", "url": "https://forumseguranca.org.br/", "dado": "Yıllık ve suça ilişkin mikro veriler"},
+        {"nome": "Eyalet kamu güvenliği daireleri", "escopo": "BR", "url": "https://dados.gov.br/", "dado": "Coğrafi olarak referanslandırılmış polis tutanakları (ör. SSP-SP)"},
+        {"nome": "IPEA / Atlas of Violence", "escopo": "BR", "url": "https://www.ipea.gov.br/atlasviolencia/", "dado": "Belediye bazında cinayet verisi serileri"},
+        {"nome": "OpenStreetMap", "escopo": "GLOBAL", "url": "https://www.openstreetmap.org/", "dado": "Sokak aydınlatması, arazi kullanımı ve kentsel çevre"},
+        {"nome": "GeoBR", "escopo": "BR", "url": "https://ipea.github.io/geobr/", "dado": "GitHub deposu. Belediyelere ait mekânsal veriler"}
+      ]
+    },
+    {
+      "nome": "Arkeolojik mirasın tespiti",
+      "votos": 1,
+      "provedores": [
+        {"nome": "IPHAN - Miras sistemleri", "escopo": "BR", "url": "http://portal.iphan.gov.br/", "dado": "Belgelenmiş arkeolojik alanların sicili"},
+        {"nome": "OpenTopography", "escopo": "GLOBAL", "url": "https://opentopography.org/", "dado": "Ağaç örtüsünün altındaki jeoglifleri ortaya çıkaran LiDAR verileri"},
+        {"nome": "Copernicus DEM / Sentinel-2", "escopo": "GLOBAL", "url": "https://dataspace.copernicus.eu/", "dado": "Mikro rölyef ve tarım bitkilerinde veya diğer bitki örtüsünde görülen izler"},
+        {"nome": "Araştırma grupları - CAPES", "escopo": "BR", "url": "https://catalogodeteses.capes.gov.br/", "dado": "Tezlerde yayımlanan yerel arazi araştırmaları"}
+      ]
+    }
+  ]
+}
